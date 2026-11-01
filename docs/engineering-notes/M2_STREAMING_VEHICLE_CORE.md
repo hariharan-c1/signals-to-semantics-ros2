@@ -1,7 +1,7 @@
 # M2 Streaming Vehicle Core — Engineering Reference
 
-**Coverage:** Approved M2.0/M2.1 specification, M2.2A package/API design, and M2.2B local implementation and unit-test evidence.\
-**Overall milestone:** v0.2 **In Progress**; ROS end-to-end verification pending.
+**Coverage:** Approved M2.0/M2.1 specification, M2.2A package/API design, M2.2B local implementation and unit-test evidence, and M2.2D node-level ROS integration evidence.\
+**Overall milestone:** v0.2 **In Progress**; M2.2D node-level ROS integration verified locally on macOS; Ubuntu CI pending.
 M1 / v0.1 remains **Implemented / Accepted**.
 
 This reference explains the implemented baseline and its verification limits.
@@ -24,8 +24,10 @@ sts_ego_state_cpp
 M2 converts streaming Odometry into deterministic causal longitudinal velocity,
 acceleration, and jerk under the existing `EgoState v1` contract.
 `EgoStateNode` and `EgoKinematicsEstimator` have been implemented locally in
-M2.2B; selected-package builds and estimator unit tests have passed. ROS
-end-to-end operation remains unverified.
+M2.2B; selected-package builds and estimator unit tests have passed. M2.2D
+node-level ROS integration tests of the installed node pass locally on macOS
+with a synthetic test-side Odometry source; Ubuntu CI is pending, and replay or
+CARLA sources remain Planned.
 
 Unlike the M1 canonical-payload publisher, this estimator is stateful: the last
 accepted source timestamp and velocity, plus a previous valid acceleration when
@@ -321,9 +323,10 @@ ordering; integer ordering avoids that loss. Numeric test tolerance does not
 apply to timestamps or gap decisions.
 
 With identical source samples and arrival order, different callback delays should
-yield identical numerical results. ROS callback-delay invariance remains a
-pending integration check, not a measured result. Best Effort loss can change
-the delivered sequence and must be assessed separately.
+yield identical numerical results. M2.2D verifies this through the installed
+node: the reference sequence delivered at 0.0, 0.05, and 0.40 s wall spacing
+(the last exceeding the gap limit in wall time) produces identical outputs.
+Best Effort loss can change the delivered sequence and is assessed separately.
 
 ## 10. Package architecture
 
@@ -461,7 +464,7 @@ Assertions check numerical outputs and history effects, not merely startup or
 return status. Deterministic computed values use absolute tolerance `1e-9`;
 timestamps, optional presence, and outcomes use exact checks. Node-boundary
 acceptance additionally requires exact flags, placeholders, frames, source
-stamps, and publication counts; those ROS checks remain pending.
+stamps, and publication counts; M2.2D checks those through the installed node.
 M1's exactly representable canonical fixture does not justify exact floating-point
 equality for ordinary calculated derivatives.
 
@@ -525,9 +528,10 @@ The complete [M2.1 deterministic matrix](../tasks/M2_STREAMING_VEHICLE_CORE.md#m
 also requires wrong/missing child-frame rejection, malformed ROS timestamp
 validation, parameter/message mapping, source-stamp preservation, publication
 counts, callback-delay invariance, and reception from both Best Effort and
-Reliable publishers. **ROS boundary/runtime/integration tests remain pending.**
-Rejection verification should cover applicable states and compare later outputs
-with a control stream omitting rejected samples. Integration must distinguish
+Reliable publishers. M2.2D implements these as black-box `launch_pytest` tests of
+the installed node (see the [M2.2D design](../tasks/M2_STREAMING_VEHICLE_CORE.md#m22d-ros-boundary-and-integration-verification-design)).
+Rejection verification covers applicable states and compares later outputs
+with a control stream omitting rejected samples. Integration distinguishes
 transport loss from delay while holding delivered samples and order identical.
 
 Recorded verification commands, from `sts_ws` in the existing Pixi environment:
@@ -575,6 +579,15 @@ Record these as environment observations, not functional estimator failures.
 Neither a successful build nor pure estimator tests establish ROS runtime
 acceptance.
 
+The M2.2D integration test runs an `rclpy` probe inside the pytest process. Its
+import of `sts_interfaces` type support needs the installed interface library
+directory, but the type-support module carries an RPATH only to the Pixi
+`lib` directory and macOS strips `DYLD_*` during colcon test activation. Under
+`if(APPLE)`, the test registration therefore passes the CMake-discovered
+`sts_interfaces` library directory through `APPEND_LIBRARY_DIRS`. This is the
+in-process counterpart of the M1 child-process `DYLD_LIBRARY_PATH` restoration,
+which the test fixture also applies to the launched node.
+
 ## 15. File-by-file future lookup guide
 
 Paths below are relative to `sts_ws/src/sts_ego_state_cpp/`.
@@ -585,6 +598,7 @@ Paths below are relative to `sts_ws/src/sts_ego_state_cpp/`.
 | [ego_kinematics_estimator.cpp](../../sts_ws/src/sts_ego_state_cpp/src/ego_kinematics_estimator.cpp) | Timestamp logic, gap handling, acceleration/jerk, and state mutation |
 | [ego_state_node.cpp](../../sts_ws/src/sts_ego_state_cpp/src/ego_state_node.cpp) | ROS subscription/publication, frame validation, parameter handling, and message mapping |
 | [test_ego_kinematics_estimator.cpp](../../sts_ws/src/sts_ego_state_cpp/test/test_ego_kinematics_estimator.cpp) | Deterministic mathematics and state-machine verification |
+| [test_ego_state_node_integration.py](../../sts_ws/src/sts_ego_state_cpp/test/test_ego_state_node_integration.py) | M2.2D black-box node checks: lockstep acknowledgements, rejections, mapping, QoS, parameters |
 | [CMakeLists.txt](../../sts_ws/src/sts_ego_state_cpp/CMakeLists.txt) | Compilation, dependencies, testing, and Apple workarounds |
 | [package.xml](../../sts_ws/src/sts_ego_state_cpp/package.xml) | ROS package dependency metadata |
 
@@ -600,7 +614,7 @@ Paths below are relative to `sts_ws/src/sts_ego_state_cpp/`.
 | Why not use pose like the thesis? | ROS already supplies frame-qualified velocity through twist; pose-derived parity is deferred to an explicit later comparison. |
 | Difference between rejection and reset? | Rejection has no output or state change; accepted reset retains current velocity/time, clears derivatives, and restarts warm-up. |
 | Why `std::optional`? | It distinguishes unavailable data from valid zero and makes conceptual state follow the stored history rather than separate flags. |
-| How was the estimator tested? | Direct GoogleTest calls verify numeric outputs, optional validity, rejection history, reset recovery, and overflow; 32 cases passed locally, with ROS integration pending. |
+| How was the estimator tested? | Direct GoogleTest calls verify numeric outputs, optional validity, rejection history, reset recovery, and overflow; 32 cases passed locally. M2.2D adds 24 black-box `launch_pytest` cases against the installed node, acknowledged per sample by output or `/rosout` warning. |
 
 ## 17. Current status
 
@@ -609,8 +623,8 @@ Paths below are relative to `sts_ws/src/sts_ego_state_cpp/`.
 | M2.0 architecture baseline | Complete documentation baseline |
 | M2.1 numerical/runtime contract | Complete specification; runtime verification is separate |
 | M2.2A package/API design | Complete |
-| M2.2B estimator + node | Implemented locally and estimator unit-tested; node runtime verification pending |
-| M2.2D ROS runtime integration | Pending |
+| M2.2B estimator + node | Implemented locally and estimator unit-tested |
+| M2.2D ROS boundary/integration verification | Implemented; 24 cases passed locally on macOS; Ubuntu CI pending |
 | Event detection | Pending / Planned |
 | Rolling temporal state | Pending / Planned |
 | M2 / v0.2 Streaming Vehicle Core | **In Progress** |

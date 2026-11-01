@@ -51,6 +51,23 @@ if(BUILD_TESTING)
   endif()
   target_link_libraries(test_ego_kinematics_estimator ego_kinematics_estimator)
 
+  # Black-box M2.2D checks of the installed node over DDS; run with the
+  # workspace overlay sourced so the executable can be located.
+  find_package(ament_cmake_pytest REQUIRED)
+  set(integration_library_dirs "")
+  if(APPLE)
+    # The in-process rclpy probe imports sts_interfaces type support, whose
+    # RoboStack libraries rely on DYLD_LIBRARY_PATH; macOS strips DYLD_* during
+    # colcon test activation, as in M1. Restore the installed interface libraries.
+    get_filename_component(sts_interfaces_library_dir "${sts_interfaces_DIR}/../../../lib" ABSOLUTE)
+    set(integration_library_dirs APPEND_LIBRARY_DIRS "${sts_interfaces_library_dir}")
+  endif()
+  ament_add_pytest_test(test_ego_state_node_integration
+    test/test_ego_state_node_integration.py
+    TIMEOUT 600
+    ${integration_library_dirs}
+  )
+
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
 endif()

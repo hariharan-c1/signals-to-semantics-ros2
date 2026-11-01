@@ -27,7 +27,7 @@ Completed-work reference through M1 closure:
 ## v0.2-v0.4 — Deterministic streaming systems
 
 **Learning status:** v0.2 In Progress through M2.2B local ego-state implementation
-and estimator unit verification; ROS integration learning remains pending.
+and estimator unit verification, plus M2.2D node-level ROS integration testing.
 v0.3-v0.4 Planned.
 Current reference:
 [M2 Streaming Vehicle Core engineering note](engineering-notes/M2_STREAMING_VEHICLE_CORE.md).

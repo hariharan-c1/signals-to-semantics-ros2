@@ -1,6 +1,6 @@
 # M2 — Streaming Vehicle Core
 
-**Status:** In Progress — M2.2B `sts_ego_state_cpp` implemented and built locally; estimator unit verification recorded below; ROS end-to-end verification pending.\
+**Status:** In Progress — M2.2B `sts_ego_state_cpp` implemented and built locally; estimator unit verification and M2.2D node-level ROS integration verification (macOS) recorded below; Ubuntu CI verification pending.\
 **Release:** v0.2 Streaming Vehicle Core\
 **Branch:** `feat/streaming-vehicle-core`\
 **Architecture authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
@@ -33,7 +33,7 @@ Relevant decisions: [ADR-002](../adr/ADR-002-cpp-python-boundary.md),
 | --- | --- |
 | Input topic | `/vehicle/odometry` |
 | Input type | `nav_msgs/Odometry` |
-| Production package / node | `sts_ego_state_cpp`, C++ / `rclcpp`; ROS node `ego_state`; implemented locally in M2.2B; ROS end-to-end verification pending |
+| Production package / node | `sts_ego_state_cpp`, C++ / `rclcpp`; ROS node `ego_state`; implemented locally in M2.2B; M2.2D node-level ROS integration verified on macOS; Ubuntu CI pending |
 | Primary longitudinal velocity source | `twist.twist.linear.x`, signed m/s |
 | Required twist frame | `child_frame_id == "base_link"` before interpreting `linear.x` as ego longitudinal velocity |
 | Pose | `nav_msgs/Odometry.pose` is intentionally not used to reconstruct velocity in M2 |
@@ -278,8 +278,9 @@ t=0.40, v=9.40  -> a=-2.0, j=0.0
 
 These are the approved mathematical reference values. M2.2B unit tests compare
 computed outputs against them using absolute tolerance `1e-9`, with exact checks
-of timestamps and optional presence. ROS frame, validity-flag, and publication-count
-verification remains pending.
+of timestamps and optional presence. M2.2D verifies the same sequence through the
+installed node: ROS frame, validity flags, placeholders, source stamps, and
+publication count.
 
 ## M2.1 deterministic test matrix
 
@@ -292,8 +293,8 @@ transitions. Node-boundary tests check numeric placeholders, validity flags,
 exact source stamps, output frame, and publication count. Frame and ROS component
 validation cases belong to that boundary, not to the scalar estimator API.
 This matrix remains the approved acceptance contract. M2.2B implements estimator
-unit cases; ROS boundary and integration cases remain pending. Executed local
-evidence is recorded separately below.
+unit cases; M2.2D implements the ROS boundary, parameter, and integration cases.
+Executed local evidence is recorded separately below.
 
 | Case / test layer | Deterministic input or stimulus | Expected result |
 | --- | --- | --- |
@@ -369,8 +370,8 @@ criteria had passed. Package creation was separately authorized for M2.2B.
 
 `sts_ego_state_cpp` now contains the ROS-independent `EgoKinematicsEstimator`,
 ROS-facing `EgoStateNode`, executable `ego_state_node`, package/build metadata,
-and pure GoogleTest/ament estimator tests. ROS end-to-end runtime/integration
-verification remains pending; v0.2 remains **In Progress**. Event detection and
+and pure GoogleTest/ament estimator tests. ROS runtime/integration verification
+was not part of M2.2B; it is recorded under M2.2D below. v0.2 remains **In Progress**. Event detection and
 rolling temporal state remain **Planned** and are not implemented by this package.
 
 Before hardening, **30 estimator GoogleTest cases passed locally**. Five ament
@@ -393,9 +394,158 @@ The package-only result report contains **57 records**, comprising seven CTest
 wrappers, 32 estimator cases, and 18 lint file/check records: zero errors, zero
 failures, four cppcheck skips. This count excludes historical M1 results and is
 not a count of 57 distinct numerical tests. The ROS boundary/integration rows of
-the M2.1 matrix remain pending; no M2 Linux or end-to-end runtime result is claimed.
+the M2.1 matrix were not exercised by M2.2B; see M2.2D below. No M2 Linux result
+is claimed by M2.2B.
 
 RoboStack/macOS incremental interface installation emitted `install_name_tool`
 RPATH/signature diagnostics while colcon returned build success. This is an
 environment observation, not evidence of a functional estimator failure. M2 ROS
 runtime acceptance is not inferred from a successful build or pure unit tests.
+
+## M2.2D ROS boundary and integration verification design
+
+**Status:** Approved by the product owner on 2026-11-01 and implemented locally;
+macOS verification recorded [below](#m22d-local-verification); Ubuntu CI
+verification pending. No production source file or behavior changed.
+
+### Objective and boundary
+
+Verify the installed `ego_state_node` executable over real DDS against the ROS
+boundary, parameter boundary, and ROS integration rows of the
+[M2.1 matrix](#m21-deterministic-test-matrix), and add `sts_ego_state_cpp` to
+Linux CI. No production behavior, `EgoState v1`, topic, frame, QoS, parameter,
+or estimator equation changes. Event detection, `BrakeEvent`, rolling temporal
+state, filtering, noise sensitivity, and performance measurement remain out of
+scope and Planned.
+
+Before M2.2D, the GitHub Actions workflow built and tested only the three M1
+packages, so its green runs on `feat/streaming-vehicle-core` were not M2 evidence.
+
+### Harness
+
+- Use ROS 2 Jazzy `launch_pytest`, following the M1.4 precedent, to launch the
+  real installed `sts_ego_state_cpp/ego_state_node` with an isolated test-only
+  `ROS_DOMAIN_ID`, temporary `ROS_LOG_DIR`, bounded shutdown, and the existing
+  macOS child-process library-path restoration.
+- The test process owns an `rclpy` probe node with: an Odometry publisher on
+  `/vehicle/odometry` (profile per test); an `EgoState` subscriber on
+  `/sts/ego/state` using the approved Reliable, Keep Last 10, Volatile profile;
+  and a `/rosout` subscriber filtered to logger name `ego_state`.
+- File: `sts_ego_state_cpp/test/test_ego_state_node_integration.py`,
+  registered with `ament_add_pytest_test` (600 s CTest timeout). Added test-only
+  `package.xml` dependencies: `ament_cmake_pytest`, `ament_index_python`, `launch`,
+  `launch_pytest`, `launch_ros`, `python3-pytest`, `rclpy`; `nav_msgs`,
+  `rcl_interfaces`, and `sts_interfaces` were already dependencies. All are present
+  in the locked Pixi environment; no `pixi.toml` or `pixi.lock` change.
+- On macOS only, the test registration passes the installed `sts_interfaces`
+  library directory through `APPEND_LIBRARY_DIRS`. The in-process probe imports
+  `sts_interfaces` type support whose RoboStack libraries rely on
+  `DYLD_LIBRARY_PATH`, which macOS strips during colcon test activation (the M1
+  child-process issue, here affecting the pytest process). The path comes from
+  CMake discovery; Linux registration is unchanged.
+- Each scenario launches a fresh node so estimator history starts `EMPTY`.
+- Rejected alternative: in-process C++ GoogleTest of `EgoStateNode` would require
+  moving the class out of `ego_state_node.cpp` into a header/library, changing the
+  frozen M2.2A layout. Black-box testing verifies the shipped executable instead.
+
+### Lockstep acknowledgement protocol
+
+The node subscribes with BEST_EFFORT, so transport loss is permitted. To keep
+boundary tests deterministic without assuming lossless delivery, the probe sends
+one Odometry sample and waits, within a bounded timeout, for its acknowledgement:
+
+| Expected outcome | Acknowledgement |
+| --- | --- |
+| Accepted / accepted-reset / non-finite jerk | One `EgoState` whose stamp equals the input stamp exactly |
+| Rejected | One `ego_state` WARN `/rosout` record with the matching rejection reason, and no `EgoState` |
+
+A missing acknowledgement fails the test; the probe never silently resends,
+because a late acknowledgement could otherwise duplicate an input. After each
+sequence a settle interval confirms the total publication count equals the
+accepted count. A rejection run is compared with a control run that omits the
+rejected samples: flags, stamps, frame, and count exactly; numerics within `1e-9`.
+
+### Coverage map
+
+| M2.1 row | Planned node-level check |
+| --- | --- |
+| Message mapping (reference sequence) | Exact source stamps, `base_link` frame, `0.0` placeholders with false flags, A/J within `1e-9`, one output per sample |
+| First timestamp zero | `(0,0)` preserved; V only |
+| Duplicate / decreasing timestamp | WARN, no output; later A = -2, J = -20 |
+| NaN / +Inf / -Inf velocity | From `EMPTY` and after `(0,10), (.1,10)`; WARN, no output; recovery as specified |
+| Wrong / missing child frame | `"odom"` and `""`, from `EMPTY` and mid-sequence; no relabeling |
+| Malformed timestamp components | `nanosec = 1000000000`; wire types make other untyped cases unrepresentable |
+| Rejected-sample history preservation | Rejections in `EMPTY`, `HAVE_VELOCITY`, `HAVE_ACCEL` versus control run |
+| Nanosecond ordering | `sec = 2000000000`, `nanosec = 0, 1, 2`; duplicate and 1 ns decrease rejected |
+| Callback-delay invariance | Reference sequence at wall spacings of lockstep-only, 0.05 s, and 0.40 s (exceeding the gap limit in wall time); identical outputs |
+| BEST_EFFORT / RELIABLE publisher | KEEP_LAST 5, VOLATILE publisher with each reliability; discovered compatibility; correct outputs for delivered samples |
+| Parameter validation | Default and `0.5` accepted (`0.5` makes a 0.30 s interval continuous); `0`, `-1`, `.nan`, `.inf`, `-.inf` exit non-zero with the startup error and publish nothing |
+
+The YAML spellings `.nan`, `.inf`, and `-.inf` passed through `--ros-args -p`
+reach the node as doubles: each case exits non-zero with the node's own
+`max_sample_gap_s must be finite and positive` error, so no invalid-parameter case
+is unexercised. Invalid values fail before the `EgoState` publisher is created.
+
+### Measured QoS introspection limit
+
+A local probe on 2026-11-01 (macOS arm64, RoboStack Jazzy) showed that ROS graph
+introspection of the running node reports reliability (subscription
+BEST_EFFORT, publisher RELIABLE) and durability (VOLATILE) but reports history
+as UNKNOWN and depth as 0 for discovered endpoints. Integration tests can
+therefore assert reliability and durability through discovery, but not
+KEEP_LAST depths 5 and 10. Those remain verified by source review of
+`rclcpp::SensorDataQoS()` and `rclcpp::KeepLast(10)`; no stronger claim is made.
+
+### CI extension
+
+Add `sts_ego_state_cpp` to the build and test package selections in
+`.github/workflows/ros2-ci.yml`, giving the first Linux evidence for the 32
+estimator unit tests and the new integration tests. CARLA, Docker, and GPU
+remain excluded.
+
+### Acceptance
+
+- [x] All coverage rows pass locally (macOS arm64).
+- [ ] All coverage rows pass on GitHub Actions Ubuntu 24.04.
+- [x] Missing-acknowledgement failure is demonstrated once by a temporary negative
+  check, as in M1.4, without adding it to the repository.
+- [x] Evidence counts are recorded separately from M1 and estimator-only counts.
+- [x] v0.2 remains **In Progress**: event detection and rolling temporal state
+  contracts are not yet approved.
+
+### M2.2D local verification
+
+Executed on 2026-11-01, macOS arm64, Pixi 0.81.0, RoboStack Jazzy, from `sts_ws/`
+outside the execution sandbox (DDS discovery needs local networking):
+
+```bash
+pixi run --locked colcon build --packages-select sts_interfaces sts_ego_state_cpp
+pixi run --locked bash -c 'source install/setup.bash; colcon test --packages-select sts_ego_state_cpp --return-code-on-test-failure --pytest-args -v'
+pixi run --locked colcon test-result --test-result-base build/sts_ego_state_cpp --verbose --all
+```
+
+- **24 node integration cases passed**: 13 `test_scenario` rows, 3 callback-delay
+  spacings, 2 publisher reliabilities, 1 configured gap, and 5 invalid gap values.
+  The suite took 30.0–32.8 s across four consecutive runs; all four runs passed
+  (96 of 96 cases). Each case launches a fresh installed node.
+- The 32 estimator GoogleTest cases still pass unchanged.
+- The package result report contains **87 records**: 10 CTest wrappers, 32
+  estimator cases, 24 integration cases, and 21 lint file/check records. Zero
+  errors and zero failures; four cppcheck skips (the known cppcheck 2.22.0
+  tooling skip). `ament_flake8` and `ament_pep257` pass on the new Python file.
+- Running the CI package selection locally (all three M1 packages plus
+  `sts_ego_state_cpp`) gave M1 23 records, 1 skip (unchanged) and M2 87 records,
+  4 skips. The workspace-wide aggregate also includes historical `build/m1_4`
+  results and is not used as evidence.
+- Temporary negative check: a scratchpad copy expected an `EgoState` for the
+  duplicate-timestamp rejection. It failed after the 5 s acknowledgement timeout
+  with the missing-acknowledgement assertion, the node's
+  `source timestamp did not increase` warning visible in the diagnostic, and no
+  node process left running. The copy was deleted; it was not added to the
+  repository.
+- `launch_pytest` emits the documented M1 dependency warning
+  `There is no current event loop`; it is not suppressed.
+
+The CI workflow now includes `sts_ego_state_cpp` in its build and test selections.
+No Linux result is claimed until GitHub Actions runs it. This evidence uses a
+synthetic test-side Odometry source; replay and CARLA sources remain Planned.

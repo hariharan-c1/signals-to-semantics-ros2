@@ -23,12 +23,13 @@ jobs:
           pixi-version: v0.81.0
           locked: true
           cache: true
-      - name: Build M1 workspace
+      - name: Build M1/M2 workspace
         run: >-
           pixi run --locked colcon build
           --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py
+          sts_ego_state_cpp
           --event-handlers console_direct+
-      - name: Run all M1 tests including cross-language integration
+      - name: Run all M1/M2 tests including ROS integration
         env:
           ROS_LOG_DIR: ${{ runner.temp }}/sts_ros_logs
         run: |
@@ -37,6 +38,7 @@ jobs:
             source install/setup.bash
             colcon test \
               --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py \
+                sts_ego_state_cpp \
               --event-handlers console_direct+ \
               --return-code-on-test-failure \
               --pytest-args -v

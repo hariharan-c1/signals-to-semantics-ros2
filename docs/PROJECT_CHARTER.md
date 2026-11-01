@@ -53,7 +53,7 @@ autonomous-driving stack.
 ### In Progress
 
 - v0.2 Streaming Vehicle Core: M2.2B ego-state package implemented, built, and
-  estimator unit-tested locally; ROS end-to-end verification pending. See the
+  estimator unit-tested locally; M2.2D node-level ROS integration verified locally on macOS; Ubuntu CI pending. See the
   [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
 ### Planned

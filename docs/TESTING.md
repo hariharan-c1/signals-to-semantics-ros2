@@ -3,7 +3,9 @@
 **Status:** M1 / v0.1 is Implemented / Accepted. Local macOS build and runtime
 verification passed, including the M1.4 automated installed-process integration
 test. GitHub Actions `ROS 2 foundation` passed on Ubuntu 24.04, including the
-C++ publisher → Python subscriber integration test.
+C++ publisher → Python subscriber integration test. M2 / v0.2 is In Progress:
+M2.2D node-level ROS integration tests of `ego_state_node` pass locally on
+macOS; their Ubuntu CI run is pending.
 
 ## Acceptance philosophy
 
@@ -132,6 +134,19 @@ originates in the dependency stack, not project test code. Normal M1 integration
 execution passes. The warning is not suppressed or patched locally. Re-evaluate
 when the ROS Jazzy testing stack or Python version changes.
 
+## M2.2D node integration tests
+
+**Status:** Implemented; verified locally on macOS; Ubuntu CI pending.
+
+[`test_ego_state_node_integration.py`](../sts_ws/src/sts_ego_state_cpp/test/test_ego_state_node_integration.py)
+launches a fresh installed `ego_state_node` per case with `launch_pytest` and
+drives it from an in-process `rclpy` probe. Each Odometry sample must be
+acknowledged within 5 s by its `EgoState` output or by the node's `/rosout`
+rejection warning; the probe never resends. 24 cases cover the ROS boundary,
+parameter, and integration rows of the M2.1 matrix. The design, coverage map,
+and evidence are in the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md#m22d-local-verification).
+DDS discovery requires local network access outside the execution sandbox.
+
 ## Future contract-focused checks
 
 - Frame and timestamp correctness, including missing or stale transforms.
@@ -159,7 +174,8 @@ event-loop warning above remains documented; it was not fixed or suppressed.
 
 ## CI evolution
 
-The implemented M1.4 baseline runs Linux CI using GitHub Actions. Pixi retains
+The implemented M1.4 baseline runs Linux CI using GitHub Actions; M2.2D adds
+`sts_ego_state_cpp` to its build and test selections. Pixi retains
 `osx-arm64` and adds `linux-64`; the tracked `pixi.lock` resolves both platforms.
 CI uses that repository lockfile without re-resolving dependencies, builds the ROS
 workspace, activates its installed overlay, runs package tests, and runs the
