@@ -38,8 +38,8 @@ M2.0/M2.1 established the Odometry-to-EgoState specification, and M2.2A approved
 the package/API design. M2.2B `sts_ego_state_cpp` is implemented locally with
 `EgoKinematicsEstimator` and `EgoStateNode`; selected-package build and estimator
 unit tests have passed. M2.2D node-level ROS boundary/integration tests of the
-installed node passed locally on macOS (24 integration cases); Ubuntu CI
-verification is pending. Event detection and rolling temporal state remain Planned and are not
+installed node passed on macOS and GitHub Actions Ubuntu 24.04 CI (24 integration
+cases; CI summary 110 tests, 0 errors, 0 failures, 5 skipped). Event detection and rolling temporal state remain Planned and are not
 implemented. Local unit and integration evidence does not complete v0.2 acceptance.
 
 The execution contract is

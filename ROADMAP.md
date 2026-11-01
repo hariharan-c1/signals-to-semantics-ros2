@@ -40,10 +40,10 @@ The approved streaming contract and local M2.2B implementation evidence are in t
 [M2 task](docs/tasks/M2_STREAMING_VEHICLE_CORE.md) and
 [engineering note](docs/engineering-notes/M2_STREAMING_VEHICLE_CORE.md).
 `sts_ego_state_cpp` is implemented and built locally, with estimator unit tests
-passed. M2.2D node-level ROS boundary/integration tests passed locally on macOS;
-Ubuntu CI verification is pending; v0.2 is not complete.
+passed. M2.2D node-level ROS boundary/integration tests passed on macOS and
+Ubuntu 24.04 CI; v0.2 is not complete.
 
-- ego-state processing — implemented; node-level ROS integration verified locally; Ubuntu CI pending
+- ego-state processing — implemented; node-level ROS integration verified on macOS and Ubuntu 24.04 CI
 - streaming velocity, acceleration, and jerk — estimator unit-tested locally
 - event detection — Planned
 - rolling temporal state — Planned

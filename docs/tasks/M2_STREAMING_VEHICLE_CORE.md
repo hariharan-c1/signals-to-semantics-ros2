@@ -1,6 +1,6 @@
 # M2 — Streaming Vehicle Core
 
-**Status:** In Progress — M2.2B `sts_ego_state_cpp` implemented and built locally; estimator unit verification and M2.2D node-level ROS integration verification (macOS) recorded below; Ubuntu CI verification pending.\
+**Status:** In Progress — M2.2B `sts_ego_state_cpp` implemented and built locally; estimator unit verification and M2.2D node-level ROS integration verification (macOS and Ubuntu 24.04 CI) recorded below.\
 **Release:** v0.2 Streaming Vehicle Core\
 **Branch:** `feat/streaming-vehicle-core`\
 **Architecture authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
@@ -33,7 +33,7 @@ Relevant decisions: [ADR-002](../adr/ADR-002-cpp-python-boundary.md),
 | --- | --- |
 | Input topic | `/vehicle/odometry` |
 | Input type | `nav_msgs/Odometry` |
-| Production package / node | `sts_ego_state_cpp`, C++ / `rclcpp`; ROS node `ego_state`; implemented locally in M2.2B; M2.2D node-level ROS integration verified on macOS; Ubuntu CI pending |
+| Production package / node | `sts_ego_state_cpp`, C++ / `rclcpp`; ROS node `ego_state`; implemented locally in M2.2B; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI |
 | Primary longitudinal velocity source | `twist.twist.linear.x`, signed m/s |
 | Required twist frame | `child_frame_id == "base_link"` before interpreting `linear.x` as ego longitudinal velocity |
 | Pose | `nav_msgs/Odometry.pose` is intentionally not used to reconstruct velocity in M2 |
@@ -404,9 +404,9 @@ runtime acceptance is not inferred from a successful build or pure unit tests.
 
 ## M2.2D ROS boundary and integration verification design
 
-**Status:** Approved by the product owner on 2026-11-01 and implemented locally;
-macOS verification recorded [below](#m22d-local-verification); Ubuntu CI
-verification pending. No production source file or behavior changed.
+**Status:** Approved by the product owner on 2026-11-01 and implemented. Local
+macOS and GitHub Actions Ubuntu 24.04 CI verification are recorded
+[below](#m22d-local-verification). No production source file or behavior changed.
 
 ### Objective and boundary
 
@@ -506,7 +506,7 @@ remain excluded.
 ### Acceptance
 
 - [x] All coverage rows pass locally (macOS arm64).
-- [ ] All coverage rows pass on GitHub Actions Ubuntu 24.04.
+- [x] All coverage rows pass on GitHub Actions Ubuntu 24.04.
 - [x] Missing-acknowledgement failure is demonstrated once by a temporary negative
   check, as in M1.4, without adding it to the repository.
 - [x] Evidence counts are recorded separately from M1 and estimator-only counts.
@@ -546,6 +546,16 @@ pixi run --locked colcon test-result --test-result-base build/sts_ego_state_cpp 
 - `launch_pytest` emits the documented M1 dependency warning
   `There is no current event loop`; it is not suppressed.
 
-The CI workflow now includes `sts_ego_state_cpp` in its build and test selections.
-No Linux result is claimed until GitHub Actions runs it. This evidence uses a
-synthetic test-side Odometry source; replay and CARLA sources remain Planned.
+This evidence uses a synthetic test-side Odometry source; replay and CARLA
+sources remain Planned.
+
+### M2.2D Ubuntu CI verification
+
+The CI workflow now includes `sts_ego_state_cpp` in its build and test
+selections. The GitHub Actions **ROS 2 foundation** workflow passed on
+**Ubuntu 24.04** for commit `aeae311` ([run 41330674372](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/41330674372), 2026-11-01). It built all four
+packages (**4 packages finished**). The M2.2D integration suite reported
+**24 passed** in 26.4 s, and the final summary was **110 tests, 0 errors,
+0 failures, 5 skipped**: the same per-workspace counts as the local CI-selection
+run (M1 23 records with 1 skip; M2 87 records with 4 skips). The Apple-only
+library-path registration does not apply on Linux.

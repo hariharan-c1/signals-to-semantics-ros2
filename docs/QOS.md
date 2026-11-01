@@ -3,7 +3,7 @@
 **Status:** Principles approved; the `/sts/ego/state` M1 profile is implemented and
 cross-language verified. The M2.1 `/vehicle/odometry` subscription profile is
 approved below and implemented locally in M2.2B; M2.2D verified Best Effort and
-Reliable publisher compatibility locally on macOS; Ubuntu CI verification is pending. Other per-topic profiles remain unfinalized.
+Reliable publisher compatibility on macOS and Ubuntu 24.04 CI. Other per-topic profiles remain unfinalized.
 
 QoS must follow data semantics and be validated in tests. Profiles must not be
 selected blindly or copied across every topic.
@@ -23,7 +23,7 @@ selected blindly or copied across every topic.
 | --- | --- | --- | --- |
 | Images, point clouds, high-rate sensor streams | Freshness | Best Effort where appropriate; Keep Last; shallow queue | Exact profile and depth per topic |
 | IMU | Timely state | Select by source and consumer semantics | Reliability, depth, and loss behavior |
-| `/vehicle/odometry` subscription | Timely streaming state; freshness | KEEP_LAST; depth 5; BEST_EFFORT; VOLATILE; remaining policies default | Implemented in M2.2B; M2.2D compatibility tests passed on macOS; Ubuntu CI pending |
+| `/vehicle/odometry` subscription | Timely streaming state; freshness | KEEP_LAST; depth 5; BEST_EFFORT; VOLATILE; remaining policies default | Implemented in M2.2B; M2.2D compatibility tests passed on macOS and Ubuntu 24.04 CI |
 | `/tf` and `/tf_static` | Transform correctness | Follow established TF2 semantics | Validation with chosen ROS 2 deployment |
 | `/sts/ego/state` | Timely normalized ego state | Reliable; Keep Last; depth 10; Volatile | None for M1: implementation and cross-language compatibility verified on macOS and Ubuntu CI |
 | Normalized actor state | Timely world model | To be specified | Reliability, depth, and late-joiner behavior |
@@ -50,7 +50,7 @@ reported as implemented.
 ## Approved M2.1 Odometry subscription profile
 
 **Status:** Approved specification; implemented locally in M2.2B; M2.2D runtime
-compatibility verified locally on macOS; Ubuntu CI verification pending.
+compatibility verified on macOS and Ubuntu 24.04 CI.
 This is the `ego_state` node's subscription to `/vehicle/odometry` using
 `nav_msgs/Odometry`, not a mandate to change the source publisher's QoS.
 

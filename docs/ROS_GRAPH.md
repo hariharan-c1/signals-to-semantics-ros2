@@ -5,7 +5,7 @@ M1 implements `sts_contract_publisher_cpp` → `/sts/ego/state` (`EgoState v1`) 
 `sts_contract_subscriber_py`; see the [M1 task](tasks/M1_ROS_FOUNDATION.md).
 M2 / v0.2 is In Progress. `sts_ego_state_cpp` implements the Odometry-to-EgoState
 node, with build, pure estimator unit, and M2.2D node-level ROS integration
-evidence on macOS; Ubuntu CI verification is pending. Other production nodes remain Planned. See the
+evidence on macOS and Ubuntu 24.04 CI. Other production nodes remain Planned. See the
 [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
 The graph below describes target functional boundaries and topics. The M2 task

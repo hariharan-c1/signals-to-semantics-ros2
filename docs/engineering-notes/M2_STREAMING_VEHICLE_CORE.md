@@ -1,7 +1,7 @@
 # M2 Streaming Vehicle Core — Engineering Reference
 
 **Coverage:** Approved M2.0/M2.1 specification, M2.2A package/API design, M2.2B local implementation and unit-test evidence, and M2.2D node-level ROS integration evidence.\
-**Overall milestone:** v0.2 **In Progress**; M2.2D node-level ROS integration verified locally on macOS; Ubuntu CI pending.
+**Overall milestone:** v0.2 **In Progress**; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI.
 M1 / v0.1 remains **Implemented / Accepted**.
 
 This reference explains the implemented baseline and its verification limits.
@@ -26,7 +26,7 @@ acceleration, and jerk under the existing `EgoState v1` contract.
 `EgoStateNode` and `EgoKinematicsEstimator` have been implemented locally in
 M2.2B; selected-package builds and estimator unit tests have passed. M2.2D
 node-level ROS integration tests of the installed node pass locally on macOS
-with a synthetic test-side Odometry source; Ubuntu CI is pending, and replay or
+with a synthetic test-side Odometry source, and on Ubuntu 24.04 CI; replay or
 CARLA sources remain Planned.
 
 Unlike the M1 canonical-payload publisher, this estimator is stateful: the last
@@ -624,7 +624,7 @@ Paths below are relative to `sts_ws/src/sts_ego_state_cpp/`.
 | M2.1 numerical/runtime contract | Complete specification; runtime verification is separate |
 | M2.2A package/API design | Complete |
 | M2.2B estimator + node | Implemented locally and estimator unit-tested |
-| M2.2D ROS boundary/integration verification | Implemented; 24 cases passed locally on macOS; Ubuntu CI pending |
+| M2.2D ROS boundary/integration verification | Implemented; 24 cases passed on macOS and Ubuntu 24.04 CI |
 | Event detection | Pending / Planned |
 | Rolling temporal state | Pending / Planned |
 | M2 / v0.2 Streaming Vehicle Core | **In Progress** |

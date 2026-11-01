@@ -3,7 +3,7 @@
 **Status:** Active Development  
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress\
 **Next planned milestone:** v0.3 Risk Intelligence\
-**Implementation state:** Verified M1 ROS 2 foundation; M2.2B ego-state package built and estimator unit-tested locally; M2.2D node-level ROS integration verified locally on macOS; Ubuntu CI pending.
+**Implementation state:** Verified M1 ROS 2 foundation; M2.2B ego-state package built and estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI.
 
 Signals-to-Semantics ROS 2 is a systems extension of the Master's thesis project
 [Signals-to-Semantics](https://github.com/hariharan-c1/Signals_to_Semantics).
@@ -45,7 +45,7 @@ or immediate storage.
 | State | What it means here |
 | --- | --- |
 | **Implemented** | Approved architecture baseline, M0.1 repository documentation foundation, and v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, approved `EgoState v1` interface, C++ publisher, Python subscriber, tests, and Ubuntu CI |
-| **In Progress** | v0.2 Streaming Vehicle Core: M2.2B `sts_ego_state_cpp` implemented, built, and estimator unit-tested locally; M2.2D node-level ROS integration verified locally on macOS; Ubuntu CI pending; event detection and rolling temporal state Planned |
+| **In Progress** | v0.2 Streaming Vehicle Core: M2.2B `sts_ego_state_cpp` implemented, built, and estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI; event detection and rolling temporal state Planned |
 | **Planned** | Later milestones: risk intelligence, TF2 and replay, perception, CARLA, S2-S7 integration, diagnostics, Docker, and integrated evaluation |
 
 The three implemented M1 ROS packages are `sts_interfaces`,

@@ -4,8 +4,8 @@
 verification passed, including the M1.4 automated installed-process integration
 test. GitHub Actions `ROS 2 foundation` passed on Ubuntu 24.04, including the
 C++ publisher → Python subscriber integration test. M2 / v0.2 is In Progress:
-M2.2D node-level ROS integration tests of `ego_state_node` pass locally on
-macOS; their Ubuntu CI run is pending.
+M2.2D node-level ROS integration tests of `ego_state_node` pass on macOS
+and Ubuntu 24.04 CI.
 
 ## Acceptance philosophy
 
@@ -136,7 +136,7 @@ when the ROS Jazzy testing stack or Python version changes.
 
 ## M2.2D node integration tests
 
-**Status:** Implemented; verified locally on macOS; Ubuntu CI pending.
+**Status:** Implemented; verified on macOS and Ubuntu 24.04 CI.
 
 [`test_ego_state_node_integration.py`](../sts_ws/src/sts_ego_state_cpp/test/test_ego_state_node_integration.py)
 launches a fresh installed `ego_state_node` per case with `launch_pytest` and
