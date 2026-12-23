@@ -368,3 +368,15 @@ The four preceding packages passed an independent regression run, and the
 final package summaries were checked. There are 209 records, zero failures
 or errors and five existing tooling skips. The detector has 99 records with
 zero skips. No production change was needed.
+
+## GitHub publication and Ubuntu CI
+
+The approved implementation commit
+[`1880956`](https://github.com/hariharan-c1/signals-to-semantics-ros2/commit/1880956854a58e35c9735568a784187e0743d18d)
+was published to `feat/streaming-vehicle-core`. The updated workflow built
+all five packages in the locked Pixi environment on Ubuntu 24.04.
+[GitHub Actions run 12](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/51463051718)
+completed successfully on 2026-12-23. Its logs report 209 test records,
+zero errors or failures, five earlier tooling skips, and 16 M2.3C plus
+15 M2.3D installed-node tests passed. The paced load and latency measurements
+above were performed locally on the Apple M1 Pro.

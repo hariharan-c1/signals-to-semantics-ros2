@@ -12,6 +12,7 @@ The milestone states distinguish repository evidence from architectural intent.
 | --- | --- |
 | Owner | ROS 2 · Lessons and approvals. M2.3D local verification and independent review complete. M2.4 awaits lesson and approval. |
 | M2.3D local evidence | [Acceptance and measurement report](engineering-notes/M2_3D_ROS_ACCEPTANCE.md). 15 additional installed-node cases passed, all five packages built and 209 test records reported zero errors/failures and five earlier cppcheck tooling skips. Three 20 Hz runs each delivered 201/201 observations and 3/3 exact oracle candidates; nine-event wall latency p95 and max 21.789 ms (both gates passed). |
+| M2.3D Ubuntu CI | [Run 12](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/51463051718) passed on Ubuntu 24.04 for implementation commit `1880956854a58e35c9735568a784187e0743d18d`: five packages built, 209 test records, zero errors or failures, five earlier tooling skips. |
 | M2.3D independent verification | [Independent review](engineering-notes/M2_3D_ROS_ACCEPTANCE.md#independent-review) independently recomputed gates and verified all 903 observations and 12 candidates over paced 20 Hz, variable arrival with 350 ms pauses and paced 50 Hz. Earlier four packages passed regression. |
 | M2.3D stress and limits | Paced 50/100 Hz reference motion matched all observations and candidates. The 500 Hz burst accepted 1975/5001 observations, emitted 3/3 delivered-sequence oracle candidates, logged one source gap and a 297.258 ms closing latency. The paused depth-ten subscriber observed IDs 6–15 after ID 2, while primary saw all 15. High individual intermediate monitor delays and loss under overload remain limitations. |
 | M2.3C independent verification | [Independent review](engineering-notes/M2_3C_ROS_ADAPTER.md#independent-review) verified 922 direct EgoState observations and 81 two-node Odometry observations over DDS. All 13 emitted candidates matched the pure C++ detector. Final five-package test records total 189, zero errors and failures, five earlier tooling skips. |
@@ -27,7 +28,7 @@ The milestone states distinguish repository evidence from architectural intent.
 | Approved M2.3C scope | Implement and verify the complete [M2.3C ROS adapter, BrakeEvent v1, QoS and development configuration contract](engineering-notes/M2_3C_LESSON.md), including installed-node C++/Python fixture and two-node smoke test. Update the approved interface and QoS specifications before coding. Run all in-scope tests and fixes autonomously. |
 | Approved M2.3D scope | Complete the [M2.3D ROS acceptance and measurement contract](engineering-notes/M2_3D_LESSON.md), including extended installed-node cases, delivery invariance, boundaries, recovery, load and latency measurements with frozen acceptance thresholds. Build, test and fix autonomously within the approved contract. |
 | Next decision | M2.4 lesson and approval for rolling history and scenario capture. The seven fresh synthetic misses, real-data calibration and production settings remain open. |
-| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Local acceptance and independent review complete. Ubuntu CI verification of this revision is pending. |
+| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Implementation commit `1880956` pushed to GitHub and verified by local acceptance and Ubuntu CI. |
 
 ## Implemented
 
@@ -66,8 +67,9 @@ cases; CI summary 110 tests, 0 errors, 0 failures, 5 skipped). M2.3B
 `sts_event_detector_cpp` is implemented and verified locally under
 [ADR-010](adr/ADR-010-braking-candidates.md). Independent review is complete.
 M2.3C ROS adapter and BrakeEvent v1 are implemented, verified locally and
-independently reviewed. M2.3D broader ROS verification and reference load
-gates passed locally and independent review is complete. Rolling
+independently reviewed. M2.3D broader ROS verification passed on macOS and
+Ubuntu 24.04 CI. Reference load gates passed locally on macOS and
+independent review is complete. Rolling
 history and v0.2 acceptance remain pending.
 
 The execution contract is
