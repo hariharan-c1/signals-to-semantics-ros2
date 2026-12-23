@@ -1,0 +1,24 @@
+uint8 DROP_UNAVAILABLE=0
+uint8 DROP_BELOW_THRESHOLD=1
+uint8 DROP_AT_OR_ABOVE_THRESHOLD=2
+
+std_msgs/Header header
+uint64 event_id
+builtin_interfaces/Time start_time
+builtin_interfaces/Time end_time
+float64 start_velocity_mps
+float64 end_velocity_mps
+float64 start_ema_velocity_mps
+float64 end_ema_velocity_mps
+float64 min_acceleration_mps2
+float64 min_jerk_mps3
+bool min_jerk_valid
+float64 pre_median_velocity_mps
+bool pre_median_valid
+float64 post_median_velocity_mps
+bool post_median_valid
+float64 velocity_drop_mps
+uint8 drop_evidence
+int64 velocity_evidence_window_ns
+float64 velocity_drop_threshold_mps
+bool closed_on_input_gap

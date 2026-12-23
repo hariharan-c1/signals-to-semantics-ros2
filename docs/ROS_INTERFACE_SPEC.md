@@ -1,7 +1,8 @@
 # ROS Interface Specification
 
 **Status:** Interface catalogue; `EgoState v1` is **Implemented and cross-language
-verified**. Other wire schemas are not yet approved or implemented.
+verified**. `BrakeEvent v1` is implemented and cross-language verified locally
+in M2.3C. Other wire schemas remain planned.
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress; M2.2B ego-state
 package implemented and estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI; see the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 v0.1 is Implemented; the first custom message is generated, built, and tested
@@ -40,7 +41,7 @@ linked specification.
 `visualization_msgs/MarkerArray` are also preferred where their standard semantics
 fit.
 
-## Planned custom messages
+## Custom messages
 
 | Interface | Scenario-specific purpose | Status |
 | --- | --- | --- |
@@ -49,14 +50,14 @@ fit.
 | `ActorStateArray` | Common actor-provider boundary | Planned; schema not approved |
 | `ActorRisk` | Risk quantities for one actor | Planned; schema not approved |
 | `ActorRiskArray` | Actor-relative risk output collection | Planned; schema not approved |
-| `BrakeEvent` | Braking-event representation | Planned; schema not approved |
+| `BrakeEvent` | Duration-qualified braking candidate and velocity evidence | Implemented and verified locally (v1, M2.3C) |
 | `ScenarioWindow` | Frozen pre-event, event, and post-event context | Planned; schema not approved |
-| `RankedActor` | Ranked actor result from S2/S3 | Planned; schema not approved |
+| `RankedActor` | Actor relevance result, including future S2/S3 comparisons | Planned; schema not approved |
 | `RankedActorArray` | Top-K/ranked actor collection | Planned; schema not approved |
 | `ScenarioSemantic` | Constrained semantic enrichment result | Planned; schema not approved |
 
-`EgoState v1` is the first custom message selected for v0.1. Its approved contract
-is frozen below. No field layout is implied for any of the other names above.
+`EgoState v1` is the first custom message selected for v0.1. The EgoState
+and BrakeEvent v1 contracts are frozen below.
 
 ## EgoState v1 approved contract
 
@@ -128,14 +129,83 @@ standard ROS message representations. The v1 field names, order, types, units, a
 semantics are frozen for M1. A change requires explicit contract review and matching
 test updates; it must not be made silently in a producer or consumer.
 
-## Planned Signals-to-Semantics topics
+## BrakeEvent v1 approved contract
+
+**Status:** Implemented and cross-language verified locally in M2.3C. See the
+[approved adapter contract](engineering-notes/M2_3C_LESSON.md),
+[verification](engineering-notes/M2_3C_ROS_ADAPTER.md) and
+[QoS](QOS.md#approved-m23c-braking-endpoints).
+Topic: `/sts/events/braking`. Type: `sts_interfaces/msg/BrakeEvent`.
+
+```text
+uint8 DROP_UNAVAILABLE=0
+uint8 DROP_BELOW_THRESHOLD=1
+uint8 DROP_AT_OR_ABOVE_THRESHOLD=2
+
+std_msgs/Header header
+uint64 event_id
+builtin_interfaces/Time start_time
+builtin_interfaces/Time end_time
+float64 start_velocity_mps
+float64 end_velocity_mps
+float64 start_ema_velocity_mps
+float64 end_ema_velocity_mps
+float64 min_acceleration_mps2
+float64 min_jerk_mps3
+bool min_jerk_valid
+float64 pre_median_velocity_mps
+bool pre_median_valid
+float64 post_median_velocity_mps
+bool post_median_valid
+float64 velocity_drop_mps
+uint8 drop_evidence
+int64 velocity_evidence_window_ns
+float64 velocity_drop_threshold_mps
+bool closed_on_input_gap
+```
+
+The producer is `event_detector` in `sts_event_detector_cpp`. Consumers include
+the future window manager and Python evidence stages. The same definition generates
+C++ and Python types. The installed C++ publisher and Python test consumer
+exchanged this message over DDS.
+
+| Field | Meaning |
+| --- | --- |
+| header.stamp | Source stamp of the accepted observation that closed the candidate |
+| header.frame_id | base_link, all velocities along ego X and SI units |
+| event_id | Starts at one per node instance, advances for each emitted candidate, including below-threshold and unavailable cases |
+| start_time | Library onset sample, possibly the earlier jerk hint |
+| end_time | First unflagged sample after the last run, including any merged interruption |
+| start/end_velocity_mps | Raw velocity observations at the recorded boundaries |
+| start/end_ema_velocity_mps | The library's conditioned velocity at those boundaries |
+| min_acceleration_mps2 | Minimum valid conditioned acceleration in the inclusive interval |
+| min_jerk_mps3, min_jerk_valid | Minimum available conditioned jerk, with explicit validity |
+| pre/post_median_velocity_mps and validity | Separate raw medians in [start − window, start) and (end, end + window]. Each can be independently unavailable |
+| velocity_drop_mps | Signed pre minus post median when both exist, with validity conveyed by drop_evidence |
+| drop_evidence | Map internal evidence values explicitly to the declared constants |
+| velocity_evidence_window_ns, velocity_drop_threshold_mps | Applied window and evidence threshold for interpretation of this candidate |
+| closed_on_input_gap | True when a pending candidate was closed by a source gap. Both event boundaries still belong to the preceding continuous segment |
+
+Use 0.0 as the numeric placeholder for unavailable fields. A zero value with
+validity true can be a real measurement. Keep IDs and stamps strictly increasing
+within one detector run. Every event satisfies start_time < end_time <
+header.stamp. Confirmed intervals retain the core timestamps. The experimental 100 ms timing adjustment remains an evaluation result.
+
+The output flag can be mapped from the gap counter change in the same update
+that returns a candidate, using serialized callbacks. An input gap does not
+necessarily erase all post evidence. If one or more eligible pre-gap samples
+were received on each side, the core may still provide both medians.
+
+A restart begins a new detector run and local ID sequence. Downstream storage associates a recording/run identity separately.
+
+## Signals-to-Semantics topics
 
 | Topic | Intended payload | Status |
 | --- | --- | --- |
 | `/sts/ego/state` | `sts_interfaces/EgoState` | **Implemented and cross-language verified** (v1) |
 | `/sts/actors/tracked` | `ActorStateArray` | Planned |
 | `/sts/risk/actors` | `ActorRiskArray` | Planned |
-| `/sts/events/braking` | `BrakeEvent` | Planned |
+| `/sts/events/braking` | `sts_interfaces/BrakeEvent` | Implemented and verified locally (v1, M2.3C) |
 | `/sts/scenario/window` | `ScenarioWindow` | Planned |
 | `/sts/actors/ranked` | `RankedActorArray` | Planned |
 | `/sts/scenario/evidence` | Evidence payload; exact interface not yet approved | Planned |

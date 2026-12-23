@@ -35,10 +35,10 @@ available, determine the next result. Every otherwise accepted input produces an
 output, including samples during derivative warm-up. It does not wait for a
 completed scenario window.
 
-Event detection and rolling temporal state belong to later M2 work. They are
-pending and are not part of the current estimator implementation. No
-`BrakeEvent` fields, event thresholds, or event/window implementation are defined
-here.
+The separate [M2.3B library](M2_3B_BRAKING_CANDIDATES.md) detects braking
+candidates from streaming velocity. The [lesson](M2_3B_LESSON.md) explains
+its implementation. Detector ROS integration and rolling history remain
+Planned. The estimator contract stays unchanged.
 
 ## 2. Thesis continuity
 
@@ -625,7 +625,7 @@ Paths below are relative to `sts_ws/src/sts_ego_state_cpp/`.
 | M2.2A package/API design | Complete |
 | M2.2B estimator + node | Implemented locally and estimator unit-tested |
 | M2.2D ROS boundary/integration verification | Implemented; 24 cases passed on macOS and Ubuntu 24.04 CI |
-| Event detection | Pending / Planned |
+| M2.3B event detection | C++ library verified locally on synthetic inputs. ROS integration Planned |
 | Rolling temporal state | Pending / Planned |
 | M2 / v0.2 Streaming Vehicle Core | **In Progress** |
 

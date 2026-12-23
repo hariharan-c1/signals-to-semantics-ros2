@@ -24,63 +24,39 @@ Completed-work reference through M1 closure:
 - introductory QoS compatibility.
 - unit/integration testing and CI foundations.
 
-## v0.2-v0.4 — Deterministic streaming systems
+## M2 through M8 — Online scenario intelligence
 
-**Learning status:** v0.2 In Progress through M2.2B local ego-state implementation
-and estimator unit verification, plus M2.2D node-level ROS integration testing.
-v0.3-v0.4 Planned.
-Current reference:
-[M2 Streaming Vehicle Core engineering note](engineering-notes/M2_STREAMING_VEHICLE_CORE.md).
+**In Progress** through the M2.3D local ROS detector acceptance. See the
+[M2 engineering note](engineering-notes/M2_STREAMING_VEHICLE_CORE.md) and
+[M2.3B hands-on lesson](engineering-notes/M2_3B_LESSON.md), followed by the
+[M2.3C ROS integration lesson](engineering-notes/M2_3C_LESSON.md) and
+[M2.3D verification lesson](engineering-notes/M2_3D_LESSON.md).
+Rolling history remains Planned.
 
-- streaming velocity, acceleration, jerk, and rolling state.
-- explicit numerical validity and tolerance-based tests.
-- event detection and configurable scenario windows.
-- relative geometry, TTC, THW, DCA, and trajectory interaction.
-- TF2 frame ownership, transform timing, and sensor frames.
-- rosbag2 recording, replay, compression, and regression testing.
-- RViz2 as an engineering-debugging interface.
+| Lesson | What you should be able to explain or demonstrate |
+| --- | --- |
+| M2.3 | Trace a braking candidate through a state machine. Distinguish source time, filter delay and confirmation time. |
+| M2.4 | Retain pre-event samples with bounded memory and freeze a window only when required observations arrive. |
+| M3 | Publish deterministic synthetic streams and keep expected labels separate from observable inputs. |
+| M4 | Launch the graph, inspect transforms in RViz2 and compare rosbag2 replays under different timing. |
+| M5 | Align actor states, calculate closing speed, handle inapplicable TTC and justify actor ordering. |
+| M6 | Construct evidence, validate AI claims and show the physical path working during a cloud timeout. |
+| M7 | Follow one event ID from capture to storage, enrichment and retrieval. |
+| M8 | Run the demo, explain each node boundary and report measured latency and failure behavior. |
 
-## v0.5-v0.6 — Perception and simulation
+## M9 through M12 — Planned extensions
 
-**Learning status:** Planned.
-
-- `sensor_msgs/Image`, `CameraInfo`, and `PointCloud2`.
-- camera calibration and projection.
-- pretrained detection rather than large-model training from scratch.
-- camera/LiDAR or depth association and 3D localization.
-- tracking, Kalman filtering, velocity estimation, and uncertainty.
-- CARLA adapters and source-independent ROS contracts.
-- GT-vs-perception evaluation on Linux/NVIDIA.
-
-## v0.7-v0.8 — Research pipeline integration
-
-**Learning status:** Planned.
-
-- feature-contract mapping from `ScenarioWindow` to thesis inputs.
-- S2 actor representations and S3 GATv2 inference.
-- Top-K actor responsibility ranking.
-- domain-shift evaluation across AV2, simulation, and perception-derived features.
-- S4 deterministic evidence and traceability.
-- asynchronous S5 reasoning, failure isolation, and latency measurement.
-
-## v0.9-v1.0 — Knowledge platform and delivery
-
-**Learning status:** Planned.
-
-- PostgreSQL/pgvector scenario storage.
-- semantic retrieval and reranking.
-- diagnostics, health, latency, throughput, and dropped-message measurement.
-- native-first integration followed by purposeful Dockerization.
-- layered CI/CD, manual GPU validation, benchmarks, demos, and release evidence.
+Practice evaluating learned models against the physical baseline, integrating
+Gazebo, and comparing CARLA ground truth with perception. Study projection,
+tracking, domain shift, diagnostics and deployment through those experiments.
 
 ## Recurring engineering method
 
-For each significant feature:
-
-```text
-UNDERSTAND -> DESIGN -> SPECIFY CONTRACT -> LEARN REQUIRED CONCEPTS
--> WRITE PSEUDOCODE -> IMPLEMENT -> BUILD -> TEST -> REVIEW -> EXPLAIN -> COMMIT
-```
+In the lessons chat, review the goal, concepts, alternatives, contract, pseudocode
+and expected results. One confirmation starts the scoped local implementation,
+build, tests and fixes. Review the evidence here before the next lesson.
+Milestone publication requires separate approval. See the
+[current handoff](MILESTONES.md#current-handoff).
 
 Learning artifacts should clarify why a design is correct, which assumptions it
 makes, how it is tested, and how it differs between offline-parity and online use.

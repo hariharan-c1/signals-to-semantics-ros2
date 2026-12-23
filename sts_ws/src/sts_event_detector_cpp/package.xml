@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>sts_event_detector_cpp</name>
+  <version>0.2.0</version>
+  <description>Streaming braking candidate detection and ROS adapter.</description>
+  <maintainer email="hhc2306598322+hariharan-c1@users.noreply.github.com">Hariharan Chandrasekaran</maintainer>
+  <license>MIT</license>
+  <author>Hariharan Chandrasekaran</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>builtin_interfaces</depend>
+  <depend>sts_interfaces</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>ament_index_python</test_depend>
+  <test_depend>nav_msgs</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>sts_ego_state_cpp</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

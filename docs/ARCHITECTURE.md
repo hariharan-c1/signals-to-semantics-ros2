@@ -4,8 +4,7 @@
 M2 / v0.2 is In Progress: the M2.2B ego-state package is implemented, built, and
 estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI. The complete
 target system below remains Planned. See [milestones](MILESTONES.md).
-**Authority:** [`DESIGN_SESSION_0_V2.md`](DESIGN_SESSION_0_V2.md) remains the
-authoritative approved architecture if this summary is incomplete or ambiguous.
+**Authority:** [V3 amendment](DESIGN_SESSION_1_V3.md) and [V2 baseline](DESIGN_SESSION_0_V2.md).
 
 ## System context
 
@@ -16,12 +15,10 @@ research intelligence stages, and publishes results for engineering visualizatio
 storage, and retrieval.
 
 ```text
-Inputs                 Streaming world model          Intelligence          Outputs
-------------------     ---------------------------    ------------------    ---------
-Recorded ROS data  ->  sensors + ego                -> deterministic      -> RViz2
-CARLA simulation   ->  perception / GT adapter      -> risk + events      -> diagnostics
-                       tracking + TF2               -> scenario window    -> S6 storage
-                       EgoState + ActorStateArray   -> S2/S3/S4/S5        -> S7 retrieval
+Synthetic / recorded / simulator inputs -> EgoState + ActorStateArray
+    -> physical risk and relevance ranking + event detection
+    -> frozen window -> evidence -> visualization and storage
+                                -> asynchronous reasoning -> retrieval
 ```
 
 Downstream risk and AI components consume common ROS interfaces and do not depend
@@ -31,6 +28,7 @@ on CARLA-specific types.
 
 ### 1. Input sources
 
+- M3 starts with synthetic motion. M10 adds Gazebo through adapters.
 - Recorded autonomous-driving data or rosbag2 replay supports deterministic
   debugging, regression, demonstrations, and offline development.
 - CARLA supports controlled scenario generation, ground-truth evaluation,
@@ -71,20 +69,16 @@ a one-dimensional collision model.
 
 ### 6. Event-triggered AI
 
-Continuous processing freezes a `ScenarioWindow` only when an event trigger and its
-configured history are complete. The frozen window then flows through:
+An ego braking candidate can trigger capture independently of actor risk.
+The window manager retains history continuously and freezes the event once
+the configured observations have arrived. M5 adds physics-based actor ranking.
+M6 builds deterministic evidence for asynchronous cloud reasoning. M7 adds
+persistent scenario storage and retrieval. Physical records remain available
+even if semantic processing fails.
 
-1. ROS-to-thesis feature adaptation.
-2. S2 actor representation.
-3. S3 GATv2 actor ranking and Top-K actor selection.
-4. S4 deterministic evidence construction.
-5. Asynchronous S5 constrained semantic reasoning.
-6. S6 PostgreSQL/pgvector storage.
-7. S7 semantic retrieval and reranking.
-
-Existing trained models are reused initially; retraining is not required for the
-first integrated system. Domain shift between AV2-derived and simulation- or
-perception-derived features must later be evaluated explicitly.
+After the M8 demo, M9 can compare learned verification and ranking with the
+physical baseline. Assess domain shift between AV2 and simulated or perceived
+features when evaluating the original models.
 
 ### 7. Outputs and observability
 

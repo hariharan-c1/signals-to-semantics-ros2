@@ -3,7 +3,7 @@
 **Project:** Signals-to-Semantics ROS 2  
 **Status:** Active Development  
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress
-**Architecture authority:** [`DESIGN_SESSION_0_V2.md`](DESIGN_SESSION_0_V2.md)
+**Architecture authority:** [V3 amendment](DESIGN_SESSION_1_V3.md) to the [V2 baseline](DESIGN_SESSION_0_V2.md)
 
 ## Purpose
 
@@ -17,10 +17,9 @@ interfaces.
 
 ## Mission
 
-Consume recorded or simulated autonomous-driving data; build a streaming world
-model of the ego vehicle and surrounding actors; detect and measure safety-relevant
-interactions; reuse the S2-S7 research pipeline; and expose results through RViz2,
-diagnostics, storage, and semantic retrieval.
+Learn ROS 2 by delivering a working online scenario-intelligence system.
+Observe ego and actor motion, detect events, rank actors by physical relevance
+and preserve evidence for visualization, semantic reasoning and retrieval.
 
 The project is a scenario-intelligence subsystem. It does not provide a complete
 autonomous-driving stack.
@@ -30,13 +29,13 @@ autonomous-driving stack.
 - Establish stable ROS contracts for sensor, ego, actor, risk, event, scenario, and
   semantic information.
 - Separate deterministic physical processing from ML and LLM processing.
-- Support reproducible rosbag2 replay and future CARLA simulation through the same
+- Support synthetic streams, rosbag2 replay, Gazebo and CARLA through the same
   downstream interfaces.
 - Support ground-truth and perception actor providers without changing downstream
   risk and AI components.
 - Distinguish offline-parity evaluation from causally valid online operation.
-- Integrate the original S2 actor representation, S3 GATv2 ranking, S4 evidence,
-  S5 constrained reasoning, S6 knowledge base, and S7 retrieval stages.
+- Connect deterministic evidence, asynchronous cloud reasoning, storage and
+  retrieval before comparing learned verification and S2/S3 ranking in M9.
 - Build verifiable functionality incrementally, with measured rather than assumed
   performance.
 
@@ -68,14 +67,11 @@ autonomous-driving stack.
 
 - **Product Owner — Hariharan Chandrasekaran:** goals, priorities, scope approval,
   and milestone acceptance.
-- **Senior Architect / Mentor — ChatGPT architecture conversation:** architecture,
-  technical decisions, teaching, review, and design critique.
-- **Implementation Engineer — Codex:** repository changes, builds, tests, and
-  approved refactoring.
-- **Execution / Integration Agent — ChatGPT Work:** repository-wide analysis,
-  multi-package integration, milestone audits, and release preparation.
+- **Lessons and approvals** teaches, scopes work and reviews evidence with the owner.
+- **Local implementation** handles approved edits, builds, tests and fixes.
 
-Git is the source of truth.
+Both chats use the [current handoff](MILESTONES.md#current-handoff) and
+[repository instructions](../AGENTS.md). Publication requires explicit approval.
 
 ## Constraints
 

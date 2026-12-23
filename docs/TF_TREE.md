@@ -48,7 +48,7 @@ tested before implementation.
 
 ## Validation plan
 
-When TF2 enters scope in v0.4, validation should include:
+When TF2 enters scope in M4, validation should include:
 
 - tree connectivity and single-parent checks;
 - timestamp and transform-availability behavior;

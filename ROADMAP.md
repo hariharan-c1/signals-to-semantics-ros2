@@ -3,9 +3,8 @@
 **Project status:** Active Development  
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress
 
-This roadmap is derived from the approved architecture in
-[`docs/DESIGN_SESSION_0_V2.md`](docs/DESIGN_SESSION_0_V2.md). A planned item is not
-implemented merely because it appears here.
+The [V3 amendment](docs/DESIGN_SESSION_1_V3.md) sets the milestone sequence.
+See [milestones](docs/MILESTONES.md) for acceptance evidence and the current handoff.
 
 ## Status key
 
@@ -45,65 +44,23 @@ Ubuntu 24.04 CI; v0.2 is not complete.
 
 - ego-state processing — implemented; node-level ROS integration verified on macOS and Ubuntu 24.04 CI
 - streaming velocity, acceleration, and jerk — estimator unit-tested locally
-- event detection — Planned
-- rolling temporal state — Planned
+- M2.3 braking candidate detection — Planned, contract under review
+- M2.4 rolling history and event capture — Planned
 
-## Planned releases
+## Planned milestones
 
-### v0.3 — Risk Intelligence — Planned
+| Stage | Demonstration |
+| --- | --- |
+| M3 | A lightweight synthetic environment streams a vehicle cut-in and a control scenario. Expected answers stay in the test harness. |
+| M4 | One launch starts the graph. Use TF2 to check frames, rosbag2 to replay the same inputs and RViz2 to inspect motion. |
+| M5 | Rank actors by physical relevance using time-aligned motion and geometry. Show when TTC is inapplicable. |
+| M6 | Link explanations to frozen evidence. Keep physical outputs available during cloud delays and failures. |
+| M7 | Store scenarios and retrieve their measurements and semantic results by identity and query. |
+| M8 | Demonstrate and verify the [online MVP](docs/DESIGN_SESSION_1_V3.md) end to end. |
+| M9 | Compare lightweight ML and thesis methods with the physical baseline using comparable inputs and explicit time horizons. |
+| M10 | Introduce Gazebo through source adapters. |
+| M11 | Evaluate CARLA ground truth and perception using the common actor contract on Linux/NVIDIA. |
+| M12 | Evaluate advanced AI, diagnostics, deployment, benchmarks, CI/CD and portfolio demonstrations. |
 
-- actor representation
-- TTC and relative velocity
-- deterministic risk engine
-- initial RViz2 visualization
-
-### v0.4 — Replay and TF — Planned
-
-- TF2
-- rosbag2
-- frame-aware actor state
-- deterministic replay
-
-### v0.5 — Perception — Planned
-
-- image ingestion
-- pretrained detector
-- spatial localization
-- tracking and velocity estimation
-
-### v0.6 — CARLA — Planned
-
-- Linux/NVIDIA environment
-- CARLA scenario input
-- ground-truth actor mode
-- perception actor mode
-
-### v0.7 — AI Integration — Planned
-
-- ROS-to-thesis feature adapter
-- S2 actor-representation inference
-- S3 GATv2 actor-ranking inference
-
-### v0.8 — Semantic Intelligence — Planned
-
-- S4 deterministic evidence
-- asynchronous S5 constrained semantic reasoning
-- semantic RViz2 output
-
-### v0.9 — Knowledge Platform — Planned
-
-- S6 PostgreSQL/pgvector storage
-- S7 semantic retrieval and reranking
-- Dockerization after native stabilization
-- diagnostics and system-health reporting
-
-### v1.0 — Portfolio Release — Planned
-
-- integrated evaluation
-- complete CI/CD baseline for the delivered scope
-- benchmark results
-- documented demonstration scenarios
-- recruiter-facing video and release documentation
-
-CARLA and GPU scenarios are not intended to run on every ordinary commit. They may
-later run through manual workflows, release validation, or GPU runners.
+Native verification precedes Dockerization. Keep large simulation and GPU checks
+separate from ordinary commit CI.

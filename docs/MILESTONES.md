@@ -2,9 +2,32 @@
 
 **Project status:** Active Development  
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress\
-**Next planned milestone:** v0.3 Risk Intelligence
+**Next planned milestone:** M3 synthetic environment after M2.3 and M2.4
 
 The milestone states distinguish repository evidence from architectural intent.
+
+## Current handoff
+
+| Item | Status |
+| --- | --- |
+| Owner | ROS 2 · Lessons and approvals. M2.3D local verification and independent review complete. M2.4 awaits lesson and approval. |
+| M2.3D local evidence | [Acceptance and measurement report](engineering-notes/M2_3D_ROS_ACCEPTANCE.md). 15 additional installed-node cases passed, all five packages built and 209 test records reported zero errors/failures and five earlier cppcheck tooling skips. Three 20 Hz runs each delivered 201/201 observations and 3/3 exact oracle candidates; nine-event wall latency p95 and max 21.789 ms (both gates passed). |
+| M2.3D independent verification | [Independent review](engineering-notes/M2_3D_ROS_ACCEPTANCE.md#independent-review) independently recomputed gates and verified all 903 observations and 12 candidates over paced 20 Hz, variable arrival with 350 ms pauses and paced 50 Hz. Earlier four packages passed regression. |
+| M2.3D stress and limits | Paced 50/100 Hz reference motion matched all observations and candidates. The 500 Hz burst accepted 1975/5001 observations, emitted 3/3 delivered-sequence oracle candidates, logged one source gap and a 297.258 ms closing latency. The paused depth-ten subscriber observed IDs 6–15 after ID 2, while primary saw all 15. High individual intermediate monitor delays and loss under overload remain limitations. |
+| M2.3C independent verification | [Independent review](engineering-notes/M2_3C_ROS_ADAPTER.md#independent-review) verified 922 direct EgoState observations and 81 two-node Odometry observations over DDS. All 13 emitted candidates matched the pure C++ detector. Final five-package test records total 189, zero errors and failures, five earlier tooling skips. |
+| Independent verification | [Lesson and review](engineering-notes/M2_3B_LESSON.md#independent-review-protocol) cover 676 streams, including the 324 development and fresh drives. All 1,084 candidates agreed with Python. Apple Clang address and undefined-behavior checks passed. The previous four packages passed regression with five existing tool skips. |
+| Local documentation | [V3 architecture](DESIGN_SESSION_1_V3.md), ADR-008/009, roadmap and [two-chat workflow](../AGENTS.md#lessons-and-local-implementation) recorded locally |
+| Implementation evidence | [M2.3C local ROS adapter](engineering-notes/M2_3C_ROS_ADAPTER.md) verified `BrakeEvent v1`, read-only startup probes, 16 installed-node cases, and a 54-sample Odometry-to-BrakeEvent smoke. All five packages built; detector 79 records with zero skips, prior four packages 110 records with five existing tool skips, zero failures or errors. [M2.3B local results](engineering-notes/M2_3B_BRAKING_CANDIDATES.md#local-results) include 22 passing GoogleTests, expanded cppcheck, Python parity on 324 drives and 802 prefix checks. Colcon reported 53 records with zero failures, errors or skips. |
+| Previous evidence | The [pilot review](engineering-notes/M2_3A_CONDITIONING_PILOT.md#mentor-review-after-the-pilot) confirmed raw C++ agreement and found repeated noise flags can keep a candidate open across a drive. |
+| Trigger evidence | The [trigger comparison](engineering-notes/M2_3A_TRIGGER_COMPARISON.md#independent-review) traced all 23 assisted EMA misses to the drop check. |
+| Approved local step | [Velocity-reduction comparison](engineering-notes/M2_3A_VELOCITY_REDUCTION.md) verified on 120 drives and 24 separate controls. Assisted A/B/C matched 1/7/17 short events respectively out of 24, with 0/0/2 supplemental false positives. Baseline, timing, prefix, window, gap and repeatability checks passed. |
+| Approved direction | Time-aware velocity EMA with jerk-assisted onset and Method C for measuring speed reduction. The product owner clarified that the recall-first goal is to secure as many plausible braking episodes as possible for downstream assessment. Measure candidate coverage, interval recall, timing accuracy and false positives. |
+| Approved M2.3B scope | Complete the [local C++ core proposal](tasks/M2_STREAMING_VEHICLE_CORE.md#m23b-proposal-for-the-local-c-core) including the development conditioning decision, bounded memory, recall-first candidates with Method C evidence, GoogleTest, Python regression, timing experiments, independent synthetic evaluation, performance and documentation. Run follow-up tests and fixes within scope autonomously. |
+| Recall evidence | Retained baseline matched 67/72 existing and 109/140 fresh labels with 25 and 38 FP. A separate 100 ms shift matched 72/72 and 133/140 with 20 and 14 FP. [Seven fresh misses](engineering-notes/M2_3B_BRAKING_CANDIDATES.md#why-events-were-missed) followed interrupted entry and short retries. |
+| Approved M2.3C scope | Implement and verify the complete [M2.3C ROS adapter, BrakeEvent v1, QoS and development configuration contract](engineering-notes/M2_3C_LESSON.md), including installed-node C++/Python fixture and two-node smoke test. Update the approved interface and QoS specifications before coding. Run all in-scope tests and fixes autonomously. |
+| Approved M2.3D scope | Complete the [M2.3D ROS acceptance and measurement contract](engineering-notes/M2_3D_LESSON.md), including extended installed-node cases, delivery invariance, boundaries, recovery, load and latency measurements with frozen acceptance thresholds. Build, test and fix autonomously within the approved contract. |
+| Next decision | M2.4 lesson and approval for rolling history and scenario capture. The seven fresh synthetic misses, real-data calibration and production settings remain open. |
+| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Local acceptance and independent review complete. Ubuntu CI verification of this revision is pending. |
 
 ## Implemented
 
@@ -39,8 +62,13 @@ the package/API design. M2.2B `sts_ego_state_cpp` is implemented locally with
 `EgoKinematicsEstimator` and `EgoStateNode`; selected-package build and estimator
 unit tests have passed. M2.2D node-level ROS boundary/integration tests of the
 installed node passed on macOS and GitHub Actions Ubuntu 24.04 CI (24 integration
-cases; CI summary 110 tests, 0 errors, 0 failures, 5 skipped). Event detection and rolling temporal state remain Planned and are not
-implemented. Local unit and integration evidence does not complete v0.2 acceptance.
+cases; CI summary 110 tests, 0 errors, 0 failures, 5 skipped). M2.3B
+`sts_event_detector_cpp` is implemented and verified locally under
+[ADR-010](adr/ADR-010-braking-candidates.md). Independent review is complete.
+M2.3C ROS adapter and BrakeEvent v1 are implemented, verified locally and
+independently reviewed. M2.3D broader ROS verification and reference load
+gates passed locally and independent review is complete. Rolling
+history and v0.2 acceptance remain pending.
 
 The execution contract is
 [`tasks/M2_STREAMING_VEHICLE_CORE.md`](tasks/M2_STREAMING_VEHICLE_CORE.md), with the
@@ -48,16 +76,21 @@ The execution contract is
 
 ## Planned
 
-| Release | Outcome |
+The [V3 roadmap](../ROADMAP.md) uses milestone identifiers for future work.
+
+| Milestone | Outcome |
 | --- | --- |
-| v0.3 | Actor-relative risk intelligence and initial RViz2 visualization |
-| v0.4 | TF2, rosbag2, frame-aware actor state, and deterministic replay |
-| v0.5 | Image ingestion, pretrained detection, localization, and tracking |
-| v0.6 | Linux/NVIDIA CARLA input with GT and perception actor modes |
-| v0.7 | Feature adaptation plus S2 and S3 inference |
-| v0.8 | S4 evidence, asynchronous S5 reasoning, and semantic visualization |
-| v0.9 | S6/S7 knowledge platform, Docker, and diagnostics |
-| v1.0 | Integrated evaluation, CI/CD, documentation, benchmarks, and demos |
+| M2.3 / M2.4 | ROS braking candidate integration, rolling history and event capture |
+| M3 | Lightweight synthetic driving environment |
+| M4 | Launch, rosbag2 replay, TF2 and RViz2 |
+| M5 | Physical risk and actor relevance ranking |
+| M6 | Deterministic evidence and asynchronous cloud reasoning |
+| M7 | Storage and retrieval |
+| M8 | Integrated online MVP acceptance |
+| M9 | Lightweight ML evaluation and comparison with thesis methods |
+| M10 | Gazebo |
+| M11 | CARLA, perception and tracking on Linux/NVIDIA |
+| M12 | Advanced AI, integrated evaluation and portfolio release |
 
 ## Milestone governance
 

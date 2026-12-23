@@ -3,7 +3,7 @@
 **Status:** Principles approved; the `/sts/ego/state` M1 profile is implemented and
 cross-language verified. The M2.1 `/vehicle/odometry` subscription profile is
 approved below and implemented locally in M2.2B; M2.2D verified Best Effort and
-Reliable publisher compatibility on macOS and Ubuntu 24.04 CI. Other per-topic profiles remain unfinalized.
+Reliable publisher compatibility on macOS and Ubuntu 24.04 CI. M2.3C braking endpoints are approved below. Other per-topic profiles remain unfinalized.
 
 QoS must follow data semantics and be validated in tests. Profiles must not be
 selected blindly or copied across every topic.
@@ -28,7 +28,8 @@ selected blindly or copied across every topic.
 | `/sts/ego/state` | Timely normalized ego state | Reliable; Keep Last; depth 10; Volatile | None for M1: implementation and cross-language compatibility verified on macOS and Ubuntu CI |
 | Normalized actor state | Timely world model | To be specified | Reliability, depth, and late-joiner behavior |
 | Actor risk | Timely physical output | To be specified | Reliability, depth, and overload behavior |
-| Events and frozen scenario windows | Delivery | Reliable and Keep Last direction | Depth, durability, and replay expectations |
+| `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C local DDS and cross-language verification passed |
+| Frozen scenario windows | Delivery | Reliable and Keep Last direction | Depth, durability, and replay expectations |
 | Rankings, evidence, and semantics | Delivery | Reliable and Keep Last direction | Depth, durability, and duplicate handling |
 | Visualization markers | Freshness | To be specified | Profile and behavior when RViz2 is absent |
 
@@ -93,6 +94,24 @@ verified by source review of `rclcpp::SensorDataQoS()` and `rclcpp::KeepLast(10)
 
 The `/sts/ego/state` output remains Reliable, Keep Last, depth 10, Volatile with
 unchanged `EgoState v1` semantics. M1 verification evidence remains unchanged.
+
+## Approved M2.3C braking endpoints
+
+| Endpoint | Reliability | History | Depth | Durability |
+| --- | --- | --- | ---: | --- |
+| `event_detector` subscription to `/sts/ego/state` | Reliable | Keep Last | 10 | Volatile |
+| `event_detector` publication to `/sts/events/braking` | Reliable | Keep Last | 10 | Volatile |
+
+Deadline, lifespan and liveliness use defaults. Start recorders and consumers before
+input. Reliable DDS supports retransmission within bounded middleware history.
+Volatile messages reach matched consumers as events arrive. The detector uses only
+delivered observations, with its own separate bounded history. Verify compatibility,
+discovered settings and actual C++/Python event exchange in M2.3C.
+
+The [local verification](engineering-notes/M2_3C_ROS_ADAPTER.md#cli-lab)
+confirmed Reliable and Volatile for both endpoints and actual cross-language
+exchange. Discovered remote history is UNKNOWN on the local DDS environment.
+The executable specifies Keep Last 10 for both endpoints.
 
 ## QoS validation
 

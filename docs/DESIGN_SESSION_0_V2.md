@@ -1,7 +1,8 @@
 # Signals-to-Semantics ROS 2
 ## Design Session 0 — Architecture V2.0
 
-**Status:** Approved Architecture  
+**Status:** Approved baseline. The [V3 amendment](DESIGN_SESSION_1_V3.md)
+governs the revised MVP, delivery sequence and simulation strategy.
 **Project stage at architecture approval:** Pre-implementation; current delivery
 status is tracked in [`MILESTONES.md`](MILESTONES.md).
 **Repository:** `signals-to-semantics-ros2`

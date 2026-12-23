@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Decision scope:** Development and simulation environment
-- **Implementation status:** Planned for v0.6
+- **Implementation status:** Planned for M11 under [V3](../DESIGN_SESSION_1_V3.md)
 - **Authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
 
 ## Context

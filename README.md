@@ -2,8 +2,8 @@
 
 **Status:** Active Development  
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress\
-**Next planned milestone:** v0.3 Risk Intelligence\
-**Implementation state:** Verified M1 ROS 2 foundation; M2.2B ego-state package built and estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI.
+**Next planned milestone:** M3 synthetic environment after M2.3 and M2.4\
+**Implementation state:** M1 foundation and M2.2 ego-state node verified on macOS and Ubuntu 24.04 CI. M2.3D braking detector ROS acceptance and 20 Hz reference load gates verified locally.
 
 Signals-to-Semantics ROS 2 is a systems extension of the Master's thesis project
 [Signals-to-Semantics](https://github.com/hariharan-c1/Signals_to_Semantics).
@@ -19,22 +19,20 @@ a planner, controller, or complete autonomous-driving stack.
 
 ## Target system
 
-The following system is the target architecture. M1 foundation and the M2.2B
-ego-state package exist at the verification scopes described below; the complete
-production system remains Planned.
+The following system is the target architecture. The delivery record below
+describes the verified components. The complete system remains Planned.
 
 ```text
-Recorded AV data / CARLA
-        -> ROS 2 sensor and ego topics
-        -> perception, localization, tracking, and TF2
+Synthetic streams / replay / later Gazebo and CARLA adapters
         -> normalized EgoState + ActorStateArray
-        -> deterministic risk and event processing
-        -> event-triggered ScenarioWindow
-        -> S2 actor representation + S3 GATv2 ranking
-        -> S4 deterministic evidence
-        -> asynchronous S5 semantic reasoning
-        -> RViz2 / S6 PostgreSQL + pgvector / S7 retrieval
+        -> continuous physical risk and actor relevance
+        -> braking trigger + rolling history -> frozen ScenarioWindow
+        -> deterministic evidence -> immediate visualization and storage
+        -> asynchronous cloud reasoning -> searchable scenario knowledge
 ```
+
+The online MVP uses physics-based actor ranking. M9 can compare this baseline
+with lightweight ML and the thesis S2/S3 models.
 
 The physical pipeline remains independent of the LLM. Semantic enrichment is
 asynchronous and must never block risk calculation, event detection, visualization,
@@ -45,7 +43,7 @@ or immediate storage.
 | State | What it means here |
 | --- | --- |
 | **Implemented** | Approved architecture baseline, M0.1 repository documentation foundation, and v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, approved `EgoState v1` interface, C++ publisher, Python subscriber, tests, and Ubuntu CI |
-| **In Progress** | v0.2 Streaming Vehicle Core: M2.2B `sts_ego_state_cpp` implemented, built, and estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI; event detection and rolling temporal state Planned |
+| **In Progress** | v0.2 Streaming Vehicle Core includes the verified ego-state node, M2.3B braking detector core, M2.3C ROS integration and M2.3D local acceptance. Rolling scenario history is Planned. |
 | **Planned** | Later milestones: risk intelligence, TF2 and replay, perception, CARLA, S2-S7 integration, diagnostics, Docker, and integrated evaluation |
 
 The three implemented M1 ROS packages are `sts_interfaces`,
@@ -59,10 +57,18 @@ Those M1 nodes exchange and validate a synthetic canonical payload. M2.2B adds
 `sts_ego_state_cpp`, containing `EgoKinematicsEstimator` and `EgoStateNode`, following
 the [M2 task](docs/tasks/M2_STREAMING_VEHICLE_CORE.md) and
 [engineering note](docs/engineering-notes/M2_STREAMING_VEHICLE_CORE.md). The package
-has local build and estimator unit evidence; ROS end-to-end runtime/integration
-verification remains pending. Event detection, rolling temporal state, TF2,
-perception, CARLA, GAT, LLM runtime, and risk intelligence remain Planned. Local M2
-unit evidence does not establish full v0.2 acceptance or Linux runtime verification.
+has passed estimator unit tests and installed-node ROS integration checks with
+synthetic odometry on macOS and Ubuntu CI.
+
+M2.3B adds a ROS-independent C++17 library in `sts_event_detector_cpp`.
+The [detector report](docs/engineering-notes/M2_3B_BRAKING_CANDIDATES.md)
+compares synthetic event coverage and timing. The [walkthrough](docs/engineering-notes/M2_3B_LESSON.md)
+traces one short brake through the code. [M2.3C](docs/engineering-notes/M2_3C_ROS_ADAPTER.md)
+connects that core to ROS 2 and verifies BrakeEvent publication over DDS.
+[M2.3D](docs/engineering-notes/M2_3D_ROS_ACCEPTANCE.md) verifies source-time replay
+behavior, boundary cases, local latency and delivery limits. Rolling history and the
+complete online MVP remain Planned. See the
+[current handoff](docs/MILESTONES.md#current-handoff).
 
 ## Development strategy
 
@@ -90,7 +96,7 @@ native behavior is understood and tested.
 
 ## Documentation
 
-- [Authoritative architecture](docs/DESIGN_SESSION_0_V2.md)
+- [V3 architecture amendment](docs/DESIGN_SESSION_1_V3.md) and [V2 baseline](docs/DESIGN_SESSION_0_V2.md)
 - [Project charter](docs/PROJECT_CHARTER.md)
 - [Derived architecture guide](docs/ARCHITECTURE.md)
 - [Package map](docs/PACKAGE_MAP.md)

@@ -1,9 +1,9 @@
 # M2 — Streaming Vehicle Core
 
-**Status:** In Progress — M2.2B `sts_ego_state_cpp` implemented and built locally; estimator unit verification and M2.2D node-level ROS integration verification (macOS and Ubuntu 24.04 CI) recorded below.\
+**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D local acceptance checks and reference rate gates passed and independently reviewed.\
 **Release:** v0.2 Streaming Vehicle Core\
 **Branch:** `feat/streaming-vehicle-core`\
-**Architecture authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
+**Architecture authority:** [V2 baseline](../DESIGN_SESSION_0_V2.md) and [V3 amendment](../DESIGN_SESSION_1_V3.md)
 
 ## Objective and delivery boundary
 
@@ -18,8 +18,8 @@ unit evidence; it does not establish ROS end-to-end runtime acceptance.
 M1 / v0.1 ROS 2 Foundation is **Implemented / Accepted**; its contracts and
 [evidence](../engineering-notes/M1_ROS2_FOUNDATION.md) remain unchanged. M2 / v0.2
 is **In Progress**. Later milestones remain **Planned**. The release roadmap also
-includes event detection and rolling temporal state, but these documentation steps
-do not approve `BrakeEvent` fields, event thresholds, or event/window implementations.
+includes event detection and rolling temporal state. M2.3B and M2.3C approvals
+and evidence are recorded below. Rolling history and production calibration are pending.
 
 Relevant decisions: [ADR-002](../adr/ADR-002-cpp-python-boundary.md),
 [ADR-004](../adr/ADR-004-online-vs-offline.md), and
@@ -559,3 +559,178 @@ packages (**4 packages finished**). The M2.2D integration suite reported
 0 failures, 5 skipped**: the same per-workspace counts as the local CI-selection
 run (M1 23 records with 1 skip; M2 87 records with 4 skips). The Apple-only
 library-path registration does not apply on Linux.
+
+## M2.3 Event detector contract
+
+**Status:** M2.3B implemented and independently reviewed. M2.3C's
+[approved ROS contract](../engineering-notes/M2_3C_LESSON.md) governs local
+integration. The [wire specification](../ROS_INTERFACE_SPEC.md#brakeevent-v1-approved-contract)
+and [QoS policy](../QOS.md#approved-m23c-braking-endpoints) are authoritative.
+
+The detector emits duration-qualified S0/S1A braking candidates with separate
+velocity-drop evidence. Each candidate is confirmed by a later delivered source
+sample, following the inclusive merge interval or a discontinuity. Actor
+attribution, learned verification, calibration and M2.4 rolling history await
+their respective tasks.
+
+### Traceability to the thesis candidate detector
+
+Source: thesis repository `hariharan-c1/Signals_to_Semantics`, commit `b97e719`,
+`signals_to_semantics/detection/braking_events.py` and `configs/thresholds.yaml`.
+Behavior marked "verified" was confirmed by running the thesis functions on small
+test masks, not only by reading them.
+
+| Thesis step | Thesis behavior | Causal online? | Online development treatment |
+| --- | --- | --- | --- |
+| Sampling | Pose resampled to a uniform 20 Hz grid (`TARGET_HZ = 20`) | n/a | Use actual source intervals |
+| Smoothing | Savitzky-Golay, window 9 samples, order 2, centered | No: uses 4 future samples (0.2 s at 20 Hz) | Detector-local causal EMA |
+| Derivatives | `np.gradient` central differences for a, then for j | No: each interior difference uses 1 further future sample (2 total beyond smoothing for jerk) | Backward differences of EMA |
+| Flagging | sample flagged if `a <= a_min` OR `j <= j_min` | Yes, given the signals | Jerk-assisted sustained acceleration |
+| Segments | run of flagged samples; the segment end index is the **first unflagged sample** after the run (verified) | Yes, known when the run breaks | Same end convention |
+| Merging | next segment merged if `t[next start] - t[previous end] <= max_gap_s` | Needs `max_gap_s` of waiting | Inclusive source-time merge interval |
+| Minimum duration | keep if `t[end] - t[start] >= min_dur_s` | Known at close | Same duration rule |
+| Minimum speed drop | keep if `v[start] - v[end] >= min_delta_v` on the smoothed speed | Known at close | Method C evidence; retain duration-qualified candidates |
+
+Thesis constants (`configs/thresholds.yaml`, mode OR):
+
+| Parameter | Thesis value | Note |
+| --- | --- | --- |
+| `a_min` | -1.3355918960530604 m/s^2 | global 10th percentile of acceleration, stored as a fixed number |
+| `j_min` | -6.227569436108014 m/s^3 | global 10th percentile of jerk, stored as a fixed number |
+| `min_dur_s` | 0.25 s | |
+| `max_gap_s` | 0.20 s | |
+| `smooth_window`, `smooth_poly` | 9 samples, 2 | at 20 Hz |
+| `min_delta_v` | 0.8 m/s | commented in the thesis as a recall-oriented value |
+
+Parity facts verified by running the thesis functions:
+
+1. A run of N flagged samples gives a segment from the first flagged sample to the
+   first unflagged one, so its duration is N sample intervals, not N-1.
+2. The merge gap is measured from the first unflagged sample of the earlier segment
+   to the first flagged sample of the next.
+3. At the exact nominal boundary the thesis result depends on floating-point
+   rounding: with 4 unflagged samples at 20 Hz (nominal gap 0.200 s) the segments
+   were **not** merged. The ROS detector compares integer nanoseconds, so its
+   boundaries are exact. Parity tests must stay away from exact boundaries.
+4. The thesis thresholds are fixed numbers, so no whole-log percentile (which would
+   need future data) is computed at run time.
+
+### Conditioning and thresholds
+
+The thesis reference above documents historical behavior. M2.3A evaluated
+raw backwards differences, causal EMA and a centered SG reference (six future
+samples for jerk, 0.30 s at 20 Hz). ADR-010 selects detector-local EMA and
+jerk-assisted acceleration onset with Method C evidence for development.
+Production calibration, held-out vehicle logs and offline pose/twist parity
+remain open.
+
+**M2.3A local synthetic pilot:** Completed and reviewed.
+The [evaluation protocol and measured results](../engineering-notes/M2_3A_CONDITIONING_PILOT.md)
+compare the existing raw equations, time-aware velocity EMA, and delayed centered
+SG using fixed thesis probes. AV2 calibration and held-out verification remain
+pending. The pilot approves no production setting, schema or implementation.
+
+The [M2.3A trigger comparison](../engineering-notes/M2_3A_TRIGGER_COMPARISON.md)
+reproduced the open-run failure and compared four rules against known physical
+intervals. Review the short-event speed-drop definition and assisted onset
+alongside acceleration alone. Production decisions remain open.
+
+The [M2.3A velocity-reduction experiment](../engineering-notes/M2_3A_VELOCITY_REDUCTION.md)
+compared three measurements at the same closure time. The product owner
+selected jerk-assisted EMA with Method C as the leading design for review
+and set a 100% candidate recall goal. The [recall diagnostic](../engineering-notes/M2_3A_VELOCITY_REDUCTION.md#recall-diagnostic)
+separates candidate coverage from interval recall. M2.3B retains velocity
+reduction as evidence and preserves strict selection for comparison. The
+original OR rule and boundary-velocity calculation remain historical alternatives. Production settings remain open.
+
+### M2.3B proposal for the local C++ core
+
+**Implemented, verified locally and [independently reviewed](../engineering-notes/M2_3B_LESSON.md#independent-review-protocol).** See the
+[development decision](../adr/ADR-010-braking-candidates.md) and
+[contract, frozen checks and results](../engineering-notes/M2_3B_BRAKING_CANDIDATES.md).
+The baseline matched 67/72 existing and 109/140 fresh labels. A separate
+timing experiment matched 72/72 and 133/140. Seven fresh events produced
+no candidate, leaving the recall goal open.
+
+Isolate the experiment in a
+ROS-independent C++ library and tests in `sts_event_detector_cpp`. Document
+the conditioning decision and test configuration before coding. Preserve
+the existing ego estimator. Defer ROS messages, nodes, topics and QoS to
+separate review. Use these synthetic probes only for development.
+
+- Consume one validated, forward-driving ego observation at a time. Use
+  signed longitudinal velocity in m/s in `base_link` and integer source
+  nanoseconds. Ignore invalid velocity and non-increasing stamps without
+  changing history. Compute derivatives locally from time-aware 150 ms
+  EMA velocity using actual intervals, respecting warm-up and validity.
+- Reproduce the [assisted trigger](../engineering-notes/M2_3A_TRIGGER_COMPARISON.md#rules)
+  with the fixed acceleration and jerk probes. A jerk hint may move the
+  start up to 100 ms earlier. Require 100 ms of sustained acceleration
+  evidence for entry. Keep the 250 ms minimum duration, inclusive 200 ms
+  merge and first subsequent sample strictly beyond the merge window.
+  A gap over 250 ms closes pending candidates with pre-gap evidence,
+  counts discarded active runs and resets all history. Never flush on
+  wall time or end of input.
+- Return an optional candidate with start, end, confirmation time and
+  signal extrema. Keep the [Method C](../engineering-notes/M2_3A_VELOCITY_REDUCTION.md#protocol-fixed-before-execution)
+  pre/post medians separate from boundary velocities. Retain the candidate
+  with evidence marked at or above 0.8 m/s, below it or unavailable.
+  Never invent a missing measurement. Recover the strict baseline by
+  selecting only candidates meeting the threshold.
+- Use bounded sample storage, snapshot pre-event evidence and count any
+  capacity failures. A long run must not grow the buffer indefinitely.
+  Measure per-sample processing time and peak buffered samples under
+  sustained input, separately from source-time confirmation delay.
+
+Verify exact baseline event decisions and times against the synthetic
+Python reference, including the 144 existing traces. Reproduce the
+[recall diagnostic](../engineering-notes/M2_3A_VELOCITY_REDUCTION.md#recall-diagnostic)
+before exploring timing refinements. Test equality boundaries, invalid
+inputs, gaps, resets, long streams, replay and prefix causality. Investigate
+short-event timing with observations available by confirmation. Keep any
+refinement separate from baseline results. Freeze fresh test cases and
+scoring before evaluation. Target 100% one-to-one event recall at IoU ≥ 0.5,
+report any-overlap coverage separately, and count false positives, duplicates
+and timing errors. Disclose misses and retain the baseline if a refinement
+fails to generalize. Real-log calibration remains a separate decision.
+
+### M2.3C approved ROS adapter and interface
+
+The [M2.3C lesson and contract](../engineering-notes/M2_3C_LESSON.md)
+specifies the approved `BrakeEvent v1` schema, source-time semantics,
+QoS, explicit development configuration, adapter behavior and local
+acceptance checks. This proposal reflects the implemented M2.3B core
+and records product owner approval.
+The experimental timing adjustment and real-data calibration remain
+separate decisions. M2.3C local implementation, verification and independent review are complete.
+The [adapter verification](../engineering-notes/M2_3C_ROS_ADAPTER.md)
+records 16 installed-node cases, 22 core tests, Python regression, static
+analysis and the two-node smoke result.
+
+### Detector verification matrix
+
+The M2.3B pure core tests and Python comparison cover trigger, duration,
+evidence, gaps, ordering, replay, capacity and timing. M2.3C adds installed-node
+checks of message generation, exact mapping, normalized signed stamps,
+rejections, no premature publication, weak/unavailable evidence, gap closure,
+startup validation, read-only parameters, QoS and an Odometry-to-BrakeEvent
+two-node smoke. The [approved M2.3D acceptance contract](../engineering-notes/M2_3D_LESSON.md)
+specifies the extended ROS boundary matrix, delay invariance, irregular
+delivery, failure recovery, load experiments and numerical local latency
+targets. M2.3D local implementation, verification and independent review are complete. The
+[M2.3D evidence](../engineering-notes/M2_3D_ROS_ACCEPTANCE.md) records 15
+new installed-node tests, 209 aggregate test records (five known tooling
+skips, zero failures or errors), all three 20 Hz reference-run gates
+passed, and the 500 Hz burst delivery limitation. Pooled nine-event
+closing-sample-to-consumer latency was p95/max 21.789 ms. A separate
+500 Hz burst accepted 1,975/5,001 source observations and matched the pure
+core on that delivered sequence.
+
+### Contract acceptance
+
+- [x] Product owner approved the candidate-detector interpretation in V3.
+- [x] Product owner approves the state machine and `BrakeEvent v1` fields.
+- [x] Development parameters and QoS approved; conditioning decision made from evaluation.
+- [x] `ROS_INTERFACE_SPEC.md` and `QOS.md` updated to match, and the ADR for the
+  conditioning decision recorded.
+- [ ] Rolling state and window manager contract started as a separate step.
