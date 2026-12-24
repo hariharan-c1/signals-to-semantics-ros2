@@ -108,6 +108,12 @@ production localization stack, full Autoware, custom large 3D-detector training,
 complete sensor-fusion stack from scratch, a C++ rewrite of GATv2, Kubernetes, or
 production safety certification.
 
+## Authorship
+
+I'm Hariharan Chandrasekaran. Commits shown as "czhari" are also mine, from my
+second account. I set the goals, scope and acceptance criteria and approve each
+milestone.
+
 ## License
 
 This repository is licensed under the [MIT License](LICENSE).
