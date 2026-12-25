@@ -191,6 +191,19 @@ validity true can be a real measurement. Keep IDs and stamps strictly increasing
 within one detector run. Every event satisfies start_time < end_time <
 header.stamp. Confirmed intervals retain the core timestamps. The experimental 100 ms timing adjustment remains an evaluation result.
 
+[M2.3E](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) permits small signed
+negative observations through the inclusive lower bound of −0.10 m/s in
+development. Raw and EMA boundaries and valid pre/post medians retain their
+sign. The signed difference may exceed the initial forward velocity when
+the post median is negative. Use validity flags to distinguish zero from
+missing evidence. The tolerance belongs to detector startup configuration.
+
+If finite medians yield an unrepresentable signed difference, retain the
+candidate and both medians with their original validity. Set velocity drop
+to the unavailable placeholder 0.0 and drop_evidence to DROP_UNAVAILABLE.
+Count an arithmetic anomaly and log the evidence loss on the accepted
+closing observation. Filter arithmetic rejection still preserves prior history.
+
 The output flag can be mapped from the gap counter change in the same update
 that returns a candidate, using serialized callbacks. An input gap does not
 necessarily erase all post evidence. If one or more eligible pre-gap samples

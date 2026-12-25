@@ -10,7 +10,9 @@ The milestone states distinguish repository evidence from architectural intent.
 
 | Item | Status |
 | --- | --- |
-| Owner | ROS 2 · Lessons and approvals. M2.3D local verification and independent review complete. M2.4 awaits lesson and approval. |
+| Owner | ROS 2 · Lessons and approvals. M2.3E passed [independent local review](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#independent-review). M2.3D remains the published baseline. |
+| M2.3E local evidence | [Signed standstill amendment](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#local-stop-and-parked-evidence). Eleven required read-only startup probes including 0.10 m/s signed tolerance. Four clean stops produced one candidate each over installed DDS. Paired independent replication covered and localized 5,400/5,400 stops at .10 and 5,049/5,400 at zero. Zero candidates on 200 parked controls per tolerance. All 239 existing candidates agreed on 324 drives. |
+| M2.3E regression | Five packages built, 225 test records, zero failures or errors and five earlier cppcheck skips. Detector 115 records with no skips. All three 20 Hz reference runs delivered 201/201 with three exact candidates each and pooled p95/max 28.960 ms. A 100 Hz stress run missed one observation at each monitor and a 500 Hz burst accepted 2,028/5,001 at the detector. |
 | M2.3D local evidence | [Acceptance and measurement report](engineering-notes/M2_3D_ROS_ACCEPTANCE.md). 15 additional installed-node cases passed, all five packages built and 209 test records reported zero errors/failures and five earlier cppcheck tooling skips. Three 20 Hz runs each delivered 201/201 observations and 3/3 exact oracle candidates; nine-event wall latency p95 and max 21.789 ms (both gates passed). |
 | M2.3D Ubuntu CI | [Run 12](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/51463051718) passed on Ubuntu 24.04 for implementation commit `1880956854a58e35c9735568a784187e0743d18d`: five packages built, 209 test records, zero errors or failures, five earlier tooling skips. |
 | M2.3D independent verification | [Independent review](engineering-notes/M2_3D_ROS_ACCEPTANCE.md#independent-review) independently recomputed gates and verified all 903 observations and 12 candidates over paced 20 Hz, variable arrival with 350 ms pauses and paced 50 Hz. Earlier four packages passed regression. |
@@ -27,8 +29,9 @@ The milestone states distinguish repository evidence from architectural intent.
 | Recall evidence | Retained baseline matched 67/72 existing and 109/140 fresh labels with 25 and 38 FP. A separate 100 ms shift matched 72/72 and 133/140 with 20 and 14 FP. [Seven fresh misses](engineering-notes/M2_3B_BRAKING_CANDIDATES.md#why-events-were-missed) followed interrupted entry and short retries. |
 | Approved M2.3C scope | Implement and verify the complete [M2.3C ROS adapter, BrakeEvent v1, QoS and development configuration contract](engineering-notes/M2_3C_LESSON.md), including installed-node C++/Python fixture and two-node smoke test. Update the approved interface and QoS specifications before coding. Run all in-scope tests and fixes autonomously. |
 | Approved M2.3D scope | Complete the [M2.3D ROS acceptance and measurement contract](engineering-notes/M2_3D_LESSON.md), including extended installed-node cases, delivery invariance, boundaries, recovery, load and latency measurements with frozen acceptance thresholds. Build, test and fix autonomously within the approved contract. |
-| Next decision | M2.4 lesson and approval for rolling history and scenario capture. The seven fresh synthetic misses, real-data calibration and production settings remain open. |
-| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Implementation commit `1880956` pushed to GitHub and verified by local acceptance and Ubuntu CI. |
+| Approved M2.3E scope | Implement and verify the [standstill tolerance contract](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) locally, with inclusive 0.10 m/s development tolerance, signed evidence, mandatory read-only startup parameter, probe, installed-node, paired stops, parked controls and regressions. Preserve existing message types, QoS, ego producer and braking qualification. |
+| Next decision | [M2.4A history and explicit finish](engineering-notes/M2_4A_LESSON.md) awaits separate local implementation approval. |
+| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Implementation commit `1880956` and documentation-only CI record `a54b7e4` pushed to GitHub. Implementation verified by local acceptance and Ubuntu CI. |
 
 ## Implemented
 
@@ -70,7 +73,8 @@ M2.3C ROS adapter and BrakeEvent v1 are implemented, verified locally and
 independently reviewed. M2.3D broader ROS verification passed on macOS and
 Ubuntu 24.04 CI. Reference load gates passed locally on macOS and
 independent review is complete. Rolling
-history and v0.2 acceptance remain pending.
+history and v0.2 acceptance remain pending. M2.3E standstill tolerance
+has passed local implementation checks and independent review.
 
 The execution contract is
 [`tasks/M2_STREAMING_VEHICLE_CORE.md`](tasks/M2_STREAMING_VEHICLE_CORE.md), with the

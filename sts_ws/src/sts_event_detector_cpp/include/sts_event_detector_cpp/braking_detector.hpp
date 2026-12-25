@@ -28,6 +28,7 @@ struct DetectorConfig
   int64_t merge_ns = 0;
   int64_t max_gap_ns = 0;
   int64_t evidence_window_ns = 0;
+  double standstill_tolerance_mps = -1;
 };
 
 struct Signal
@@ -77,7 +78,7 @@ public:
   static constexpr size_t kCapacity = 256;
   explicit BrakingDetector(const DetectorConfig & config);
 
-  // One forward-driving base_link X observation. Absence means invalid velocity.
+  // Signed base_link X measurement. Accept down to -standstill_tolerance_mps inclusive.
   std::optional<Candidate> update(int64_t stamp_ns, std::optional<double> velocity_mps);
 
   Phase phase() const {return phase_;}

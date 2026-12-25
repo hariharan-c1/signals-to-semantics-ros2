@@ -138,7 +138,7 @@ private:
     }
     return {
       tau, acceleration, jerk, drop, hint, sustain, duration, duration_ns(merge, "merge_gap_s"),
-      gap, duration_ns(window, "evidence_window_s")};
+      gap, duration_ns(window, "evidence_window_s"), required_double("standstill_tolerance_mps")};
   }
 
   void on_ego_state(const sts_interfaces::msg::EgoState & input)
@@ -165,7 +165,11 @@ private:
       RCLCPP_WARN(get_logger(), "Rejected ego state: source timestamp did not increase");
     }
     if (after.arithmetic_errors != before.arithmetic_errors) {
-      RCLCPP_WARN(get_logger(), "Rejected ego state: non-finite conditioned derivatives");
+      if (after.accepted != before.accepted) {
+        RCLCPP_WARN(get_logger(), "Braking evidence unavailable: non-finite velocity drop");
+      } else {
+        RCLCPP_WARN(get_logger(), "Rejected ego state: non-finite conditioned derivatives");
+      }
     }
     const bool gap = after.gaps != before.gaps;
     if (gap) {

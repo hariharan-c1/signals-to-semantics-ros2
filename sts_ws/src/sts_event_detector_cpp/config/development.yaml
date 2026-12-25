@@ -11,3 +11,4 @@ event_detector:
     merge_gap_s: 0.20
     max_input_gap_s: 0.25
     evidence_window_s: 0.20
+    standstill_tolerance_mps: 0.10

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
@@ -83,13 +84,20 @@ int main(int argc, char ** argv)
     return benchmark();
   }
   DetectorConfig config = kDevelopment;
-  const bool report_telemetry = argc == 12 && std::string(argv[1]) == "--oracle-config";
+  const bool trial = argc == 3 && std::string(argv[1]) == "--trial-tolerance";
+  if (trial) {
+    config.standstill_tolerance_mps = std::stod(argv[2]);
+    if (!std::isfinite(config.standstill_tolerance_mps) || config.standstill_tolerance_mps < 0) {
+      return 2;
+    }
+  }
+  const bool report_telemetry = argc == 13 && std::string(argv[1]) == "--oracle-config";
   if (report_telemetry) {
     config = {
       std::stod(argv[2]), std::stod(argv[3]), std::stod(argv[4]), std::stod(argv[5]),
       std::stoll(argv[6]), std::stoll(argv[7]), std::stoll(argv[8]), std::stoll(argv[9]),
-      std::stoll(argv[10]), std::stoll(argv[11])};
-  } else if (argc != 1) {
+      std::stoll(argv[10]), std::stoll(argv[11]), std::stod(argv[12])};
+  } else if (argc != 1 && !trial) {
     return 2;
   }
   std::cout << std::setprecision(17);
@@ -113,7 +121,13 @@ int main(int argc, char ** argv)
       std::cerr << stats.accepted << ' ' << stats.gaps << ' ' << stats.discarded_active << ' ' <<
         stats.capacity_losses << ' ' << stats.peak_buffered << ' ' << stats.emitted << '\n';
     }
-    if (stats.accepted != count || (!report_telemetry && stats.capacity_losses != 0)) {
+    if (trial) {
+      std::cerr << drive << ' ' << stats.accepted << ' ' << stats.invalid_velocity << ' ' <<
+        stats.emitted << ' ' << stats.gaps << ' ' << stats.discarded_active << ' ' <<
+        stats.too_short << '\n';
+    }
+    const auto expected = trial ? count - stats.invalid_velocity : count;
+    if (stats.accepted != expected || (!report_telemetry && stats.capacity_losses != 0)) {
       return 1;
     }
   }

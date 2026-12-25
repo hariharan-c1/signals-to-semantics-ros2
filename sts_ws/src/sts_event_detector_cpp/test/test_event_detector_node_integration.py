@@ -7,6 +7,7 @@
 """Check the installed M2.3C adapter and the two-node path over DDS."""
 
 from contextlib import contextmanager
+import math
 import os
 from pathlib import Path
 import random
@@ -228,7 +229,8 @@ class Probe:
             'ema_tau_s': .15, 'a_min_mps2': -1.3355918960530604,
             'j_min_mps3': -6.227569436108014, 'min_delta_v_mps': .8,
             'hint_max_age_s': .1, 'entry_sustain_s': .1, 'min_duration_s': .25,
-            'merge_gap_s': .2, 'max_input_gap_s': .25, 'evidence_window_s': .2}
+            'merge_gap_s': .2, 'max_input_gap_s': .25, 'evidence_window_s': .2,
+            'standstill_tolerance_mps': .1}
         expected.update(overrides or {})
         request = GetParameters.Request(names=list(expected))
         future = get.call_async(request)
@@ -358,18 +360,95 @@ def test_odometry_to_brake_event(tmp_path, monkeypatch):
                 stamp_ns(probe.events[0].header.stamp)] == [2050 * MS, 2400 * MS, 2650 * MS]
 
 
+def test_signed_stops_through_odometry(tmp_path, monkeypatch):
+    """Preserve measured signed rests across the two installed C++ nodes."""
+    monkeypatch.setenv('ROS_LOG_DIR', str(tmp_path))
+    offsets = (0., -.000001, -.01, -.10)
+    samples = []
+    for drive, rest in enumerate(offsets):
+        for i in range(101):
+            velocity = 10. + (rest - 10.) * max(0, i - 20) / 50. if i < 70 else rest
+            samples.append((drive * 6 * SECOND + i * 50 * MS, velocity))
+    expected = core_records(samples)
+    assert len(expected) == len(offsets)
+    with running_probe(tmp_path, two_nodes=True) as probe:
+        for timestamp, velocity in samples:
+            probe.send(timestamp, velocity)
+        probe.until(lambda: len(probe.events) == len(offsets))
+        probe.settle()
+        assert len(probe.ego) == len(samples)
+        assert len(probe.events) == len(offsets)
+        for msg, (timestamp, velocity) in zip(probe.ego, samples):
+            assert stamp_ns(msg.header.stamp) == timestamp
+            assert msg.velocity_valid and msg.longitudinal_velocity_mps == velocity
+        for event, record, rest in zip(probe.events, expected, offsets):
+            assert_mapping(event, record, False)
+            assert event.end_velocity_mps == rest
+            assert event.post_median_valid and event.post_median_velocity_mps == rest
+            assert event.velocity_drop_mps == pytest.approx(10. - rest, abs=1e-9, rel=0)
+
+
+@pytest.mark.parametrize('tolerance', [0., .1])
+def test_inclusive_standstill_limit(tmp_path, monkeypatch, tolerance):
+    """Reject the adjacent lower double and accept a retry at the inclusive boundary."""
+    monkeypatch.setenv('ROS_LOG_DIR', str(tmp_path))
+    config = {'standstill_tolerance_mps': tolerance}
+    with running_probe(tmp_path, overrides=config) as probe:
+        probe.check_parameters(config)
+        probe.send(0, 0.)
+        bad = EgoState(velocity_valid=True,
+                       longitudinal_velocity_mps=math.nextafter(-tolerance, -math.inf))
+        bad.header.frame_id = 'base_link'
+        bad.header.stamp.nanosec = 50 * MS
+        probe.reject(bad, 'invalid forward velocity')
+        probe.send(50 * MS, -tolerance)
+        probe.settle()
+        assert not probe.events
+
+
+def test_unrepresentable_signed_drop(tmp_path, monkeypatch):
+    """Preserve both raw medians and signal unavailable drop without rejecting closure."""
+    monkeypatch.setenv('ROS_LOG_DIR', str(tmp_path))
+    config = {'ema_tau_s': 1e-12, 'standstill_tolerance_mps': 1e308,
+              'merge_gap_s': 1., 'max_input_gap_s': 1.5, 'evidence_window_s': 1.}
+    with running_probe(tmp_path, overrides=config) as probe:
+        velocities = [1e308, 1e308, 5e307, 0., -5e307, -1e308, -1e308, -1e308, -1e308]
+        for i, velocity in enumerate(velocities):
+            probe.send(i * SECOND, velocity)
+        probe.until(lambda: len(probe.events) == 1)
+        probe.settle()
+        assert len(probe.events) == 1
+        event = probe.events[0]
+        assert event.pre_median_valid and event.pre_median_velocity_mps == 1e308
+        assert event.post_median_valid and event.post_median_velocity_mps == -1e308
+        assert event.drop_evidence == BrakeEvent.DROP_UNAVAILABLE
+        assert event.velocity_drop_mps == 0.
+        assert stamp_ns(event.header.stamp) == 8 * SECOND
+        log = probe.log.read_text()
+        assert log.count('Braking evidence unavailable: non-finite velocity drop') == 1
+        assert 'Rejected ego state:' not in log
+
+
 @pytest.mark.parametrize('override', [
     None, 'ema_tau_s:=0.0', 'a_min_mps2:=1.0', 'j_min_mps3:=.nan',
     'min_delta_v_mps:=-1.0', 'hint_max_age_s:=-0.1', 'entry_sustain_s:=0.0',
     'min_duration_s:=0.0000000001', 'merge_gap_s:=0.0', 'max_input_gap_s:=.inf',
     'evidence_window_s:=0.2000000001', 'hint_max_age_s:=10000000000.0',
     'ema_tau_s:=1', 'evidence_window_s:=0.0',
+    'standstill_tolerance_mps:=-0.01', 'standstill_tolerance_mps:=.nan',
+    'standstill_tolerance_mps:=.inf', 'standstill_tolerance_mps:=-.inf',
+    'standstill_tolerance_mps:=0', 'missing_tolerance',
 ])
 def test_invalid_config(tmp_path, override):
     """Startup rejects missing, incompatible, wrong-type and unsafe probes."""
     env = child_environment(random.SystemRandom().randrange(1, 100), tmp_path)
     command = [executable('sts_event_detector_cpp', 'event_detector_node'), '--ros-args']
-    if override is not None:
+    if override == 'missing_tolerance':
+        legacy = tmp_path / 'legacy.yaml'
+        legacy.write_text(''.join(line for line in DEVELOPMENT.read_text().splitlines(True)
+                                  if 'standstill_tolerance_mps:' not in line))
+        command.extend(['--params-file', legacy])
+    elif override is not None:
         command.extend(['--params-file', DEVELOPMENT, '-p', override])
     result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
     assert result.returncode == 1, result.stderr

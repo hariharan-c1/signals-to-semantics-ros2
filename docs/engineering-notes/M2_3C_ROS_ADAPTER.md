@@ -1,5 +1,13 @@
 # M2.3C local ROS adapter verification
 
+**Versioned input contract.** The experiments below used strict zero tolerance.
+[M2.3E](M2_3E_STANDSTILL_TOLERANCE.md) amends the input domain and startup
+configuration. Add `standstill_tolerance_mps: 0.10` to ros__parameters for
+signed standstill measurements down to −0.10 m/s inclusive. Use `0.0`
+for the historical domain. Both settings require an explicit read-only
+double. Values below the limit leave accepted history intact. Preserve
+signed velocities in conditioning, boundaries and raw medians.
+
 The [approved contract](M2_3C_LESSON.md) governs this implementation.
 The installed `event_detector_node` subscribes to `EgoState v1`, owns one
 M2.3B `BrakingDetector` and emits `BrakeEvent v1` on

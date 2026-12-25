@@ -79,6 +79,138 @@ TEST(BrakingDetector, RejectsInvalidConfiguration)
   EXPECT_THROW(BrakingDetector{config}, std::invalid_argument);
 }
 
+TEST(BrakingDetector, StandstillToleranceIsMandatoryFiniteAndNonnegative)
+{
+  const auto inf = std::numeric_limits<double>::infinity();
+  for (const double value : {-1., inf, -inf, std::nan("")}) {
+    auto config = kDevelopment;
+    config.standstill_tolerance_mps = value;
+    EXPECT_THROW(BrakingDetector{config}, std::invalid_argument);
+  }
+  auto strict = kDevelopment;
+  strict.standstill_tolerance_mps = 0;
+  BrakingDetector detector(strict);
+  detector.update(0, -std::numeric_limits<double>::denorm_min());
+  EXPECT_FALSE(detector.latest());
+  detector.update(0, 0.);
+  EXPECT_EQ(detector.telemetry().accepted, 1u);
+  EXPECT_EQ(detector.telemetry().invalid_velocity, 1u);
+}
+
+TEST(BrakingDetector, StandstillRejectionPreservesPendingStateAndAllowsRetry)
+{
+  BrakingDetector detector(boundary_config());
+  pending_run(detector);
+  const auto buffered = detector.buffered();
+  const double below = std::nextafter(-.10, -1.);
+  EXPECT_FALSE(detector.update(700 * kMs, below));
+  EXPECT_EQ(detector.phase(), Phase::Pending);
+  EXPECT_EQ(detector.latest()->stamp_ns, 350 * kMs);
+  EXPECT_EQ(detector.buffered(), buffered);
+  EXPECT_EQ(detector.telemetry().invalid_velocity, 1u);
+  EXPECT_EQ(detector.telemetry().gaps, 0u);
+  EXPECT_EQ(detector.telemetry().emitted, 0u);
+  const auto event = detector.update(700 * kMs, -.10).value();
+  EXPECT_EQ(event.id, 1u);
+  EXPECT_EQ(detector.latest()->velocity_mps, -.10);
+  EXPECT_EQ(detector.latest()->ema_mps, -.10);
+  EXPECT_EQ(detector.telemetry().gaps, 1u);
+  EXPECT_FALSE(event.post_median_mps);
+}
+
+TEST(BrakingDetector, SignedBoundariesAndEvenMedians)
+{
+  BrakingDetector detector(boundary_config());
+  detector.update(0, 1.);
+  detector.update(50 * kMs, 1.);
+  detector.update(100 * kMs, .7);
+  detector.update(200 * kMs, .3);
+  detector.update(300 * kMs, -.08);
+  detector.update(350 * kMs, -.10);
+  detector.update(400 * kMs, -.10);
+  detector.update(450 * kMs, -.10);
+  detector.update(500 * kMs, -.06);
+  detector.update(550 * kMs, -.04);
+  const auto event = detector.update(600 * kMs, -.04).value();
+  EXPECT_EQ(event.end.velocity_mps, -.10);
+  EXPECT_DOUBLE_EQ(event.end.ema_mps, -.10);
+  EXPECT_DOUBLE_EQ(event.post_median_mps.value(), -.08);
+  EXPECT_DOUBLE_EQ(event.drop_mps.value(), 1.08);
+  EXPECT_EQ(event.evidence, Evidence::AtOrAbove);
+}
+
+TEST(BrakingDetector, SignedMedianHandlesOppositeExtremes)
+{
+  auto config = boundary_config();
+  config.standstill_tolerance_mps = std::numeric_limits<double>::max();
+  config.ema_time_constant_s = 1e307;
+  BrakingDetector detector(config);
+  const double limit = std::numeric_limits<double>::max();
+  detector.update(0, 0.);
+  detector.update(100 * kMs, -limit);
+  detector.update(200 * kMs, limit);
+  detector.update(250 * kMs, -limit);
+  detector.update(350 * kMs, -limit);
+  detector.update(500 * kMs, 0.);
+  detector.update(600 * kMs, 0.);
+  const auto event = detector.update(750 * kMs, 0.).value();
+  EXPECT_DOUBLE_EQ(event.pre_median_mps.value(), 0.);
+  EXPECT_EQ(event.start.velocity_mps, -limit);
+  EXPECT_TRUE(std::isfinite(event.start.ema_mps));
+  EXPECT_TRUE(std::isfinite(event.min_acceleration_mps2));
+}
+
+TEST(BrakingDetector, OverflowOfSignedDropKeepsCandidateAndAcceptedHistory)
+{
+  auto config = boundary_config();
+  config.standstill_tolerance_mps = 1e308;
+  config.merge_ns = 1000 * kMs;
+  config.max_gap_ns = 1500 * kMs;
+  config.evidence_window_ns = 1000 * kMs;
+  BrakingDetector detector(config);
+  for (const double velocity : {1e308, 1e308, 5e307, 0., -5e307, -1e308, -1e308, -1e308}) {
+    EXPECT_FALSE(detector.update(detector.telemetry().accepted * 1000 * kMs, velocity));
+  }
+  const auto event = detector.update(8000 * kMs, -1e308).value();
+  EXPECT_EQ(event.pre_median_mps, 1e308);
+  EXPECT_EQ(event.post_median_mps, -1e308);
+  EXPECT_FALSE(event.drop_mps);
+  EXPECT_EQ(event.evidence, Evidence::Unavailable);
+  EXPECT_EQ(detector.telemetry().accepted, 9u);
+  EXPECT_EQ(detector.telemetry().emitted, 1u);
+  EXPECT_EQ(detector.telemetry().arithmetic_errors, 1u);
+  EXPECT_EQ(detector.latest()->stamp_ns, 8000 * kMs);
+  EXPECT_EQ(detector.latest()->velocity_mps, -1e308);
+  detector.update(9000 * kMs, -1e308);
+  EXPECT_EQ(detector.telemetry().accepted, 10u);
+  EXPECT_EQ(detector.telemetry().arithmetic_errors, 1u);
+}
+
+TEST(BrakingDetector, FourCleanStopsRetainSignedEvidence)
+{
+  for (const double rest : {0., -.000001, -.01, -.10}) {
+    BrakingDetector detector(kDevelopment);
+    std::optional<Candidate> event;
+    for (int i = 0; i <= 100; ++i) {
+      const double velocity = i >= 70 ? rest : 10. + (rest - 10.) * std::max(i - 20, 0) / 50.;
+      if (auto result = detector.update(i * 50 * kMs, velocity)) {
+        EXPECT_FALSE(event);
+        event = result;
+      }
+    }
+    ASSERT_TRUE(event);
+    EXPECT_EQ(detector.telemetry().accepted, 101u);
+    EXPECT_EQ(detector.telemetry().emitted, 1u);
+    EXPECT_EQ(event->start.stamp_ns, 1050 * kMs);
+    EXPECT_EQ(event->end.stamp_ns, 3700 * kMs);
+    EXPECT_EQ(event->confirmed_ns, 3950 * kMs);
+    EXPECT_EQ(event->end.velocity_mps, rest);
+    EXPECT_EQ(event->post_median_mps.value(), rest);
+    EXPECT_NEAR(event->drop_mps.value(), 10. - rest, kTolerance);
+    EXPECT_LT(event->end.ema_mps, event->start.ema_mps);
+  }
+}
+
 TEST(BrakingDetector, WarmupAndActualIntervals)
 {
   BrakingDetector detector(kDevelopment);

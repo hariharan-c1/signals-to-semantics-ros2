@@ -39,3 +39,15 @@ source confirmation time, validity and Method C evidence. Use the approved
 [interface](../ROS_INTERFACE_SPEC.md#brakeevent-v1-approved-contract) and
 [QoS](../QOS.md#approved-m23c-braking-endpoints). Require the ten explicit,
 read-only startup probes and preserve the core's sequential processing.
+
+## M2.3E approved signed standstill input
+
+The [approved amendment](../engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md)
+extends forward-driving development to finite valid longitudinal readings
+at or above `-standstill_tolerance_mps`. Require this eleventh finite,
+nonnegative read-only double explicitly. Development uses 0.10 m/s.
+Use signed measurements throughout conditioning, raw history and evidence.
+Below-limit inputs affect rejection telemetry alone. Zero restores M2.3D
+input behavior. A negative rest can permit candidate confirmation after
+braking, while actual slow reversal within tolerance is indistinguishable
+from sensor offset. Reverse maneuver detection requires separate review.

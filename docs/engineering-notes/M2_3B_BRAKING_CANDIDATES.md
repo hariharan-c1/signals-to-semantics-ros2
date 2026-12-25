@@ -1,5 +1,13 @@
 # M2.3B local braking candidate core
 
+**Versioned input contract.** The experiments below used strict zero tolerance.
+[M2.3E](M2_3E_STANDSTILL_TOLERANCE.md) amends the input domain and startup
+configuration. Add `standstill_tolerance_mps: 0.10` to ros__parameters for
+signed standstill measurements down to −0.10 m/s inclusive. Use `0.0`
+for the historical domain. Both settings require an explicit read-only
+double. Values below the limit leave accepted history intact. Preserve
+signed velocities in conditioning, boundaries and raw medians.
+
 The [companion lesson](M2_3B_LESSON.md) walks through a short brake and
 includes the [independent review](M2_3B_LESSON.md#independent-review-protocol)
 with additional stream, sampling-rate and sanitizer checks.

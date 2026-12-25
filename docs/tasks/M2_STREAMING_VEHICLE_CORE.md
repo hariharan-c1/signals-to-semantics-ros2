@@ -726,6 +726,26 @@ closing-sample-to-consumer latency was p95/max 21.789 ms. A separate
 500 Hz burst accepted 1,975/5,001 source observations and matched the pure
 core on that delivered sequence.
 
+### M2.3E approved standstill amendment
+
+The [approved verification protocol](../engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md)
+and [amended ADR-010](../adr/ADR-010-braking-candidates.md) govern the signed
+near-zero input range, eleventh required startup parameter and migration.
+Implemented, verified and independently reviewed locally. See the
+[measured stop and parked results](../engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#local-stop-and-parked-evidence).
+Existing M2.3B–D evidence describes the strict development configuration.
+
+Use the explicit, required, read-only finite double
+`standstill_tolerance_mps: 0.10` in the detector's development file. Values
+down to −0.10 m/s inclusive retain their signed magnitude in filter, history,
+boundary and median evidence. A below-band reading increments invalid
+velocity telemetry and preserves accepted history. Zero tolerance restores
+the earlier velocity domain. The producer preserves signed velocity.
+The adapter accepts weak and unavailable evidence under the existing
+candidate rules. Persistent reverse motion outside the band may prevent
+candidate confirmation. The synthetic development results support the
+20 Hz demonstration and still require source-specific calibration.
+
 ### Contract acceptance
 
 - [x] Product owner approved the candidate-detector interpretation in V3.
@@ -734,3 +754,11 @@ core on that delivered sequence.
 - [x] `ROS_INTERFACE_SPEC.md` and `QOS.md` updated to match, and the ADR for the
   conditioning decision recorded.
 - [ ] Rolling state and window manager contract started as a separate step.
+
+## M2.4A proposed rolling ego history and capture
+
+The [lesson and local core proposal](../engineering-notes/M2_4A_LESSON.md)
+define the candidate-triggered history, source watermark, configurable
+retention, resource limits, partial-window semantics and proposed tests.
+Implementation is Planned pending product owner review. The ScenarioWindow
+message and ROS integration require the separate M2.4B contract.

@@ -15,7 +15,7 @@ namespace sts_event_detector_cpp
 // M2.3A synthetic probes. This header belongs only to test targets.
 constexpr DetectorConfig kDevelopment{
   0.15, -1.3355918960530604, -6.227569436108014, 0.8,
-  100000000, 100000000, 250000000, 200000000, 250000000, 200000000};
+  100000000, 100000000, 250000000, 200000000, 250000000, 200000000, 0.10};
 
 }  // namespace sts_event_detector_cpp
 

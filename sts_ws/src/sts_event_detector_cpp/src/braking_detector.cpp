@@ -33,7 +33,8 @@ BrakingDetector::BrakingDetector(const DetectorConfig & config)
     !std::isfinite(config.drop_threshold_mps) || config.drop_threshold_mps < 0 ||
     config.hint_ns < 0 || config.sustain_ns <= 0 || config.min_duration_ns <= 0 ||
     config.merge_ns <= 0 || config.max_gap_ns <= 0 || config.evidence_window_ns <= 0 ||
-    config.evidence_window_ns > config.merge_ns)
+    config.evidence_window_ns > config.merge_ns ||
+    !std::isfinite(config.standstill_tolerance_mps) || config.standstill_tolerance_mps < 0)
   {
     throw std::invalid_argument("Invalid braking detector probes or evidence window");
   }
@@ -97,8 +98,13 @@ std::optional<double> BrakingDetector::median(int64_t boundary_ns, bool before) 
   if (count % 2 == 1) {
     return values[middle];
   }
-  // Both observations are nonnegative. Avoid overflow of the pair's sum.
-  return values[middle - 1] + (values[middle] - values[middle - 1]) / 2;
+  const double low = values[middle - 1];
+  const double high = values[middle];
+  // Opposite signs bound the sum. Like signs bound the difference.
+  if (low < 0 && high > 0) {
+    return (low + high) / 2;
+  }
+  return low + (high - low) / 2;
 }
 
 void BrakingDetector::begin(const Signal & sample)
@@ -168,8 +174,13 @@ std::optional<Candidate> BrakingDetector::close(int64_t confirmed_ns)
   std::optional<double> drop;
   Evidence evidence = Evidence::Unavailable;
   if (pre_median_ && post) {
-    drop = *pre_median_ - *post;
-    evidence = *drop >= config_.drop_threshold_mps ? Evidence::AtOrAbove : Evidence::Below;
+    const double measured = *pre_median_ - *post;
+    if (std::isfinite(measured)) {
+      drop = measured;
+      evidence = measured >= config_.drop_threshold_mps ? Evidence::AtOrAbove : Evidence::Below;
+    } else {
+      ++telemetry_.arithmetic_errors;
+    }
   }
   return Candidate{
     ++telemetry_.emitted, start_, end_, confirmed_ns, at_end_.acceleration, at_end_.jerk,
@@ -179,7 +190,9 @@ std::optional<Candidate> BrakingDetector::close(int64_t confirmed_ns)
 std::optional<Candidate> BrakingDetector::update(
   int64_t stamp_ns, std::optional<double> velocity_mps)
 {
-  if (!velocity_mps || !std::isfinite(*velocity_mps) || *velocity_mps < 0) {
+  if (!velocity_mps || !std::isfinite(*velocity_mps) ||
+    *velocity_mps < -config_.standstill_tolerance_mps)
+  {
     ++telemetry_.invalid_velocity;
     return std::nullopt;
   }

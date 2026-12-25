@@ -23,7 +23,8 @@ PARAMETERS = {
     'ema_tau_s': .15, 'a_min_mps2': -1.3355918960530604,
     'j_min_mps3': -6.227569436108014, 'min_delta_v_mps': .8,
     'hint_max_age_s': .1, 'entry_sustain_s': .1, 'min_duration_s': .25,
-    'merge_gap_s': .2, 'max_input_gap_s': .25, 'evidence_window_s': .2}
+    'merge_gap_s': .2, 'max_input_gap_s': .25, 'evidence_window_s': .2,
+    'standstill_tolerance_mps': .1}
 BOUNDARY = {'ema_tau_s': 1e-12}
 MOTION = [(1000, 1600, -3.0), (2000, 3000, 1.8), (3500, 3800, -2.5),
           (4500, 5250, 1.0), (6000, 6800, -2.8), (7500, 8300, 2.8)]
@@ -56,7 +57,8 @@ def oracle(samples, overrides=None):
     config = dict(PARAMETERS)
     config.update(overrides or {})
     values = list(config.values())
-    arguments = [str(x) for x in values[:4]] + [str(round(x * SECOND)) for x in values[4:]]
+    arguments = [str(x) for x in values[:4]] + [str(round(x * SECOND)) for x in values[4:10]]
+    arguments.append(str(config['standstill_tolerance_mps']))
     stream = f'0 {len(samples)}\n' + ''.join(f'{stamp} {v!r}\n' for stamp, v in samples)
     result = subprocess.run([os.environ['BRAKING_PROBE'], '--oracle-config', *arguments],
                             input=stream, text=True, capture_output=True, check=True)
