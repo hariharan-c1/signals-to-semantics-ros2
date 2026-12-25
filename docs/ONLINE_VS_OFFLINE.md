@@ -1,6 +1,7 @@
 # Online vs Offline-Parity Modes
 
-**Status:** Architectural behavior approved; mode implementations are planned.
+**Status:** Architectural behavior approved. The M2 ego-state node and braking detector
+run causally online. Offline-parity mode and the later online stages are Planned.
 
 The original Signals-to-Semantics research pipeline primarily operates offline on
 completed scenario windows. The ROS 2 extension must preserve a reproducible path to

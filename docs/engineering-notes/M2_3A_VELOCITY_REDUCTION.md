@@ -142,7 +142,7 @@ positives. C still needs evidence on noisy near-threshold controls. With
 fixed event boundaries the drop check alone cannot resolve the five assisted
 overlap failures.
 
-The [draft](../tasks/M2_STREAMING_VEHICLE_CORE.md#m23-event-detector-contract-draft-for-product-owner-review)
+The [draft](../tasks/M2_STREAMING_VEHICLE_CORE.md#m23-event-detector-contract)
 allows consumers to derive the drop from boundary velocities. B uses an earlier
 sample and C uses two observed windows. Either choice requires review of how
 consumers identify the velocity source, measurement times and unavailable

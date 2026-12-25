@@ -2,8 +2,8 @@
 
 **Status:** Active Development  
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress\
-**Next planned milestone:** M3 synthetic environment after M2.3 and M2.4\
-**Implementation state:** M1 foundation and M2.2 ego-state node verified on macOS and Ubuntu 24.04 CI. M2.3D braking detector ROS acceptance and 20 Hz reference load gates verified locally.
+**Next planned milestone:** M3 synthetic environment after M2.4 rolling history\
+**Implementation state:** M1 foundation, M2.2 ego-state node and M2.3B–D braking detector verified on macOS and Ubuntu 24.04 CI. The 20 Hz reference load gates and M2.3E standstill tolerance are verified locally on macOS.
 
 Signals-to-Semantics ROS 2 is a systems extension of the Master's thesis project
 [Signals-to-Semantics](https://github.com/hariharan-c1/Signals_to_Semantics).
@@ -14,8 +14,9 @@ to apply that intelligence to recorded and simulated autonomous-driving streams.
 
 The goal is an autonomous-driving **scenario-intelligence subsystem**: it observes
 ego and surrounding actors, computes physical risk, detects safety-relevant events,
-and enriches frozen scenario windows with the existing research pipeline. It is not
-a planner, controller, or complete autonomous-driving stack.
+and enriches frozen scenario windows with deterministic evidence and semantic
+reasoning. The immediate goal is a working online demonstration at M8. It is not a
+planner, controller, or complete autonomous-driving stack.
 
 ## Target system
 
@@ -43,8 +44,8 @@ or immediate storage.
 | State | What it means here |
 | --- | --- |
 | **Implemented** | Approved architecture baseline, M0.1 repository documentation foundation, and v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, approved `EgoState v1` interface, C++ publisher, Python subscriber, tests, and Ubuntu CI |
-| **In Progress** | v0.2 Streaming Vehicle Core includes the verified ego-state node, M2.3B braking detector core, M2.3C ROS integration and M2.3D local acceptance. Rolling scenario history is Planned. |
-| **Planned** | Later milestones: risk intelligence, TF2 and replay, perception, CARLA, S2-S7 integration, diagnostics, Docker, and integrated evaluation |
+| **In Progress** | v0.2 Streaming Vehicle Core: the ego-state node and M2.3B–D braking detector are verified on macOS and Ubuntu CI, and M2.3E standstill tolerance is verified locally. M2.4 rolling scenario history is Planned. |
+| **Planned** | M3 synthetic environment, M4 launch, replay, TF2 and RViz2, M5 physical risk and ranking, M6 evidence and asynchronous reasoning, M7 storage and retrieval, M8 online MVP. M9–M12 cover the optional ML comparison, Gazebo, CARLA with perception, and the portfolio release. See the [roadmap](ROADMAP.md). |
 
 The three implemented M1 ROS packages are `sts_interfaces`,
 `sts_contract_publisher_cpp`, and `sts_contract_subscriber_py`. C++ → Python
@@ -66,8 +67,10 @@ compares synthetic event coverage and timing. The [walkthrough](docs/engineering
 traces one short brake through the code. [M2.3C](docs/engineering-notes/M2_3C_ROS_ADAPTER.md)
 connects that core to ROS 2 and verifies BrakeEvent publication over DDS.
 [M2.3D](docs/engineering-notes/M2_3D_ROS_ACCEPTANCE.md) verifies source-time replay
-behavior, boundary cases, local latency and delivery limits. Rolling history and the
-complete online MVP remain Planned. See the
+behavior, boundary cases, local latency and delivery limits.
+[M2.3E](docs/engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) accepts small negative
+readings at standstill so that braking to a full stop is captured. Rolling history and
+the complete online MVP remain Planned. See the
 [current handoff](docs/MILESTONES.md#current-handoff).
 
 ## Development strategy
@@ -96,6 +99,7 @@ native behavior is understood and tested.
 
 ## Documentation
 
+- [End-to-end project overview for AI collaborators](docs/PROJECT_OVERVIEW_FOR_AI.md)
 - [V3 architecture amendment](docs/DESIGN_SESSION_1_V3.md) and [V2 baseline](docs/DESIGN_SESSION_0_V2.md)
 - [Project charter](docs/PROJECT_CHARTER.md)
 - [Derived architecture guide](docs/ARCHITECTURE.md)

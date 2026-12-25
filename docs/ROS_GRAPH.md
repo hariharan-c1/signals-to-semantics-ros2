@@ -5,8 +5,8 @@ M1 implements `sts_contract_publisher_cpp` → `/sts/ego/state` (`EgoState v1`) 
 `sts_contract_subscriber_py`; see the [M1 task](tasks/M1_ROS_FOUNDATION.md).
 M2 / v0.2 is In Progress. `sts_ego_state_cpp` implements the Odometry-to-EgoState
 node, with build, pure estimator unit, and M2.2D node-level ROS integration
-evidence on macOS and Ubuntu 24.04 CI. M2.3C `event_detector` is implemented
-and verified locally through a two-node smoke test. Other production nodes remain Planned. See the
+evidence on macOS and Ubuntu 24.04 CI. `event_detector` is implemented and its
+two-node path is verified on macOS and Ubuntu 24.04 CI (M2.3C/D). Other production nodes remain Planned. See the
 [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
 The graph below describes target functional boundaries and topics. The M2 task
@@ -65,7 +65,7 @@ reasoning cannot stop risk or event processing.
 The planned visualization path publishes
 `/sts/visualization/markers` as `visualization_msgs/MarkerArray`. The mature RViz2
 view is intended to show ego state, frames, actors, IDs, velocity vectors,
-trajectories, TTC/risk, GAT ranking, event state, and semantic label. Diagnostics
+trajectories, TTC/risk, physical relevance ranking, event state, and semantic label. Diagnostics
 and system-health interfaces remain to be specified in a future milestone.
 
 ## Graph invariants

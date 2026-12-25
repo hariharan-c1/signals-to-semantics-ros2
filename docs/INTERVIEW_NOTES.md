@@ -23,15 +23,17 @@ feed it from ROS 2 while preserving traceability.
 
 - **Clear real-time boundary:** deterministic kinematics, risk, events, and scenario
   windows belong in C++; ML/data-heavy stages remain in Python.
-- **Source independence:** replay and CARLA converge on standard/common ROS
-  interfaces instead of leaking simulator types downstream.
+- **Physics first:** the online MVP ranks actors with a transparent physical baseline.
+  The thesis GATv2 models become a measured comparison at M9.
+- **Source independence:** synthetic streams, replay, Gazebo and CARLA converge on
+  standard/common ROS interfaces instead of leaking simulator types downstream.
 - **Comparable actor providers:** CARLA ground truth and perception both produce
   `ActorStateArray`, enabling controlled GT-vs-perception evaluation.
 - **Causal honesty:** offline-parity can reproduce completed-window research
   behavior, while online mode is prohibited from using future ground truth.
 - **Safe LLM placement:** S5 enrichment is asynchronous and cannot block physical
   processing.
-- **Traceability:** S3 ranking is followed by deterministic S4 evidence before
+- **Traceability:** actor ranking is followed by deterministic S4 evidence before
   semantic enrichment, storage, and retrieval.
 - **Validation focus:** tests check numerical outcomes, frames, contracts, and
   regressions rather than only node startup.
@@ -48,11 +50,12 @@ history and shared contracts.
 
 - **Implemented:** approved architecture, M0.1 repository foundation, and v0.1 ROS 2
   Foundation; see the [M1 acceptance record](tasks/M1_ROS_FOUNDATION.md).
-- **In Progress:** v0.2 Streaming Vehicle Core; M2.2B ego-state package implemented,
-  built, and estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI.
-  See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
-- **Planned:** M2 event detection/rolling temporal state and later risk, replay, perception, CARLA,
-  AI, semantic, database, retrieval, and mature visualization capabilities.
+- **In Progress:** v0.2 Streaming Vehicle Core. The ego-state node and M2.3B–D braking
+  detector are verified on macOS and Ubuntu 24.04 CI. M2.3E standstill tolerance is
+  verified locally. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+- **Planned:** M2.4 rolling history, then the synthetic source, replay, risk, evidence,
+  reasoning, storage and retrieval that complete the M8 online MVP, followed by ML
+  comparison, Gazebo, CARLA and perception.
 
 Do not describe any planned package as operational during an interview until its
 acceptance evidence exists.

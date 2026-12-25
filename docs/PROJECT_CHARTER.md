@@ -51,17 +51,18 @@ autonomous-driving stack.
 
 ### In Progress
 
-- v0.2 Streaming Vehicle Core: M2.2B ego-state package implemented, built, and
-  estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI. See the
-  [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+- v0.2 Streaming Vehicle Core: the M2.2 ego-state node and M2.3B–D braking detector
+  are verified on macOS and Ubuntu 24.04 CI. M2.3E standstill tolerance is verified
+  locally. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
 ### Planned
 
-- M2 event detection and rolling temporal state; complete streaming-path acceptance
-  awaits ROS runtime/integration verification.
-- Later milestones: risk intelligence, scenario-window integration, TF2, replay,
-  perception, CARLA, S2-S7 integration, visualization, diagnostics, Docker, and
-  integrated evaluation.
+- M2.4 rolling history, frozen scenario windows and v0.2 acceptance.
+- M3–M8: synthetic environment, launch, replay, TF2 and RViz2, physical risk and
+  ranking, deterministic evidence, asynchronous reasoning, storage and retrieval,
+  and online MVP acceptance.
+- M9–M12: optional ML and thesis comparison, Gazebo, CARLA with perception,
+  diagnostics, Docker, integrated evaluation and portfolio release.
 
 ## Stakeholders and roles
 

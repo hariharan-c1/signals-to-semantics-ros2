@@ -2,7 +2,7 @@
 
 - **Status:** Accepted by the product owner
 - **Decision scope:** Initial online intelligence pipeline and delivery order
-- **Implementation status:** Planned beyond the verified ego-state core
+- **Implementation status:** Planned beyond the verified ego-state node and braking detector
 - **Authority:** [Architecture V3](../DESIGN_SESSION_1_V3.md)
 
 ## Context

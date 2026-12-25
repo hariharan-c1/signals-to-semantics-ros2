@@ -26,12 +26,14 @@ Completed-work reference through M1 closure:
 
 ## M2 through M8 — Online scenario intelligence
 
-**In Progress** through the M2.3D local ROS detector acceptance. See the
+**In Progress** through the M2.3E standstill amendment. See the
 [M2 engineering note](engineering-notes/M2_STREAMING_VEHICLE_CORE.md) and
 [M2.3B hands-on lesson](engineering-notes/M2_3B_LESSON.md), followed by the
-[M2.3C ROS integration lesson](engineering-notes/M2_3C_LESSON.md) and
-[M2.3D verification lesson](engineering-notes/M2_3D_LESSON.md).
-Rolling history remains Planned.
+[M2.3C ROS integration lesson](engineering-notes/M2_3C_LESSON.md),
+[M2.3D verification lesson](engineering-notes/M2_3D_LESSON.md) and
+[M2.3E standstill note](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md).
+The next lesson is [M2.4A rolling history](engineering-notes/M2_4A_LESSON.md).
+Its implementation remains Planned.
 
 | Lesson | What you should be able to explain or demonstrate |
 | --- | --- |

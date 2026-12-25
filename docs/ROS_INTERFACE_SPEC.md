@@ -1,10 +1,10 @@
 # ROS Interface Specification
 
 **Status:** Interface catalogue; `EgoState v1` is **Implemented and cross-language
-verified**. `BrakeEvent v1` is implemented and cross-language verified locally
-in M2.3C. Other wire schemas remain planned.
-**Current milestone:** v0.2 Streaming Vehicle Core — In Progress; M2.2B ego-state
-package implemented and estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI; see the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+verified**. `BrakeEvent v1` is implemented and cross-language verified on macOS
+and Ubuntu 24.04 CI (M2.3C/D). Other wire schemas remain planned.
+**Current milestone:** v0.2 Streaming Vehicle Core — In Progress; M2.2 ego-state
+node and M2.3B–D braking detector verified on macOS and Ubuntu 24.04 CI; M2.3E verified locally; see the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 v0.1 is Implemented; the first custom message is generated, built, and tested
 across C++ and Python on macOS and Ubuntu 24.04 CI. `EgoState v1` remains unchanged.
 
@@ -50,7 +50,7 @@ fit.
 | `ActorStateArray` | Common actor-provider boundary | Planned; schema not approved |
 | `ActorRisk` | Risk quantities for one actor | Planned; schema not approved |
 | `ActorRiskArray` | Actor-relative risk output collection | Planned; schema not approved |
-| `BrakeEvent` | Duration-qualified braking candidate and velocity evidence | Implemented and verified locally (v1, M2.3C) |
+| `BrakeEvent` | Duration-qualified braking candidate and velocity evidence | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
 | `ScenarioWindow` | Frozen pre-event, event, and post-event context | Planned; schema not approved |
 | `RankedActor` | Actor relevance result, including future S2/S3 comparisons | Planned; schema not approved |
 | `RankedActorArray` | Top-K/ranked actor collection | Planned; schema not approved |
@@ -131,7 +131,7 @@ test updates; it must not be made silently in a producer or consumer.
 
 ## BrakeEvent v1 approved contract
 
-**Status:** Implemented and cross-language verified locally in M2.3C. See the
+**Status:** Implemented and cross-language verified on macOS and Ubuntu 24.04 CI (M2.3C/D). See the
 [approved adapter contract](engineering-notes/M2_3C_LESSON.md),
 [verification](engineering-notes/M2_3C_ROS_ADAPTER.md) and
 [QoS](QOS.md#approved-m23c-braking-endpoints).
@@ -218,7 +218,7 @@ A restart begins a new detector run and local ID sequence. Downstream storage as
 | `/sts/ego/state` | `sts_interfaces/EgoState` | **Implemented and cross-language verified** (v1) |
 | `/sts/actors/tracked` | `ActorStateArray` | Planned |
 | `/sts/risk/actors` | `ActorRiskArray` | Planned |
-| `/sts/events/braking` | `sts_interfaces/BrakeEvent` | Implemented and verified locally (v1, M2.3C) |
+| `/sts/events/braking` | `sts_interfaces/BrakeEvent` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
 | `/sts/scenario/window` | `ScenarioWindow` | Planned |
 | `/sts/actors/ranked` | `RankedActorArray` | Planned |
 | `/sts/scenario/evidence` | Evidence payload; exact interface not yet approved | Planned |

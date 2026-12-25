@@ -28,7 +28,7 @@ selected blindly or copied across every topic.
 | `/sts/ego/state` | Timely normalized ego state | Reliable; Keep Last; depth 10; Volatile | None for M1: implementation and cross-language compatibility verified on macOS and Ubuntu CI |
 | Normalized actor state | Timely world model | To be specified | Reliability, depth, and late-joiner behavior |
 | Actor risk | Timely physical output | To be specified | Reliability, depth, and overload behavior |
-| `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C local DDS and cross-language verification passed |
+| `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C/D DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
 | Frozen scenario windows | Delivery | Reliable and Keep Last direction | Depth, durability, and replay expectations |
 | Rankings, evidence, and semantics | Delivery | Reliable and Keep Last direction | Depth, durability, and duplicate handling |
 | Visualization markers | Freshness | To be specified | Profile and behavior when RViz2 is absent |

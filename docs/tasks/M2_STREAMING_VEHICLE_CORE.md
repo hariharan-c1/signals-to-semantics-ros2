@@ -1,6 +1,6 @@
 # M2 — Streaming Vehicle Core
 
-**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed.\
+**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance verified and independently reviewed locally. M2.4A is proposed and awaits approval.\
 **Release:** v0.2 Streaming Vehicle Core\
 **Branch:** `feat/streaming-vehicle-core`\
 **Architecture authority:** [V2 baseline](../DESIGN_SESSION_0_V2.md) and [V3 amendment](../DESIGN_SESSION_1_V3.md)

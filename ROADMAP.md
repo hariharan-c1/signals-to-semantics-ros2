@@ -35,17 +35,17 @@ milestone creates no production code or ROS packages.
 
 ### v0.2 — Streaming Vehicle Core — In Progress
 
-The approved streaming contract and local M2.2B implementation evidence are in the
+The approved streaming contract and implementation evidence are in the
 [M2 task](docs/tasks/M2_STREAMING_VEHICLE_CORE.md) and
 [engineering note](docs/engineering-notes/M2_STREAMING_VEHICLE_CORE.md).
-`sts_ego_state_cpp` is implemented and built locally, with estimator unit tests
-passed. M2.2D node-level ROS boundary/integration tests passed on macOS and
-Ubuntu 24.04 CI; v0.2 is not complete.
+`sts_ego_state_cpp` and `sts_event_detector_cpp` are implemented and tested. v0.2 is
+not complete until M2.4 and milestone acceptance are done.
 
 - ego-state processing — implemented; node-level ROS integration verified on macOS and Ubuntu 24.04 CI
-- streaming velocity, acceleration, and jerk — estimator unit-tested locally
-- M2.3 braking candidate detection — Planned, contract under review
-- M2.4 rolling history and event capture — Planned
+- streaming velocity, acceleration, and jerk — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.3B–D braking candidate detection and `BrakeEvent v1` — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.3E [standstill tolerance](docs/engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) — implemented; verified locally on macOS
+- M2.4 rolling history and event capture — Planned; the [M2.4A contract](docs/engineering-notes/M2_4A_LESSON.md) is proposed and awaits approval
 
 ## Planned milestones
 
@@ -61,6 +61,11 @@ Ubuntu 24.04 CI; v0.2 is not complete.
 | M10 | Introduce Gazebo through source adapters. |
 | M11 | Evaluate CARLA ground truth and perception using the common actor contract on Linux/NVIDIA. |
 | M12 | Evaluate advanced AI, diagnostics, deployment, benchmarks, CI/CD and portfolio demonstrations. |
+
+The [M2.3E note](docs/engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#downstream-implications)
+records proposals for later contract reviews: an ego braking response and at least 3 s
+of follow-up data in the M3 cut-in, and an actor-risk trigger at M5 for cut-ins without
+braking. These proposals are not approved scope.
 
 Native verification precedes Dockerization. Keep large simulation and GPU checks
 separate from ordinary commit CI.

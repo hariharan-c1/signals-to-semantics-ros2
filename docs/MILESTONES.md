@@ -2,7 +2,7 @@
 
 **Project status:** Active Development  
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress\
-**Next planned milestone:** M3 synthetic environment after M2.3 and M2.4
+**Next planned milestone:** M3 synthetic environment after M2.4
 
 The milestone states distinguish repository evidence from architectural intent.
 
@@ -10,7 +10,8 @@ The milestone states distinguish repository evidence from architectural intent.
 
 | Item | Status |
 | --- | --- |
-| Owner | ROS 2 · Lessons and approvals. M2.3E passed [independent local review](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#independent-review). M2.3D remains the published baseline. |
+| Active agent | Claude Code since 2026-12-25. The product owner alternates between Claude Code and Codex depending on available usage, in this same folder and branch. One agent works at a time. Before starting, re-read this table and run `git status` and `git diff`. Preserve the other agent's uncommitted work. Update this table at each step so that either agent can continue. |
+| Owner | ROS 2 · Lessons and approvals. M2.3E passed [independent local review](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#independent-review). M2.3D remains the latest Ubuntu CI-verified baseline until the M2.3E run is recorded. |
 | M2.3E local evidence | [Signed standstill amendment](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#local-stop-and-parked-evidence). Eleven required read-only startup probes including 0.10 m/s signed tolerance. Four clean stops produced one candidate each over installed DDS. Paired independent replication covered and localized 5,400/5,400 stops at .10 and 5,049/5,400 at zero. Zero candidates on 200 parked controls per tolerance. All 239 existing candidates agreed on 324 drives. |
 | M2.3E regression | Five packages built, 225 test records, zero failures or errors and five earlier cppcheck skips. Detector 115 records with no skips. All three 20 Hz reference runs delivered 201/201 with three exact candidates each and pooled p95/max 28.960 ms. A 100 Hz stress run missed one observation at each monitor and a 500 Hz burst accepted 2,028/5,001 at the detector. |
 | M2.3D local evidence | [Acceptance and measurement report](engineering-notes/M2_3D_ROS_ACCEPTANCE.md). 15 additional installed-node cases passed, all five packages built and 209 test records reported zero errors/failures and five earlier cppcheck tooling skips. Three 20 Hz runs each delivered 201/201 observations and 3/3 exact oracle candidates; nine-event wall latency p95 and max 21.789 ms (both gates passed). |
@@ -19,7 +20,7 @@ The milestone states distinguish repository evidence from architectural intent.
 | M2.3D stress and limits | Paced 50/100 Hz reference motion matched all observations and candidates. The 500 Hz burst accepted 1975/5001 observations, emitted 3/3 delivered-sequence oracle candidates, logged one source gap and a 297.258 ms closing latency. The paused depth-ten subscriber observed IDs 6–15 after ID 2, while primary saw all 15. High individual intermediate monitor delays and loss under overload remain limitations. |
 | M2.3C independent verification | [Independent review](engineering-notes/M2_3C_ROS_ADAPTER.md#independent-review) verified 922 direct EgoState observations and 81 two-node Odometry observations over DDS. All 13 emitted candidates matched the pure C++ detector. Final five-package test records total 189, zero errors and failures, five earlier tooling skips. |
 | Independent verification | [Lesson and review](engineering-notes/M2_3B_LESSON.md#independent-review-protocol) cover 676 streams, including the 324 development and fresh drives. All 1,084 candidates agreed with Python. Apple Clang address and undefined-behavior checks passed. The previous four packages passed regression with five existing tool skips. |
-| Local documentation | [V3 architecture](DESIGN_SESSION_1_V3.md), ADR-008/009, roadmap and [two-chat workflow](../AGENTS.md#lessons-and-local-implementation) recorded locally |
+| Local documentation | [V3 architecture](DESIGN_SESSION_1_V3.md), ADR-008/009, roadmap and [two-chat workflow](../AGENTS.md#lessons-and-local-implementation) recorded. On 2026-12-25 `CLAUDE.md`, the AI overview, roadmap, decision index and status texts were aligned with V3 and M2.3E. |
 | Implementation evidence | [M2.3C local ROS adapter](engineering-notes/M2_3C_ROS_ADAPTER.md) verified `BrakeEvent v1`, read-only startup probes, 16 installed-node cases, and a 54-sample Odometry-to-BrakeEvent smoke. All five packages built; detector 79 records with zero skips, prior four packages 110 records with five existing tool skips, zero failures or errors. [M2.3B local results](engineering-notes/M2_3B_BRAKING_CANDIDATES.md#local-results) include 22 passing GoogleTests, expanded cppcheck, Python parity on 324 drives and 802 prefix checks. Colcon reported 53 records with zero failures, errors or skips. |
 | Previous evidence | The [pilot review](engineering-notes/M2_3A_CONDITIONING_PILOT.md#mentor-review-after-the-pilot) confirmed raw C++ agreement and found repeated noise flags can keep a candidate open across a drive. |
 | Trigger evidence | The [trigger comparison](engineering-notes/M2_3A_TRIGGER_COMPARISON.md#independent-review) traced all 23 assisted EMA misses to the drop check. |
@@ -31,7 +32,7 @@ The milestone states distinguish repository evidence from architectural intent.
 | Approved M2.3D scope | Complete the [M2.3D ROS acceptance and measurement contract](engineering-notes/M2_3D_LESSON.md), including extended installed-node cases, delivery invariance, boundaries, recovery, load and latency measurements with frozen acceptance thresholds. Build, test and fix autonomously within the approved contract. |
 | Approved M2.3E scope | Implement and verify the [standstill tolerance contract](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) locally, with inclusive 0.10 m/s development tolerance, signed evidence, mandatory read-only startup parameter, probe, installed-node, paired stops, parked controls and regressions. Preserve existing message types, QoS, ego producer and braking qualification. |
 | Next decision | [M2.4A history and explicit finish](engineering-notes/M2_4A_LESSON.md) awaits separate local implementation approval. |
-| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Implementation commit `1880956` and documentation-only CI record `a54b7e4` pushed to GitHub. Implementation verified by local acceptance and Ubuntu CI. |
+| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Implementation commit `1880956` and documentation-only CI record `a54b7e4` pushed to GitHub. Implementation verified by local acceptance and Ubuntu CI. On 2026-12-25 the product owner approved publishing M2.3E (`fe2dff8`) and the V3 document alignment. The Ubuntu CI result for M2.3E is not recorded yet. |
 
 ## Implemented
 
@@ -86,7 +87,7 @@ The [V3 roadmap](../ROADMAP.md) uses milestone identifiers for future work.
 
 | Milestone | Outcome |
 | --- | --- |
-| M2.3 / M2.4 | ROS braking candidate integration, rolling history and event capture |
+| M2.4 | Rolling history and event capture |
 | M3 | Lightweight synthetic driving environment |
 | M4 | Launch, rosbag2 replay, TF2 and RViz2 |
 | M5 | Physical risk and actor relevance ranking |

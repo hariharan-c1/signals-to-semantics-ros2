@@ -7,7 +7,7 @@ draft. AV2 calibration and held-out evaluation remain pending.
 
 Compare three methods on the same longitudinal velocity observations (m/s,
 `base_link`, source timestamps in integer nanoseconds). Python standard library,
-no ROS runtime or external data. The [M2 draft](../tasks/M2_STREAMING_VEHICLE_CORE.md#m23-event-detector-contract-draft-for-product-owner-review)
+no ROS runtime or external data. The [M2 draft](../tasks/M2_STREAMING_VEHICLE_CORE.md#m23-event-detector-contract)
 supplies the experimental detector semantics and threshold probes.
 
 | Method | Signal used for flags and speed-drop check | Availability |

@@ -1,18 +1,18 @@
 # Architecture
 
 **Status:** Derived architecture guide; M1 ROS 2 Foundation is Implemented.
-M2 / v0.2 is In Progress: the M2.2B ego-state package is implemented, built, and
-estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI. The complete
-target system below remains Planned. See [milestones](MILESTONES.md).
+M2 / v0.2 is In Progress: the M2.2 ego-state node and M2.3B–D braking detector are
+verified on macOS and Ubuntu 24.04 CI, and M2.3E standstill tolerance is verified
+locally. The complete target system below remains Planned. See [milestones](MILESTONES.md).
 **Authority:** [V3 amendment](DESIGN_SESSION_1_V3.md) and [V2 baseline](DESIGN_SESSION_0_V2.md).
 
 ## System context
 
 Signals-to-Semantics ROS 2 sits between autonomous-driving data sources and
-scenario-intelligence consumers. It normalizes replay or simulation data, computes
-physical interactions, captures safety-relevant windows, applies the existing
-research intelligence stages, and publishes results for engineering visualization,
-storage, and retrieval.
+scenario-intelligence consumers. It normalizes synthetic, replayed or simulated data,
+computes physical interactions, ranks actors by physical relevance, captures
+safety-relevant windows, builds deterministic evidence with asynchronous reasoning,
+and publishes results for engineering visualization, storage, and retrieval.
 
 ```text
 Synthetic / recorded / simulator inputs -> EgoState + ActorStateArray

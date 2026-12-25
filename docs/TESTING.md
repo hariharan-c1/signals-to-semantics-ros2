@@ -4,8 +4,9 @@
 verification passed, including the M1.4 automated installed-process integration
 test. GitHub Actions `ROS 2 foundation` passed on Ubuntu 24.04, including the
 C++ publisher → Python subscriber integration test. M2 / v0.2 is In Progress:
-M2.2D node-level ROS integration tests of `ego_state_node` pass on macOS
-and Ubuntu 24.04 CI.
+M2.2D node-level ROS integration tests of `ego_state_node` and the M2.3B–D
+`event_detector_node` tests pass on macOS and Ubuntu 24.04 CI. The M2.3E
+additions pass locally on macOS.
 
 ## Acceptance philosophy
 
@@ -147,6 +148,18 @@ parameter, and integration rows of the M2.1 matrix. The design, coverage map,
 and evidence are in the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md#m22d-local-verification).
 DDS discovery requires local network access outside the execution sandbox.
 
+## M2.3 braking detector tests
+
+**Status:** M2.3B–D implemented; verified on macOS and Ubuntu 24.04 CI. M2.3E
+additions verified locally on macOS.
+
+`sts_event_detector_cpp` combines GoogleTest cases for the ROS-free core, a
+C++/Python parity regression ([`m2_3b_verify.py`](../tools/m2_3b_verify.py)) and
+installed-node tests that compare published events with the compiled core.
+Counts, load measurements and limits are in the
+[M2.3D acceptance report](engineering-notes/M2_3D_ROS_ACCEPTANCE.md) and the
+[M2.3E note](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md).
+
 ## Future contract-focused checks
 
 - Frame and timestamp correctness, including missing or stale transforms.
@@ -175,7 +188,8 @@ event-loop warning above remains documented; it was not fixed or suppressed.
 ## CI evolution
 
 The implemented M1.4 baseline runs Linux CI using GitHub Actions; M2.2D adds
-`sts_ego_state_cpp` to its build and test selections. Pixi retains
+`sts_ego_state_cpp` and M2.3D adds `sts_event_detector_cpp` to its build and test
+selections. Pixi retains
 `osx-arm64` and adds `linux-64`; the tracked `pixi.lock` resolves both platforms.
 CI uses that repository lockfile without re-resolving dependencies, builds the ROS
 workspace, activates its installed overlay, runs package tests, and runs the

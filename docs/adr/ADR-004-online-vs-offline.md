@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Decision scope:** Temporal information boundary
-- **Implementation status:** Planned
+- **Implementation status:** M2 ego-state and braking detection run causally; offline-parity mode and later online stages Planned
 - **Authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
 
 ## Context

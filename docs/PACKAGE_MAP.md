@@ -1,12 +1,12 @@
 # Package Map
 
 **Status:** Target package architecture with the M1 foundation Implemented.
-**Current delivery:** v0.2 Streaming Vehicle Core is In Progress. M2.2B
-`sts_ego_state_cpp` is implemented, built, and estimator unit-tested locally;
-M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI.
-The [M2.3B braking library](engineering-notes/M2_3B_BRAKING_CANDIDATES.md)
-is implemented and tested locally. The [M2.3C ROS adapter](engineering-notes/M2_3C_ROS_ADAPTER.md)
-is implemented and verified locally. Rolling history remains Planned.
+**Current delivery:** v0.2 Streaming Vehicle Core is In Progress. The M2.2
+`sts_ego_state_cpp` node, the [M2.3B braking library](engineering-notes/M2_3B_BRAKING_CANDIDATES.md)
+and its [M2.3C ROS adapter](engineering-notes/M2_3C_ROS_ADAPTER.md) are implemented
+and verified on macOS and Ubuntu 24.04 CI. The
+[M2.3E standstill tolerance](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) is
+verified locally. Rolling history remains Planned.
 
 The three implemented M1 packages are `sts_interfaces`,
 `sts_contract_publisher_cpp`, and `sts_contract_subscriber_py`. The latter two are
@@ -14,8 +14,9 @@ contract-verification support packages, not production ego processing. See the
 [M1 acceptance record](tasks/M1_ROS_FOUNDATION.md) and
 [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
-The ego package contains `EgoKinematicsEstimator` and `EgoStateNode`. Its local unit
-evidence does not establish runtime acceptance of the complete streaming path.
+The ego package contains `EgoKinematicsEstimator` and `EgoStateNode`. The detector
+package contains `BrakingDetector` and `EventDetectorNode`. Their evidence does not
+establish acceptance of the complete streaming path.
 
 The package names come from the approved architecture. “Primary implementation” is
 derived from the approved C++/Python boundary; entries marked “To be decided” do not
@@ -23,17 +24,17 @@ yet have an approved language or executable layout.
 
 | Package | Intended responsibility | Primary implementation | Earliest roadmap stage | Status |
 | --- | --- | --- | --- | --- |
-| `sts_interfaces` | Scenario-specific ROS message definitions | ROS interface definitions | v0.1 | Implemented: `EgoState v1`, `BrakeEvent v1` (local M2.3C); other schemas Planned |
+| `sts_interfaces` | Scenario-specific ROS message definitions | ROS interface definitions | v0.1 | Implemented: `EgoState v1`, `BrakeEvent v1`; other schemas Planned |
 | `sts_bringup` | System launch and integration entry points | To be decided | v0.1 foundation, expanded later | Planned |
 | `sts_replay` | Recorded-scenario and rosbag2 replay support | To be decided | M4 | Planned |
 | `sts_carla_adapter` | Convert CARLA data, including GT actors, to common ROS interfaces | To be decided | M11 | Planned |
 | `sts_perception` | Detection and spatial perception | Python / `rclpy` | M11 | Planned |
 | `sts_tracking` | Initial actor tracking and velocity estimation | Python / `rclpy` initially | M11 | Planned |
-| `sts_ego_state_cpp` | Deterministic streaming ego-state processing | C++ / `rclcpp` | v0.2 | Implemented locally; build/estimator unit tests and M2.2D node-level ROS integration passed on macOS and Ubuntu 24.04 CI |
+| `sts_ego_state_cpp` | Deterministic streaming ego-state processing | C++ / `rclcpp` | v0.2 | Implemented; estimator unit tests and M2.2D node-level ROS integration passed on macOS and Ubuntu 24.04 CI |
 | `sts_actor_transform_cpp` | Frame-aware actor normalization where appropriate | C++ / `rclcpp` | M4 | Planned |
 | `sts_risk_engine_cpp` | Relative geometry, TTC/THW/DCA, interaction, and risk | C++ / `rclcpp` | M5 | Planned |
-| `sts_event_detector_cpp` | Safety-relevant event detection | C++ / `rclcpp` | v0.2 | M2.3B core and M2.3C ROS node implemented and verified locally |
-| `sts_window_manager_cpp` | Rolling history and frozen scenario-window management | C++ / `rclcpp` | v0.2 and later integration | Planned |
+| `sts_event_detector_cpp` | Safety-relevant event detection | C++ / `rclcpp` | v0.2 | Implemented; M2.3B core, M2.3C ROS node and M2.3D acceptance passed on macOS and Ubuntu 24.04 CI; M2.3E verified locally |
+| `sts_window_manager_cpp` | Rolling history and frozen scenario-window management | C++ / `rclcpp` | v0.2 and later integration | Planned; [M2.4A core contract](engineering-notes/M2_4A_LESSON.md) proposed |
 | `sts_feature_adapter` | Adapt ROS scenario windows to thesis features | Python / `rclpy` | M9 comparison | Planned |
 | `sts_actor_ranker` | S2 representation and S3 GATv2 inference | Python / `rclpy` | M9 comparison | Planned |
 | `sts_evidence` | S4 deterministic evidence construction | Python / `rclpy` | M6 | Planned |
