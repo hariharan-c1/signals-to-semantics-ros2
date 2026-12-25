@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Scope: this file describes feat/streaming-vehicle-core. The default main
 branch is the completed v0.1/M1 baseline and does not yet contain the M2
-packages (sts_ego_state_cpp, sts_event_detector_cpp).
+packages (sts_ego_state_cpp, sts_event_detector_cpp, sts_window_manager_cpp).
 
 @AGENTS.md
 
@@ -57,15 +57,15 @@ V3 replaced V2's release order (V2 section 26):
 `docs/MILESTONES.md`; trust it over this summary.
 
 - **Implemented:** M1.
-- **In Progress:** M2. The ego-state node (M2.2) and braking detector (M2.3B–D) are
-  verified on macOS and Ubuntu CI. The standstill tolerance (M2.3E) is verified locally
-  on macOS. Rolling history (M2.4) is Planned: the M2.4A contract in
-  `docs/engineering-notes/M2_4A_LESSON.md` is a proposal and needs owner approval.
+- **In Progress:** M2. The ego-state node (M2.2), braking detector (M2.3B–E) and
+  rolling-history core (M2.4A) are verified on macOS and Ubuntu CI. The `ScenarioWindow`
+  message and window ROS node (M2.4B) still need a contract and owner approval.
 - **Planned:** M3–M12.
 
 ## Architecture
 
-The target flow is mostly **Planned**. Only the ego-state and braking-detector nodes exist:
+The target flow is mostly **Planned**. Only the ego-state and braking-detector nodes exist.
+The window manager is a library without a node so far:
 
 ```text
 synthetic source (M3) / rosbag2 replay (M4) / later Gazebo and CARLA adapters
@@ -106,6 +106,7 @@ Invariants that span many files and must not be changed silently (the full rules
 | `sts_contract_publisher_cpp` / `sts_contract_subscriber_py` | M1 verification only: a C++ publisher sends a canonical payload on `/sts/ego/state`, and a Python subscriber validates it. Not production ego processing. |
 | `sts_ego_state_cpp` | Production M2 node `ego_state` (executable `ego_state_node`): `/vehicle/odometry` (`nav_msgs/Odometry`, SensorDataQoS: BEST_EFFORT, depth 5) → `/sts/ego/state` (RELIABLE, KEEP_LAST 10, VOLATILE). |
 | `sts_event_detector_cpp` | Production M2 node `event_detector` (executable `event_detector_node`): `/sts/ego/state` → `/sts/events/braking` (`BrakeEvent`). Both endpoints are RELIABLE, KEEP_LAST 10, VOLATILE. |
+| `sts_window_manager_cpp` | M2.4A library `window_manager` only: rolling ego history and frozen braking windows. It has no node, topic or message yet. |
 
 In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 
@@ -141,6 +142,18 @@ In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
   a source must keep streaming after the last brake.
 - Contracts: ADR-010 and `docs/engineering-notes/M2_3B_*`, `M2_3C_*`, `M2_3D_*`, `M2_3E_*`.
 
+`sts_window_manager_cpp` is a ROS-free core, `WindowManager`:
+
+- `add_sample()`, `add_event()` and `finish()` each return the windows they froze. The core
+  works in source time only and never reads a clock.
+- The development window is `[start - 2 s, end + 2 s]`. It is ready once an accepted ego
+  sample reaches both the requested end and the event's confirmation time.
+- **Closure is not completeness.** `closure` says why a window closed (`Ready`,
+  `CapacityLimit`, `EndOfInput`). `complete` says whether anything is known to be missing. A
+  `Ready` window can be partial.
+- One instance serves one detector run, because event IDs must increase.
+- Contract and results: `docs/engineering-notes/M2_4A_LESSON.md`.
+
 ## Environment and dependencies
 
 - **Pixi 0.81.0** with the RoboStack **ROS 2 Jazzy** channel; the dependencies are listed
@@ -150,7 +163,7 @@ In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 - `pytest` is pinned `<9` because Jazzy's `launch_testing` plugin breaks on pytest 9.
 - No Docker, CARLA, GPU, datasets, or database yet; all are Planned. CARLA/GPU work is
   reserved for a future Linux/NVIDIA environment (ADR-006).
-- CI (`.github/workflows/ros2-ci.yml`, Ubuntu 24.04) builds and tests all five packages.
+- CI (`.github/workflows/ros2-ci.yml`, Ubuntu 24.04) builds and tests all six packages.
 
 ## Commands
 
@@ -159,11 +172,11 @@ were run on macOS arm64 on 2026-12-25; the other subset commands on 2026-11-01.
 
 ```bash
 pixi install --locked          # documented in docs/TESTING.md
-pixi run --locked colcon build --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp sts_event_detector_cpp
+pixi run --locked colcon build --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp sts_event_detector_cpp sts_window_manager_cpp
 
-# Full test run (the same two steps as CI); tests need the overlay sourced
-pixi run --locked bash -c 'source install/setup.bash; colcon test --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp --return-code-on-test-failure --pytest-args -v'
-pixi run --locked bash -c 'source install/setup.bash; AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --packages-select sts_event_detector_cpp --return-code-on-test-failure --pytest-args -v'
+# Full test run (the same two steps as CI, one after the other); tests need the overlay sourced
+pixi run --locked bash -c 'source install/setup.bash; colcon test --executor sequential --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp --return-code-on-test-failure --pytest-args -v'
+pixi run --locked bash -c 'source install/setup.bash; AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --packages-select sts_event_detector_cpp sts_window_manager_cpp --return-code-on-test-failure --pytest-args -v'
 pixi run --locked colcon test-result --test-result-base build/sts_event_detector_cpp --verbose --all   # per-package counts
 ```
 
@@ -175,6 +188,7 @@ pixi run --locked bash -c 'source install/setup.bash; colcon test --packages-sel
 # One GoogleTest case: run the built binary directly
 ./build/sts_ego_state_cpp/test_ego_kinematics_estimator --gtest_filter='*Gap*'
 ./build/sts_event_detector_cpp/test_braking_detector --gtest_filter='*Standstill*'
+./build/sts_window_manager_cpp/test_window_manager --gtest_filter='*Gap*'
 # Pytest filter in the ament_python package
 pixi run --locked bash -c 'source install/setup.bash; colcon test --packages-select sts_contract_subscriber_py --pytest-args -k test_validation'
 # One node-integration case (macOS needs DYLD_LIBRARY_PATH restored for the in-process rclpy probe)
@@ -182,9 +196,11 @@ pixi run --locked bash -c 'source install/setup.bash; DYLD_LIBRARY_PATH=$PWD/ins
 # Lint a single file (ament_cpplint, ament_uncrustify, ament_lint_cmake, ament_xmllint, ament_pep257 and ament_copyright also exist)
 pixi run --locked ament_flake8 <file>
 
-# From the repository root: detector C++/Python parity (about 1 s) and the M2.3E stop replication (about 1 min)
+# From the repository root: detector C++/Python parity (about 1 s), the M2.3E stop replication
+# (about 1 min) and the window core against its Python definition (about 10 s)
 python3 -B tools/m2_3b_verify.py
 python3 -B tools/m2_3e_standstill.py
+python3 -B tools/m2_4a_verify.py
 ```
 
 Testing gotchas:
@@ -196,11 +212,17 @@ Testing gotchas:
   picks up historical `build/m1_4` results. Use `--test-result-base build/<pkg>` for
   evidence counts.
 - **DDS suites must not overlap.** The node tests pick random ROS domain IDs, so two suites
-  running at once can collide and fail falsely. Run the two full-test steps in sequence.
+  running at once can collide and fail falsely. colcon tests packages in parallel by default,
+  so keep `--executor sequential` in step 1 and run the two steps in sequence. The window
+  manager has no ROS tests and may run beside the detector.
+- **The detector's ROS tests use UDP only** (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`, set in its
+  `CMakeLists.txt`). Fast DDS shared memory can silently disconnect two nodes that stall or
+  start together. CI sets it for every ROS test. Set it yourself when you run them with pytest.
+  See "ROS test start-up and isolation" in `docs/TESTING.md`.
 - **cppcheck skips are expected.** cppcheck 2.22.0 skips its file checks in the first four
-  packages, giving 5 skips (1 in M1, 4 in `sts_ego_state_cpp`). The detector runs cppcheck
-  through `AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1`; do not set it for the other packages,
-  because it exposes a known GoogleTest macro parse failure there.
+  packages, giving 5 skips (1 in M1, 4 in `sts_ego_state_cpp`). The detector and the window
+  manager run cppcheck through `AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1`; do not set it for the
+  other packages, because it exposes a known GoogleTest macro parse failure there.
 - **The `launch_pytest` "There is no current event loop" warning** is a known dependency
   issue.
 - **The `install_name_tool` RPATH/signature messages** printed during macOS builds come

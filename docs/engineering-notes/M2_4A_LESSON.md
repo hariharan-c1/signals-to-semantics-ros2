@@ -1,9 +1,9 @@
 # M2.4A — Rolling ego history and causal scenario capture
 
 **Status:** Approved by the product owner on 2026-12-25 with three
-[amendments](#approved-amendments). The core is implemented and verified on macOS
-([results](#5-implementation-and-local-results)). It has no ROS node yet, is not in
-Ubuntu CI and has had no independent review.
+[amendments](#approved-amendments). The core is implemented and verified on macOS and
+Ubuntu 24.04 CI ([results](#5-implementation-and-local-results)). It has no ROS node
+yet and has had no independent review.
 
 The [M2.3D verification report](M2_3D_ROS_ACCEPTANCE.md) established the
 braking detector's source confirmation behavior and observed delivery
@@ -214,7 +214,8 @@ ordering, delivery loss, latency and the three-node pipeline.
 
 ## 5. Implementation and local results
 
-All results are from 2026-12-25 on macOS arm64 with synthetic inputs.
+All results are from 2026-12-25 with synthetic inputs. Except for the Ubuntu CI row,
+they were measured on macOS arm64.
 
 The public interface is
 [`window_manager.hpp`](../../sts_ws/src/sts_window_manager_cpp/include/sts_window_manager_cpp/window_manager.hpp).
@@ -267,6 +268,7 @@ closure reason, and the peak history and pending sizes.
 | Deliberate errors | 31 one-line errors were placed in copies of the core. The unit tests caught all 31. |
 | Memory checks | Apple Clang address and undefined-behavior checks were clean on the 34 tests and 3,000 random sequences. |
 | Workspace | Six packages built. 290 test records, no failure or error, five known cppcheck skips. |
+| Ubuntu CI | [Run 51833314556](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/51833314556) on Ubuntu 24.04: six packages, 290 test records, no failure or error, 5 known skips. It includes the unit tests and the Python comparison. |
 
 ### Measured cost
 

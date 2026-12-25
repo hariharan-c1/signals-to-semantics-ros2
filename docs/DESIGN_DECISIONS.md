@@ -19,7 +19,7 @@ The [V3 amendment](DESIGN_SESSION_1_V3.md) governs changes to the
 | [ADR-007](adr/ADR-007-standard-ros-interfaces.md) | Prefer standard ROS interfaces and limit custom messages | Accepted; M1 custom interface Implemented; M2.2B Odometry subscription implemented locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI; other source integrations Planned |
 | [ADR-008](adr/ADR-008-online-mvp.md) | Deliver an online MVP with deterministic detection and physics-based ranking | Accepted; braking detection Implemented; windows, risk, ranking, evidence and reasoning Planned |
 | [ADR-009](adr/ADR-009-simulation-sources.md) | Start with synthetic sources and add Gazebo and CARLA later | Accepted, implementation Planned |
-| [ADR-010](adr/ADR-010-braking-candidates.md) | Retain every duration-qualified braking candidate with velocity evidence | Accepted; M2.3B–D Implemented and verified on macOS and Ubuntu 24.04 CI; M2.3E signed standstill input verified locally; production calibration pending |
+| [ADR-010](adr/ADR-010-braking-candidates.md) | Retain every duration-qualified braking candidate with velocity evidence | Accepted; M2.3B–E Implemented and verified on macOS and Ubuntu 24.04 CI; production calibration pending |
 
 ## Other approved architecture constraints
 

@@ -1,7 +1,8 @@
 # M2.3E — Standstill tolerance for braking candidates
 
 **Status:** Implemented and verified locally after product owner approval.
-Independent local review complete. M2.3D remains the published reference. This
+Independent local review complete. Published in `fe2dff8`; [Ubuntu 24.04 CI](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/51822498322)
+passed on 2026-12-25 with 225 test records, zero failures and five known skips. This
 contract amends [ADR-010](../adr/ADR-010-braking-candidates.md).
 
 ## Failure and approved behavior

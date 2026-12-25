@@ -50,10 +50,11 @@ history and shared contracts.
 
 - **Implemented:** approved architecture, M0.1 repository foundation, and v0.1 ROS 2
   Foundation; see the [M1 acceptance record](tasks/M1_ROS_FOUNDATION.md).
-- **In Progress:** v0.2 Streaming Vehicle Core. The ego-state node and M2.3B–D braking
-  detector are verified on macOS and Ubuntu 24.04 CI. M2.3E standstill tolerance is
-  verified locally. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
-- **Planned:** M2.4 rolling history, then the synthetic source, replay, risk, evidence,
+- **In Progress:** v0.2 Streaming Vehicle Core. The ego-state node and M2.3B–E braking
+  detector are verified on macOS and Ubuntu 24.04 CI. The [M2.4A rolling-history
+  core](engineering-notes/M2_4A_LESSON.md) is verified there too and has no ROS node
+  yet. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+- **Planned:** the M2.4B window message and node, then the synthetic source, replay, risk, evidence,
   reasoning, storage and retrieval that complete the M8 online MVP, followed by ML
   comparison, Gazebo, CARLA and perception.
 

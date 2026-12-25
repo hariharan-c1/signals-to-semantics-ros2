@@ -1,9 +1,9 @@
 # Architecture
 
 **Status:** Derived architecture guide; M1 ROS 2 Foundation is Implemented.
-M2 / v0.2 is In Progress: the M2.2 ego-state node and M2.3B–D braking detector are
-verified on macOS and Ubuntu 24.04 CI, and M2.3E standstill tolerance is verified
-locally. The complete target system below remains Planned. See [milestones](MILESTONES.md).
+M2 / v0.2 is In Progress: the M2.2 ego-state node and M2.3B–E braking detector are
+verified on macOS and Ubuntu 24.04 CI, and so is the M2.4A rolling-history core. The
+complete target system below remains Planned. See [milestones](MILESTONES.md).
 **Authority:** [V3 amendment](DESIGN_SESSION_1_V3.md) and [V2 baseline](DESIGN_SESSION_0_V2.md).
 
 ## System context

@@ -44,8 +44,9 @@ not complete until M2.4 and milestone acceptance are done.
 - ego-state processing — implemented; node-level ROS integration verified on macOS and Ubuntu 24.04 CI
 - streaming velocity, acceleration, and jerk — implemented; verified on macOS and Ubuntu 24.04 CI
 - M2.3B–D braking candidate detection and `BrakeEvent v1` — implemented; verified on macOS and Ubuntu 24.04 CI
-- M2.3E [standstill tolerance](docs/engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) — implemented; verified locally on macOS
-- M2.4 rolling history and event capture — Planned; the [M2.4A contract](docs/engineering-notes/M2_4A_LESSON.md) is proposed and awaits approval
+- M2.3E [standstill tolerance](docs/engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.4A [rolling ego history core](docs/engineering-notes/M2_4A_LESSON.md) — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.4B–C `ScenarioWindow` message, window ROS node and installed-node verification — Planned
 
 ## Planned milestones
 

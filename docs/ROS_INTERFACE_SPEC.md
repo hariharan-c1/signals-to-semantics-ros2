@@ -4,7 +4,7 @@
 verified**. `BrakeEvent v1` is implemented and cross-language verified on macOS
 and Ubuntu 24.04 CI (M2.3C/D). Other wire schemas remain planned.
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress; M2.2 ego-state
-node and M2.3B–D braking detector verified on macOS and Ubuntu 24.04 CI; M2.3E verified locally; see the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+node and M2.3B–E braking detector verified on macOS and Ubuntu 24.04 CI; see the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 v0.1 is Implemented; the first custom message is generated, built, and tested
 across C++ and Python on macOS and Ubuntu 24.04 CI. `EgoState v1` remains unchanged.
 

@@ -1,6 +1,6 @@
 # M2 — Streaming Vehicle Core
 
-**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance verified and independently reviewed locally. M2.4A is proposed and awaits approval.\
+**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance independently reviewed and verified on macOS and Ubuntu 24.04 CI. The M2.4A window core is implemented and verified on macOS and Ubuntu 24.04 CI.\
 **Release:** v0.2 Streaming Vehicle Core\
 **Branch:** `feat/streaming-vehicle-core`\
 **Architecture authority:** [V2 baseline](../DESIGN_SESSION_0_V2.md) and [V3 amendment](../DESIGN_SESSION_1_V3.md)
@@ -19,7 +19,8 @@ M1 / v0.1 ROS 2 Foundation is **Implemented / Accepted**; its contracts and
 [evidence](../engineering-notes/M1_ROS2_FOUNDATION.md) remain unchanged. M2 / v0.2
 is **In Progress**. Later milestones remain **Planned**. The release roadmap also
 includes event detection and rolling temporal state. M2.3B and M2.3C approvals
-and evidence are recorded below. Rolling history and production calibration are pending.
+and evidence are recorded below. The M2.4A rolling-history core is implemented. Its
+ROS integration and production calibration are pending.
 
 Relevant decisions: [ADR-002](../adr/ADR-002-cpp-python-boundary.md),
 [ADR-004](../adr/ADR-004-online-vs-offline.md), and
@@ -753,12 +754,15 @@ candidate confirmation. The synthetic development results support the
 - [x] Development parameters and QoS approved; conditioning decision made from evaluation.
 - [x] `ROS_INTERFACE_SPEC.md` and `QOS.md` updated to match, and the ADR for the
   conditioning decision recorded.
-- [ ] Rolling state and window manager contract started as a separate step.
+- [x] Rolling state and window manager contract started as a separate step (M2.4A below).
 
-## M2.4A proposed rolling ego history and capture
+## M2.4A rolling ego history and capture
 
-The [lesson and local core proposal](../engineering-notes/M2_4A_LESSON.md)
+The [lesson and approved core contract](../engineering-notes/M2_4A_LESSON.md)
 define the candidate-triggered history, source watermark, configurable
-retention, resource limits, partial-window semantics and proposed tests.
-Implementation is Planned pending product owner review. The ScenarioWindow
-message and ROS integration require the separate M2.4B contract.
+retention, resource limits, partial-window semantics and tests. The product
+owner approved it with three amendments on 2026-12-25. The core is implemented
+in `sts_window_manager_cpp` and verified on macOS and Ubuntu 24.04 CI. The
+[results](../engineering-notes/M2_4A_LESSON.md#5-implementation-and-local-results)
+list the evidence and limits. The `ScenarioWindow` message and ROS integration
+require the separate M2.4B contract.

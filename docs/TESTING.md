@@ -4,9 +4,9 @@
 verification passed, including the M1.4 automated installed-process integration
 test. GitHub Actions `ROS 2 foundation` passed on Ubuntu 24.04, including the
 C++ publisher → Python subscriber integration test. M2 / v0.2 is In Progress:
-M2.2D node-level ROS integration tests of `ego_state_node` and the M2.3B–D
-`event_detector_node` tests pass on macOS and Ubuntu 24.04 CI. The M2.3E
-additions pass locally on macOS.
+M2.2D node-level ROS integration tests of `ego_state_node` and the M2.3B–E
+`event_detector_node` tests pass on macOS and Ubuntu 24.04 CI, and so do the M2.4A
+window core tests.
 
 ## Acceptance philosophy
 
@@ -150,8 +150,7 @@ DDS discovery requires local network access outside the execution sandbox.
 
 ## M2.3 braking detector tests
 
-**Status:** M2.3B–D implemented; verified on macOS and Ubuntu 24.04 CI. M2.3E
-additions verified locally on macOS.
+**Status:** M2.3B–E implemented; verified on macOS and Ubuntu 24.04 CI.
 
 `sts_event_detector_cpp` combines GoogleTest cases for the ROS-free core, a
 C++/Python parity regression ([`m2_3b_verify.py`](../tools/m2_3b_verify.py)) and
@@ -159,6 +158,46 @@ installed-node tests that compare published events with the compiled core.
 Counts, load measurements and limits are in the
 [M2.3D acceptance report](engineering-notes/M2_3D_ROS_ACCEPTANCE.md) and the
 [M2.3E note](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md).
+
+## M2.4A window core tests
+
+**Status:** Implemented; verified on macOS and Ubuntu 24.04 CI.
+
+`sts_window_manager_cpp` has GoogleTest cases for its ROS-free core and a comparison
+with an independent Python definition ([`m2_4a_verify.py`](../tools/m2_4a_verify.py)).
+None of its tests uses ROS communication. Counts and limits are in the
+[M2.4A note](engineering-notes/M2_4A_LESSON.md#5-implementation-and-local-results).
+
+## ROS test start-up and isolation
+
+On 2026-12-25 `test_signed_stops_through_odometry` failed once in a full run on
+macOS. The nodes were correct. Three rules now keep such false failures away.
+
+1. **Check both links before the first real sample.** A test can see both nodes
+   before the nodes have found each other, and a volatile link drops everything sent
+   before that. The two-node tests therefore first pass a harmless sample through the
+   whole path and repeat it until it arrives. It is a reverse speed, which the
+   detector rejects without changing its state. On a busy computer 73 of 385 starts
+   needed a repeat.
+2. **Use UDP only in the detector's ROS tests.** Its `CMakeLists.txt` sets
+   `FASTDDS_BUILTIN_TRANSPORTS=UDPv4`. When nodes stall or start together, Fast DDS
+   2.14.6 can remove a shared-memory port that is still in use. One node then never
+   hears the other, and neither reports an error. After both nodes were paused for
+   about 2.5 s, this happened in 1 of 72 starts with the default transport and in
+   none of 84 with UDP only. One of 80 test repeats showed the same symptom without a
+   pause, but without a middleware log to prove the cause.
+3. **Do not overlap ROS test suites.** Each test picks a random ROS domain from 1 to
+   99, so two suites can meet in the same one. Separate domains also still share some
+   shared-memory ports. colcon tests packages in parallel by default, so pass
+   `--executor sequential` when it tests several ROS packages. CI does the same.
+
+With these rules, 432 detector test runs on a busy computer and one complete
+workspace run (290 test records) had no failure.
+
+CI sets UDP only for the other ROS tests as well. All of this applies to tests only.
+Nodes started by hand use the default transport and could lose a link in the same way
+after a long stall. Choose the transport for real runs when M4 adds launch files. A QoS
+deadline or liveliness check would make such a silence visible.
 
 ## Future contract-focused checks
 
@@ -188,8 +227,9 @@ event-loop warning above remains documented; it was not fixed or suppressed.
 ## CI evolution
 
 The implemented M1.4 baseline runs Linux CI using GitHub Actions; M2.2D adds
-`sts_ego_state_cpp` and M2.3D adds `sts_event_detector_cpp` to its build and test
-selections. Pixi retains
+`sts_ego_state_cpp`, M2.3D adds `sts_event_detector_cpp` and M2.4A adds
+`sts_window_manager_cpp` to its build and test selections. Since M2.4A the ROS suites
+run one at a time and over UDP only. Pixi retains
 `osx-arm64` and adds `linux-64`; the tracked `pixi.lock` resolves both platforms.
 CI uses that repository lockfile without re-resolving dependencies, builds the ROS
 workspace, activates its installed overlay, runs package tests, and runs the

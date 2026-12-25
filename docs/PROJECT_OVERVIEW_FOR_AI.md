@@ -62,8 +62,8 @@ This describes the target architecture, not the current operational system. Only
 | --- | --- |
 | M2.2 ego-state node | Implemented; verified on macOS and Ubuntu 24.04 CI |
 | M2.3B–D braking detector, `BrakeEvent v1`, ROS acceptance | Implemented; verified on macOS and Ubuntu 24.04 CI (five packages, 209 test records, 0 failures, 5 known tooling skips) |
-| M2.3E standstill tolerance | Implemented; verified locally on macOS (225 test records, 0 failures, 5 known tooling skips); no Ubuntu CI evidence yet |
-| M2.4A rolling ego history and explicit `finish()` | Planned; [contract proposed](engineering-notes/M2_4A_LESSON.md), awaiting owner approval |
+| M2.3E standstill tolerance | Implemented; verified on macOS and Ubuntu 24.04 CI (five packages, 225 test records, 0 failures, 5 known tooling skips) |
+| M2.4A rolling ego history core and explicit `finish()` | Implemented as a ROS-free library; [verified](engineering-notes/M2_4A_LESSON.md#5-implementation-and-local-results) on macOS and Ubuntu 24.04 CI (six packages, 290 test records, 0 failures, 5 known tooling skips) |
 | M2.4B `ScenarioWindow` message and ROS node, M2.4C installed-node verification | Planned; contracts not written yet |
 
 ### Planned
@@ -109,7 +109,7 @@ The detector reads `/sts/ego/state` and publishes one `BrakeEvent` per confirmed
 
 ## 7. Packages and delivery sequence
 
-Currently present packages: `sts_interfaces`, `sts_contract_publisher_cpp`, `sts_contract_subscriber_py`, `sts_ego_state_cpp`, and `sts_event_detector_cpp`. The contract publisher/subscriber are verification support, not production ego processing. `sts_window_manager_cpp` is next and will be created only when M2.4A is approved. Remaining package names and responsibilities are tracked in [`PACKAGE_MAP.md`](PACKAGE_MAP.md).
+Currently present packages: `sts_interfaces`, `sts_contract_publisher_cpp`, `sts_contract_subscriber_py`, `sts_ego_state_cpp`, `sts_event_detector_cpp`, and `sts_window_manager_cpp`. The contract publisher/subscriber are verification support, not production ego processing. `sts_window_manager_cpp` contains the M2.4A library only; its node and message need the M2.4B contract. Remaining package names and responsibilities are tracked in [`PACKAGE_MAP.md`](PACKAGE_MAP.md).
 
 Local development covers ROS, interfaces, C++/Python, synthetic streams, rosbag2/RViz2 work where supported, and lightweight inference on the Apple M1 Pro (16 GB). CARLA, GPU perception, and large simulation work are reserved for a future Linux/NVIDIA environment. Docker follows stable native behavior; it is not a Day-1 dependency.
 
@@ -159,7 +159,7 @@ For work that changes production behavior, first identify the accepted scope and
 - Active task: [`tasks/M2_STREAMING_VEHICLE_CORE.md`](tasks/M2_STREAMING_VEHICLE_CORE.md)
 - Ego-state implementation detail: [`engineering-notes/M2_STREAMING_VEHICLE_CORE.md`](engineering-notes/M2_STREAMING_VEHICLE_CORE.md)
 - Braking detector: [core](engineering-notes/M2_3B_BRAKING_CANDIDATES.md), [ROS adapter](engineering-notes/M2_3C_ROS_ADAPTER.md), [acceptance](engineering-notes/M2_3D_ROS_ACCEPTANCE.md), [standstill tolerance](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md)
-- Next contract: [`engineering-notes/M2_4A_LESSON.md`](engineering-notes/M2_4A_LESSON.md)
+- Rolling history core: [`engineering-notes/M2_4A_LESSON.md`](engineering-notes/M2_4A_LESSON.md); the next contract, M2.4B, is not written yet
 - Interfaces: [`ROS_INTERFACE_SPEC.md`](ROS_INTERFACE_SPEC.md)
 - Frames: [`TF_TREE.md`](TF_TREE.md)
 - QoS: [`QOS.md`](QOS.md)
@@ -169,4 +169,4 @@ For work that changes production behavior, first identify the accepted scope and
 
 ## 11. Short instruction to paste into a new AI project
 
-You are helping develop Signals-to-Semantics ROS 2, a ROS 2 scenario-intelligence subsystem extending an existing offline research pipeline. Treat this repository as the source of truth. The current goal, set by the V3 architecture amendment, is to learn ROS 2 by delivering a working online demo at M8: a synthetic cut-in and a negative control, causal event detection, frozen windows, physics-based actor ranking, deterministic evidence, asynchronous cloud reasoning, storage, and retrieval. Thesis ML models are an optional comparison at M9. Before changing production code, follow `AGENTS.md` and read V2 and then V3, the relevant ADRs, interface/QoS/TF contracts, the active task specification, and the milestones. M1 is Implemented and M2 is In Progress: the ego-state node and braking detector are verified on macOS and Ubuntu 24.04 CI, the M2.3E standstill tolerance is verified locally on macOS, and M2.4 rolling history is Planned with an M2.4A contract awaiting owner approval. Everything from M3 on is Planned unless repository evidence says otherwise. Preserve the C++ deterministic / Python ML-data boundary, the common `ActorStateArray` interface, causal online semantics, and asynchronous LLM isolation. Do not silently alter contracts or claim planned work is operational. Implement only approved scope, verify meaningful outputs, preserve unrelated changes, and do not commit unless asked.
+You are helping develop Signals-to-Semantics ROS 2, a ROS 2 scenario-intelligence subsystem extending an existing offline research pipeline. Treat this repository as the source of truth. The current goal, set by the V3 architecture amendment, is to learn ROS 2 by delivering a working online demo at M8: a synthetic cut-in and a negative control, causal event detection, frozen windows, physics-based actor ranking, deterministic evidence, asynchronous cloud reasoning, storage, and retrieval. Thesis ML models are an optional comparison at M9. Before changing production code, follow `AGENTS.md` and read V2 and then V3, the relevant ADRs, interface/QoS/TF contracts, the active task specification, and the milestones. M1 is Implemented and M2 is In Progress: the ego-state node and braking detector, including the M2.3E standstill tolerance, are verified on macOS and Ubuntu 24.04 CI. The M2.4A rolling-history core is verified there too, and its message and node (M2.4B) are Planned. Everything from M3 on is Planned unless repository evidence says otherwise. Preserve the C++ deterministic / Python ML-data boundary, the common `ActorStateArray` interface, causal online semantics, and asynchronous LLM isolation. Do not silently alter contracts or claim planned work is operational. Implement only approved scope, verify meaningful outputs, preserve unrelated changes, and do not commit unless asked.
