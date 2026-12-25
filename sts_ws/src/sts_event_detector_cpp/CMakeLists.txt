@@ -48,16 +48,18 @@ if(BUILD_TESTING)
     get_filename_component(sts_interfaces_library_dir "${sts_interfaces_DIR}/../../../lib" ABSOLUTE)
     set(integration_library_dirs APPEND_LIBRARY_DIRS "${sts_interfaces_library_dir}")
   endif()
+  # Use UDP only. When nodes stall or start together, Fast DDS 2.14.6 can remove a
+  # shared-memory port that is still in use, and one node then never hears the other.
   ament_add_pytest_test(test_event_detector_node_integration
     test/test_event_detector_node_integration.py
     TIMEOUT 180
-    ENV "BRAKING_PROBE=$<TARGET_FILE:braking_probe>"
+    ENV "BRAKING_PROBE=$<TARGET_FILE:braking_probe>" "FASTDDS_BUILTIN_TRANSPORTS=UDPv4"
     ${integration_library_dirs}
   )
   ament_add_pytest_test(test_braking_acceptance
     test/test_braking_acceptance.py
     TIMEOUT 180
-    ENV "BRAKING_PROBE=$<TARGET_FILE:braking_probe>"
+    ENV "BRAKING_PROBE=$<TARGET_FILE:braking_probe>" "FASTDDS_BUILTIN_TRANSPORTS=UDPv4"
     ${integration_library_dirs}
   )
   set(regression "${CMAKE_CURRENT_SOURCE_DIR}/../../../tools/m2_3b_verify.py")

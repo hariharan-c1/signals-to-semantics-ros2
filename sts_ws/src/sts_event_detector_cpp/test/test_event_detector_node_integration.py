@@ -122,6 +122,7 @@ class Probe:
         self.executor = SingleThreadedExecutor(context=self.context)
         self.executor.add_node(self.node)
         self.log = log
+        self.log_start = 0
         self.two_nodes = two_nodes
         self.events = []
         self.ego = []
@@ -187,6 +188,39 @@ class Probe:
             if qos.history != HistoryPolicy.UNKNOWN:
                 assert qos.history == HistoryPolicy.KEEP_LAST
                 assert qos.depth == 10
+        if self.two_nodes:
+            self.prove_links()
+
+    def prove_links(self):
+        """
+        Pass a harmless sample through the whole two-node path before the first real one.
+
+        Discovery shows which endpoints exist, but not whether the two nodes have found
+        each other, and a volatile link drops everything sent before that. The ego node
+        forwards a reverse speed, which the detector rejects without changing its state.
+        The source times lie far before zero, so every drive still starts after a gap.
+        """
+        reason = 'Rejected ego state: invalid forward velocity'
+        deadline = time.monotonic() + 15
+        timestamp = -1000 * SECOND
+        while True:
+            assert time.monotonic() < deadline, self.log.read_text()[-8000:]
+            timestamp += SECOND
+            rejected = self.log.read_text().count(reason)
+            self.publish(timestamp, -1.0)
+            retry = time.monotonic() + .5
+            while time.monotonic() < retry:
+                self.executor.spin_once(timeout_sec=0.01)
+                if (self.ego and stamp_ns(self.ego[-1].header.stamp) == timestamp
+                        and self.log.read_text().count(reason) > rejected):
+                    # The rejection can belong to an earlier, delayed attempt. Both links
+                    # keep order, so a short wait lets this attempt arrive as well.
+                    self.settle()
+                    self.log_start = len(self.log.read_text())
+                    self.ego.clear()
+                    self.ego_received_at.clear()
+                    self.sent_at.clear()
+                    return
 
     def publish(self, timestamp, velocity):
         """Publish without blocking for acknowledgement and record the actual send time."""

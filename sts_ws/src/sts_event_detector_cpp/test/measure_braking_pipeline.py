@@ -82,7 +82,8 @@ def run(rate, directory, debug=True, burst=1):
                 slip.append((probe.sent_at[timestamp] - planned) / MS)
         probe.settle(1.0)
         rss_end = rss_kib(probe.process_ids)
-        log = probe.log.read_text()
+        # Leave out the start-up check, which sends a sample that must be rejected.
+        log = probe.log.read_text()[probe.log_start:]
         ego = [stamp_ns(message.header.stamp) for message in probe.ego]
         accepted = accepted_stamps(log) if debug else None
         # The ego monitor and detector have separate subscriptions. Its
