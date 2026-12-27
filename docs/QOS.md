@@ -3,7 +3,7 @@
 **Status:** Principles approved; the `/sts/ego/state` M1 profile is implemented and
 cross-language verified. The M2.1 `/vehicle/odometry` subscription profile is
 approved below and implemented locally in M2.2B; M2.2D verified Best Effort and
-Reliable publisher compatibility on macOS and Ubuntu 24.04 CI. M2.3C braking endpoints are approved below. Other per-topic profiles remain unfinalized.
+Reliable publisher compatibility on macOS and Ubuntu 24.04 CI. M2.3C braking and M2.4B window endpoints are approved below. Other per-topic profiles remain unfinalized.
 
 QoS must follow data semantics and be validated in tests. Profiles must not be
 selected blindly or copied across every topic.
@@ -29,7 +29,7 @@ selected blindly or copied across every topic.
 | Normalized actor state | Timely world model | To be specified | Reliability, depth, and late-joiner behavior |
 | Actor risk | Timely physical output | To be specified | Reliability, depth, and overload behavior |
 | `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C/D DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
-| Frozen scenario windows | Delivery | Reliable and Keep Last direction | Depth, durability, and replay expectations |
+| Frozen scenario windows | Delivery | Reliable; Keep Last; depth 16; Transient Local | M2.4B DDS and cross-language verification passed on macOS; Ubuntu CI pending |
 | Rankings, evidence, and semantics | Delivery | Reliable and Keep Last direction | Depth, durability, and duplicate handling |
 | Visualization markers | Freshness | To be specified | Profile and behavior when RViz2 is absent |
 
@@ -112,6 +112,21 @@ The [local verification](engineering-notes/M2_3C_ROS_ADAPTER.md#cli-lab)
 confirmed Reliable and Volatile for both endpoints and actual cross-language
 exchange. Discovered remote history is UNKNOWN on the local DDS environment.
 The executable specifies Keep Last 10 for both endpoints.
+
+## Approved M2.4B window endpoints
+
+| Endpoint | Reliability | History | Depth | Durability |
+| --- | --- | --- | ---: | --- |
+| `window_manager` subscription to `/sts/ego/state` | Reliable | Keep Last | 100 | Volatile |
+| `window_manager` subscription to `/sts/events/braking` | Reliable | Keep Last | 10 | Volatile |
+| `window_manager` publication to `/sts/scenario/window` | Reliable | Keep Last | 16 | Transient Local |
+
+The existing publishers do not change. The deeper ego queue keeps every sample during a
+pause of up to 1 s at 100 Hz. One `finish` request can publish 16 windows at once, so
+consumers of `/sts/scenario/window` must also use a depth of 16. A consumer chooses
+Transient Local to receive the last 16 windows of a running node, or Volatile to receive
+new ones only. The [lesson](engineering-notes/M2_4B_LESSON.md#5-proposed-qos) holds the
+measurements.
 
 ## QoS validation
 

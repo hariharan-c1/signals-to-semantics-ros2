@@ -1,0 +1,7 @@
+builtin_interfaces/Time last_ego_stamp
+uint64 last_event_id
+---
+bool finished
+builtin_interfaces/Time last_ego_stamp
+uint64 last_event_id
+uint64 last_window_id

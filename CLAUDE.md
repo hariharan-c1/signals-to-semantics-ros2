@@ -53,19 +53,20 @@ V3 replaced V2's release order (V2 section 26):
 | M9 | Optional lightweight ML and thesis S1/S2/S3 comparison |
 | M10–M12 | Gazebo; CARLA and perception on Linux/NVIDIA; advanced AI and release |
 
-**Status as of 2026-12-25.** The live status is the current handoff in
+**Status as of 2026-12-27.** The live status is the current handoff in
 `docs/MILESTONES.md`; trust it over this summary.
 
 - **Implemented:** M1.
 - **In Progress:** M2. The ego-state node (M2.2), braking detector (M2.3B–E) and
   rolling-history core (M2.4A) are verified on macOS and Ubuntu CI. The `ScenarioWindow`
-  message and window ROS node (M2.4B) still need a contract and owner approval.
+  message and window ROS node (M2.4B) are verified on macOS. M2.4C still needs a contract
+  and owner approval.
 - **Planned:** M3–M12.
 
 ## Architecture
 
-The target flow is mostly **Planned**. Only the ego-state and braking-detector nodes exist.
-The window manager is a library without a node so far:
+The target flow is mostly **Planned**. Only the ego-state, braking-detector and window
+nodes exist so far:
 
 ```text
 synthetic source (M3) / rosbag2 replay (M4) / later Gazebo and CARLA adapters
@@ -106,7 +107,7 @@ Invariants that span many files and must not be changed silently (the full rules
 | `sts_contract_publisher_cpp` / `sts_contract_subscriber_py` | M1 verification only: a C++ publisher sends a canonical payload on `/sts/ego/state`, and a Python subscriber validates it. Not production ego processing. |
 | `sts_ego_state_cpp` | Production M2 node `ego_state` (executable `ego_state_node`): `/vehicle/odometry` (`nav_msgs/Odometry`, SensorDataQoS: BEST_EFFORT, depth 5) → `/sts/ego/state` (RELIABLE, KEEP_LAST 10, VOLATILE). |
 | `sts_event_detector_cpp` | Production M2 node `event_detector` (executable `event_detector_node`): `/sts/ego/state` → `/sts/events/braking` (`BrakeEvent`). Both endpoints are RELIABLE, KEEP_LAST 10, VOLATILE. |
-| `sts_window_manager_cpp` | M2.4A library `window_manager` only: rolling ego history and frozen braking windows. It has no node, topic or message yet. |
+| `sts_window_manager_cpp` | Production M2 node `window_manager` (executable `window_manager_node`): `/sts/ego/state` (depth 100) and `/sts/events/braking` (depth 10) → `/sts/scenario/window` (`ScenarioWindow`, RELIABLE, KEEP_LAST 16, TRANSIENT_LOCAL), plus the service `/window_manager/finish`. |
 
 In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 
@@ -142,7 +143,8 @@ In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
   a source must keep streaming after the last brake.
 - Contracts: ADR-010 and `docs/engineering-notes/M2_3B_*`, `M2_3C_*`, `M2_3D_*`, `M2_3E_*`.
 
-`sts_window_manager_cpp` is a ROS-free core, `WindowManager`:
+`sts_window_manager_cpp` has a ROS-free core, `WindowManager`, and a thin node,
+`src/window_manager_node.cpp`:
 
 - `add_sample()`, `add_event()` and `finish()` each return the windows they froze. The core
   works in source time only and never reads a clock.
@@ -151,8 +153,13 @@ In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 - **Closure is not completeness.** `closure` says why a window closed (`Ready`,
   `CapacityLimit`, `EndOfInput`). `complete` says whether anything is known to be missing. A
   `Ready` window can be partial.
-- One instance serves one detector run, because event IDs must increase.
-- Contract and results: `docs/engineering-notes/M2_4A_LESSON.md`.
+- **The confirmation time decides whether an event is new.** A repeated ID with a later
+  confirmation means a restarted detector and is accepted. `window_id` identifies a window.
+- `finish` works only when the request names the last ego stamp and event ID that the node
+  accepted. All seven parameters are required, as in the detector.
+- After a message change rebuild all packages. An old sender and a new receiver exchange
+  nothing and show no error.
+- Contracts and results: `docs/engineering-notes/M2_4A_LESSON.md` and `M2_4B_LESSON.md`.
 
 ## Environment and dependencies
 
@@ -168,7 +175,7 @@ In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 ## Commands
 
 Run from `sts_ws/` unless noted. The build, the full test run and the detector commands
-were run on macOS arm64 on 2026-12-25; the other subset commands on 2026-11-01.
+were run on macOS arm64 on 2026-12-27; the other subset commands on 2026-11-01.
 
 ```bash
 pixi install --locked          # documented in docs/TESTING.md
@@ -176,7 +183,7 @@ pixi run --locked colcon build --packages-select sts_interfaces sts_contract_pub
 
 # Full test run (the same two steps as CI, one after the other); tests need the overlay sourced
 pixi run --locked bash -c 'source install/setup.bash; colcon test --executor sequential --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp --return-code-on-test-failure --pytest-args -v'
-pixi run --locked bash -c 'source install/setup.bash; AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --packages-select sts_event_detector_cpp sts_window_manager_cpp --return-code-on-test-failure --pytest-args -v'
+pixi run --locked bash -c 'source install/setup.bash; AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --executor sequential --packages-select sts_event_detector_cpp sts_window_manager_cpp --return-code-on-test-failure --pytest-args -v'
 pixi run --locked colcon test-result --test-result-base build/sts_event_detector_cpp --verbose --all   # per-package counts
 ```
 
@@ -213,10 +220,10 @@ Testing gotchas:
   evidence counts.
 - **DDS suites must not overlap.** The node tests pick random ROS domain IDs, so two suites
   running at once can collide and fail falsely. colcon tests packages in parallel by default,
-  so keep `--executor sequential` in step 1 and run the two steps in sequence. The window
-  manager has no ROS tests and may run beside the detector.
-- **The detector's ROS tests use UDP only** (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`, set in its
-  `CMakeLists.txt`). Fast DDS shared memory can silently disconnect two nodes that stall or
+  so keep `--executor sequential` in both steps and run them in sequence. Leave some
+  processor cores free, because a fully loaded computer can starve the tests.
+- **The detector and window ROS tests use UDP only** (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`, set
+  in their `CMakeLists.txt`). Fast DDS shared memory can silently disconnect two nodes that stall or
   start together. CI sets it for every ROS test. Set it yourself when you run them with pytest.
   See "ROS test start-up and isolation" in `docs/TESTING.md`.
 - **cppcheck skips are expected.** cppcheck 2.22.0 skips its file checks in the first four

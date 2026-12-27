@@ -1,6 +1,6 @@
 # M2 — Streaming Vehicle Core
 
-**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance independently reviewed and verified on macOS and Ubuntu 24.04 CI. The M2.4A window core is implemented and verified on macOS and Ubuntu 24.04 CI.\
+**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance independently reviewed and verified on macOS and Ubuntu 24.04 CI. The M2.4A window core is implemented and verified on macOS and Ubuntu 24.04 CI. The M2.4B window message and node are implemented and verified on macOS.\
 **Release:** v0.2 Streaming Vehicle Core\
 **Branch:** `feat/streaming-vehicle-core`\
 **Architecture authority:** [V2 baseline](../DESIGN_SESSION_0_V2.md) and [V3 amendment](../DESIGN_SESSION_1_V3.md)
@@ -19,8 +19,8 @@ M1 / v0.1 ROS 2 Foundation is **Implemented / Accepted**; its contracts and
 [evidence](../engineering-notes/M1_ROS2_FOUNDATION.md) remain unchanged. M2 / v0.2
 is **In Progress**. Later milestones remain **Planned**. The release roadmap also
 includes event detection and rolling temporal state. M2.3B and M2.3C approvals
-and evidence are recorded below. The M2.4A rolling-history core is implemented. Its
-ROS integration and production calibration are pending.
+and evidence are recorded below. The M2.4A rolling-history core and its M2.4B
+ROS node are implemented. M2.4C verification and production calibration are pending.
 
 Relevant decisions: [ADR-002](../adr/ADR-002-cpp-python-boundary.md),
 [ADR-004](../adr/ADR-004-online-vs-offline.md), and
@@ -764,5 +764,12 @@ retention, resource limits, partial-window semantics and tests. The product
 owner approved it with three amendments on 2026-12-25. The core is implemented
 in `sts_window_manager_cpp` and verified on macOS and Ubuntu 24.04 CI. The
 [results](../engineering-notes/M2_4A_LESSON.md#5-implementation-and-local-results)
-list the evidence and limits. The `ScenarioWindow` message and ROS integration
-require the separate M2.4B contract.
+list the evidence and limits.
+
+## M2.4B scenario window message and node
+
+The [approved contract](../engineering-notes/M2_4B_LESSON.md) defines `ScenarioWindow v1`, the
+`finish` service, QoS and the `window_manager` node. It also lets the window manager
+survive a detector restart. The product owner approved it on 2026-12-27. It is
+implemented and verified on macOS. The [results](../engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results)
+list the evidence and limits. Ubuntu CI is pending.

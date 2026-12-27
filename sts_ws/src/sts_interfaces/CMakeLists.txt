@@ -9,6 +9,8 @@ find_package(builtin_interfaces REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/EgoState.msg"
   "msg/BrakeEvent.msg"
+  "msg/ScenarioWindow.msg"
+  "srv/FinishInput.srv"
   DEPENDENCIES std_msgs builtin_interfaces
 )
 

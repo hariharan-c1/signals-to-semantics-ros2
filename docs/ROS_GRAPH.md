@@ -6,11 +6,13 @@ M1 implements `sts_contract_publisher_cpp` → `/sts/ego/state` (`EgoState v1`) 
 M2 / v0.2 is In Progress. `sts_ego_state_cpp` implements the Odometry-to-EgoState
 node, with build, pure estimator unit, and M2.2D node-level ROS integration
 evidence on macOS and Ubuntu 24.04 CI. `event_detector` is implemented and its
-two-node path is verified on macOS and Ubuntu 24.04 CI (M2.3C/D). Other production nodes remain Planned. See the
+two-node path is verified on macOS and Ubuntu 24.04 CI (M2.3C/D). `window_manager` publishes
+`/sts/scenario/window` from ego states and braking events and is verified on macOS (M2.4B). Other production nodes remain Planned. See the
 [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
 The graph below describes target functional boundaries and topics. The M2 task
-fixes `ego_state_node` / `ego_state` and `event_detector_node` / `event_detector`; other executable names, process
+fixes `ego_state_node` / `ego_state`, `event_detector_node` / `event_detector` and
+`window_manager_node` / `window_manager`; other executable names, process
 composition, launch structure, and node mappings remain milestone-level decisions.
 
 ## Continuous path

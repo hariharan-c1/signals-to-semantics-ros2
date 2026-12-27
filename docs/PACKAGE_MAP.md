@@ -7,7 +7,7 @@ and its [M2.3C ROS adapter](engineering-notes/M2_3C_ROS_ADAPTER.md) are implemen
 and verified on macOS and Ubuntu 24.04 CI. The
 [M2.3E standstill tolerance](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md)
 and the [M2.4A rolling-history library](engineering-notes/M2_4A_LESSON.md) are verified
-there too. The window ROS node remains Planned.
+there too. The [M2.4B window node](engineering-notes/M2_4B_LESSON.md) is verified on macOS.
 
 The three implemented M1 packages are `sts_interfaces`,
 `sts_contract_publisher_cpp`, and `sts_contract_subscriber_py`. The latter two are
@@ -36,7 +36,7 @@ yet have an approved language or executable layout.
 | `sts_actor_transform_cpp` | Frame-aware actor normalization where appropriate | C++ / `rclcpp` | M4 | Planned |
 | `sts_risk_engine_cpp` | Relative geometry, TTC/THW/DCA, interaction, and risk | C++ / `rclcpp` | M5 | Planned |
 | `sts_event_detector_cpp` | Safety-relevant event detection | C++ / `rclcpp` | v0.2 | Implemented; M2.3B core, M2.3C ROS node, M2.3D acceptance and M2.3E standstill tolerance passed on macOS and Ubuntu 24.04 CI |
-| `sts_window_manager_cpp` | Rolling history and frozen scenario-window management | C++ / `rclcpp` | v0.2 and later integration | In Progress; [M2.4A core library](engineering-notes/M2_4A_LESSON.md) implemented and verified on macOS and Ubuntu 24.04 CI; M2.4B message and node Planned |
+| `sts_window_manager_cpp` | Rolling history and frozen scenario-window management | C++ / `rclcpp` | v0.2 and later integration | In Progress; [M2.4A core library](engineering-notes/M2_4A_LESSON.md) implemented and verified on macOS and Ubuntu 24.04 CI; [M2.4B message and node](engineering-notes/M2_4B_LESSON.md) implemented and verified on macOS on 2026-12-27; Ubuntu CI pending |
 | `sts_feature_adapter` | Adapt ROS scenario windows to thesis features | Python / `rclpy` | M9 comparison | Planned |
 | `sts_actor_ranker` | S2 representation and S3 GATv2 inference | Python / `rclpy` | M9 comparison | Planned |
 | `sts_evidence` | S4 deterministic evidence construction | Python / `rclpy` | M6 | Planned |

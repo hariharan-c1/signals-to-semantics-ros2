@@ -153,7 +153,8 @@ int main(int argc, char ** argv)
         t.gaps, t.history_capacity_losses, t.truncated_samples, t.accepted_events,
         t.invalid_events, t.stale_events, t.skipped_event_ids, t.samples_after_finish,
         t.events_after_finish, t.ready, t.capacity_limited, t.ended,
-        static_cast<uint64_t>(t.peak_history), static_cast<uint64_t>(t.peak_pending)})
+        static_cast<uint64_t>(t.peak_history), static_cast<uint64_t>(t.peak_pending),
+        t.detector_restarts})
     {
       std::cout << ' ' << value;
     }

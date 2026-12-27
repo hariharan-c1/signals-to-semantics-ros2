@@ -280,6 +280,10 @@ normal workspace build is not optimized and needed about 0.47 µs per sample.
 
 ### Limits and questions for M2.4B
 
+The [M2.4B contract](M2_4B_LESSON.md) answers the last two points. It also amends the rule for old
+events: only a confirmation time that does not advance makes an event stale. A repeated or
+older ID with a later confirmation means that the detector restarted.
+
 - A brake longer than about 27 s loses part of its approach, because 30 s of
   retention must hold the pre-context, the event and the confirmation delay. The
   window is then marked partial.

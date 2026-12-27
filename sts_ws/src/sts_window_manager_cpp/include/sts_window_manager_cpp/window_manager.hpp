@@ -80,6 +80,7 @@ struct Telemetry
   uint64_t invalid_events = 0;
   uint64_t stale_events = 0;
   uint64_t skipped_event_ids = 0;
+  uint64_t detector_restarts = 0;
   uint64_t samples_after_finish = 0;
   uint64_t events_after_finish = 0;
   uint64_t ready = 0;
@@ -89,7 +90,8 @@ struct Telemetry
   size_t peak_pending = 0;
 };
 
-// One instance serves one detector run. Restart it for a new run or a source rewind.
+// One instance serves one source stream and survives a restarted detector. An event is new
+// when its confirmation time advances. Use a new instance after a source rewind.
 class WindowManager
 {
 public:

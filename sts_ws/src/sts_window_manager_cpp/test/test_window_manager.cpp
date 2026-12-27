@@ -490,13 +490,45 @@ TEST(WindowManager, EventIdentityRules)
   manager.add_event(event_at(3, 1000));  // The run lost events 1 and 2.
   EXPECT_EQ(manager.telemetry().skipped_event_ids, 2u);
   manager.add_event(event_at(3, 1000));  // duplicate
-  manager.add_event(event_at(2, 2000));  // backward ID
+  manager.add_event(event_at(2, 500));  // older event
   manager.add_event(event_at(4, 1000));  // confirmation did not advance
   EXPECT_EQ(manager.telemetry().stale_events, 3u);
   manager.add_event(event_at(6, 2000));
   EXPECT_EQ(manager.telemetry().skipped_event_ids, 4u);
   EXPECT_EQ(manager.telemetry().accepted_events, 2u);
+  EXPECT_EQ(manager.telemetry().detector_restarts, 0u);
   EXPECT_EQ(manager.pending(), 2u);
+}
+
+TEST(WindowManager, RestartedDetectorKeepsHistoryAndOpenWindows)
+{
+  WindowManager manager(kDevelopment);
+  std::vector<Window> windows;
+  for (int64_t ms = 0; ms <= 9000; ms += 50) {
+    append(windows, manager.add_sample(at(ms, 15)));
+    if (ms == 2650) {
+      append(windows, manager.add_event({1, 2050 * kMs, 2400 * kMs, 2650 * kMs}));
+    } else if (ms == 3650) {
+      // The second run repeats ID 1 while the first window is still open.
+      append(windows, manager.add_event({1, 3050 * kMs, 3400 * kMs, 3650 * kMs}));
+    } else if (ms == 4650) {
+      // The third run repeats an ID and has lost its first event.
+      append(windows, manager.add_event({2, 4050 * kMs, 4400 * kMs, 4650 * kMs}));
+      append(windows, manager.add_event({1, 4050 * kMs, 4400 * kMs, 4650 * kMs}));
+    } else if (ms == 5650) {
+      append(windows, manager.add_event({2, 5050 * kMs, 5400 * kMs, 5650 * kMs}));
+    }
+  }
+  ASSERT_EQ(windows.size(), 4u);
+  for (size_t i = 0; i < windows.size(); ++i) {
+    EXPECT_EQ(windows[i].trigger.confirmed_ns, (2650 + 1000 * static_cast<int64_t>(i)) * kMs);
+    EXPECT_EQ(windows[i].closure, Closure::Ready);
+    EXPECT_TRUE(windows[i].complete);
+    EXPECT_EQ(windows[i].samples.size(), 88u);
+  }
+  EXPECT_EQ(manager.telemetry().detector_restarts, 2u);  // events 2 and 4
+  EXPECT_EQ(manager.telemetry().stale_events, 1u);
+  EXPECT_EQ(manager.telemetry().skipped_event_ids, 1u);  // only the lost first ID of run four
 }
 
 TEST(WindowManager, RejectsMalformedAndOverflowingEvents)

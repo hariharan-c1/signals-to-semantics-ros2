@@ -175,11 +175,14 @@ std::vector<Window> WindowManager::add_event(const Trigger & trigger)
     ++telemetry_.invalid_events;
     return output;
   }
-  if (trigger.id <= last_event_id_ ||
-    (last_confirmed_ns_ && trigger.confirmed_ns <= *last_confirmed_ns_))
-  {
+  if (last_confirmed_ns_ && trigger.confirmed_ns <= *last_confirmed_ns_) {
     ++telemetry_.stale_events;
     return output;
+  }
+  if (trigger.id <= last_event_id_) {
+    // A restarted detector counts from one again while source time goes on.
+    ++telemetry_.detector_restarts;
+    last_event_id_ = 0;
   }
   telemetry_.skipped_event_ids += trigger.id - last_event_id_ - 1;
   last_event_id_ = trigger.id;

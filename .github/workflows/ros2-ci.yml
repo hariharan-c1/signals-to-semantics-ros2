@@ -45,7 +45,7 @@ jobs:
               --event-handlers console_direct+ \
               --return-code-on-test-failure \
               --pytest-args -v
-            AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test \
+            AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --executor sequential \
               --packages-select sts_event_detector_cpp sts_window_manager_cpp \
               --event-handlers console_direct+ \
               --return-code-on-test-failure \

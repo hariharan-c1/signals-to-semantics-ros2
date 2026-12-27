@@ -6,7 +6,7 @@ test. GitHub Actions `ROS 2 foundation` passed on Ubuntu 24.04, including the
 C++ publisher → Python subscriber integration test. M2 / v0.2 is In Progress:
 M2.2D node-level ROS integration tests of `ego_state_node` and the M2.3B–E
 `event_detector_node` tests pass on macOS and Ubuntu 24.04 CI, and so do the M2.4A
-window core tests.
+window core tests. The M2.4B window node tests pass on macOS.
 
 ## Acceptance philosophy
 
@@ -165,8 +165,17 @@ Counts, load measurements and limits are in the
 
 `sts_window_manager_cpp` has GoogleTest cases for its ROS-free core and a comparison
 with an independent Python definition ([`m2_4a_verify.py`](../tools/m2_4a_verify.py)).
-None of its tests uses ROS communication. Counts and limits are in the
+These tests use no ROS communication. Counts and limits are in the
 [M2.4A note](engineering-notes/M2_4A_LESSON.md#5-implementation-and-local-results).
+
+## M2.4B window node tests
+
+**Status:** Implemented; verified on macOS. Ubuntu CI pending.
+
+The installed `window_manager_node` is driven over DDS and compared field by field with
+the pure core. The driver waits for the node's log line after each input, so results do
+not depend on speed. One test uses the real ego and detector nodes and restarts the
+detector. Counts and limits are in the [M2.4B note](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results).
 
 ## ROS test start-up and isolation
 
@@ -179,7 +188,7 @@ macOS. The nodes were correct. Three rules now keep such false failures away.
    whole path and repeat it until it arrives. It is a reverse speed, which the
    detector rejects without changing its state. On a busy computer 73 of 385 starts
    needed a repeat.
-2. **Use UDP only in the detector's ROS tests.** Its `CMakeLists.txt` sets
+2. **Use UDP only in the detector and window ROS tests.** Their `CMakeLists.txt` files set
    `FASTDDS_BUILTIN_TRANSPORTS=UDPv4`. When nodes stall or start together, Fast DDS
    2.14.6 can remove a shared-memory port that is still in use. One node then never
    hears the other, and neither reports an error. After both nodes were paused for
@@ -190,6 +199,9 @@ macOS. The nodes were correct. Three rules now keep such false failures away.
    99, so two suites can meet in the same one. Separate domains also still share some
    shared-memory ports. colcon tests packages in parallel by default, so pass
    `--executor sequential` when it tests several ROS packages. CI does the same.
+
+Leave some processor cores free as well. With all eight cores busy, the window tests stood
+still for minutes on 2026-12-27 and two of them failed.
 
 With these rules, 432 detector test runs on a busy computer and one complete
 workspace run (290 test records) had no failure.

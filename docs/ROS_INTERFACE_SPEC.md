@@ -2,7 +2,8 @@
 
 **Status:** Interface catalogue; `EgoState v1` is **Implemented and cross-language
 verified**. `BrakeEvent v1` is implemented and cross-language verified on macOS
-and Ubuntu 24.04 CI (M2.3C/D). Other wire schemas remain planned.
+and Ubuntu 24.04 CI (M2.3C/D). `ScenarioWindow v1` is implemented and verified on macOS
+(M2.4B). Other wire schemas remain planned.
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress; M2.2 ego-state
 node and M2.3B–E braking detector verified on macOS and Ubuntu 24.04 CI; see the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 v0.1 is Implemented; the first custom message is generated, built, and tested
@@ -51,7 +52,7 @@ fit.
 | `ActorRisk` | Risk quantities for one actor | Planned; schema not approved |
 | `ActorRiskArray` | Actor-relative risk output collection | Planned; schema not approved |
 | `BrakeEvent` | Duration-qualified braking candidate and velocity evidence | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
-| `ScenarioWindow` | Frozen pre-event, event, and post-event context | Planned; schema not approved |
+| `ScenarioWindow` | Frozen pre-event, event, and post-event context | Implemented and verified on macOS (v1, M2.4B); Ubuntu CI pending |
 | `RankedActor` | Actor relevance result, including future S2/S3 comparisons | Planned; schema not approved |
 | `RankedActorArray` | Top-K/ranked actor collection | Planned; schema not approved |
 | `ScenarioSemantic` | Constrained semantic enrichment result | Planned; schema not approved |
@@ -211,6 +212,76 @@ were received on each side, the core may still provide both medians.
 
 A restart begins a new detector run and local ID sequence. Downstream storage associates a recording/run identity separately.
 
+## ScenarioWindow v1 approved contract
+
+**Status:** Approved, implemented and verified on macOS on 2026-12-27. Ubuntu CI is
+pending. See the [approved lesson](engineering-notes/M2_4B_LESSON.md), its
+[results](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results) and
+[QoS](QOS.md#approved-m24b-window-endpoints).
+Topic: `/sts/scenario/window`. Type: `sts_interfaces/msg/ScenarioWindow`.
+
+```text
+uint8 CLOSURE_READY=0
+uint8 CLOSURE_CAPACITY_LIMIT=1
+uint8 CLOSURE_END_OF_INPUT=2
+
+std_msgs/Header header
+uint64 window_id
+BrakeEvent event
+builtin_interfaces/Time requested_start_time
+builtin_interfaces/Time requested_end_time
+uint8 closure
+bool complete
+bool start_covered
+bool end_covered
+bool gap_observed
+bool truncated
+int64 max_input_gap_ns
+EgoState[] ego_states
+```
+
+The producer is `window_manager` in `sts_window_manager_cpp`. The
+[field table](engineering-notes/M2_4B_LESSON.md#2-proposed-message-scenariowindow-v1)
+defines every field. The rules that consumers rely on are:
+
+- `header.stamp` is the source time at which the window could be closed. The frame is
+  `base_link`, with speeds along ego X in SI units.
+- `window_id` starts at one per node run and counts published windows without gaps. Use
+  it, not `event.event_id`, to tell windows apart. Event IDs repeat after a detector
+  restart. Storage adds the identity of the recording.
+- `event` is the received `BrakeEvent` without changes, in every evidence class.
+- `closure` says why the window closed. `complete` says whether anything is known to be
+  missing. The two are independent.
+- `complete` means no pause above `max_input_gap_ns`. It does not promise that no sample
+  was lost. The stamps in `ego_states` show the real spacing.
+- `ego_states` holds the accepted samples in time order, with original stamps and the
+  `EgoState v1` validity rules. An empty array is possible and is never complete.
+
+M5 will extend this message with actors, risk and ranking. A receiver built with a newer
+version gets nothing from an older sender, and no error appears. Rebuild the whole
+workspace after a change.
+
+### `/window_manager/finish`
+
+Type: `sts_interfaces/srv/FinishInput`. It declares the end of both input streams.
+
+```text
+builtin_interfaces/Time last_ego_stamp
+uint64 last_event_id
+---
+bool finished
+builtin_interfaces/Time last_ego_stamp
+uint64 last_event_id
+uint64 last_window_id
+```
+
+The node finishes only when it has accepted an ego sample and both request values equal
+its last accepted ego stamp and event ID. Zero stands for no event. It then publishes
+every open window with `CLOSURE_END_OF_INPUT`. Otherwise it changes nothing. The response
+always holds the node's own values. Later input is rejected, and a repeated request gets
+the same answer. The caller first waits until no new braking event has arrived for 1 s
+after the last sample, because the detector may still be working.
+
 ## Signals-to-Semantics topics
 
 | Topic | Intended payload | Status |
@@ -219,7 +290,7 @@ A restart begins a new detector run and local ID sequence. Downstream storage as
 | `/sts/actors/tracked` | `ActorStateArray` | Planned |
 | `/sts/risk/actors` | `ActorRiskArray` | Planned |
 | `/sts/events/braking` | `sts_interfaces/BrakeEvent` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
-| `/sts/scenario/window` | `ScenarioWindow` | Planned |
+| `/sts/scenario/window` | `sts_interfaces/ScenarioWindow` | Implemented and verified on macOS (v1, M2.4B); Ubuntu CI pending |
 | `/sts/actors/ranked` | `RankedActorArray` | Planned |
 | `/sts/scenario/evidence` | Evidence payload; exact interface not yet approved | Planned |
 | `/sts/scenario/semantics` | `ScenarioSemantic` | Planned |

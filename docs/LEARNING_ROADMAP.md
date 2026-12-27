@@ -26,14 +26,15 @@ Completed-work reference through M1 closure:
 
 ## M2 through M8 — Online scenario intelligence
 
-**In Progress** through the M2.4A rolling-history core. See the
+**In Progress** through the M2.4B window node. See the
 [M2 engineering note](engineering-notes/M2_STREAMING_VEHICLE_CORE.md) and
 [M2.3B hands-on lesson](engineering-notes/M2_3B_LESSON.md), followed by the
 [M2.3C ROS integration lesson](engineering-notes/M2_3C_LESSON.md),
 [M2.3D verification lesson](engineering-notes/M2_3D_LESSON.md) and
 [M2.3E standstill note](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md).
-The latest lesson is [M2.4A rolling history](engineering-notes/M2_4A_LESSON.md), with its
-results in section 5. The next one is M2.4B, the `ScenarioWindow` message and node.
+The latest lessons are [M2.4A rolling history](engineering-notes/M2_4A_LESSON.md), with its
+results in section 5, and [M2.4B window message and node](engineering-notes/M2_4B_LESSON.md), with
+results in section 10. The next one is M2.4C.
 
 | Lesson | What you should be able to explain or demonstrate |
 | --- | --- |

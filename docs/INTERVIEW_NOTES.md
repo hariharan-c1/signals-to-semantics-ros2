@@ -52,9 +52,9 @@ history and shared contracts.
   Foundation; see the [M1 acceptance record](tasks/M1_ROS_FOUNDATION.md).
 - **In Progress:** v0.2 Streaming Vehicle Core. The ego-state node and M2.3B–E braking
   detector are verified on macOS and Ubuntu 24.04 CI. The [M2.4A rolling-history
-  core](engineering-notes/M2_4A_LESSON.md) is verified there too and has no ROS node
-  yet. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
-- **Planned:** the M2.4B window message and node, then the synthetic source, replay, risk, evidence,
+  core](engineering-notes/M2_4A_LESSON.md) is verified there too, and its
+  [window message and ROS node](engineering-notes/M2_4B_LESSON.md) on macOS. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+- **Planned:** M2.4C acceptance, then the synthetic source, replay, risk, evidence,
   reasoning, storage and retrieval that complete the M8 online MVP, followed by ML
   comparison, Gazebo, CARLA and perception.
 

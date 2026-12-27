@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Compare the C++ window manager with an independent definition of the M2.4A contract.
+"""Compare the C++ window manager with an independent definition of its contract.
+
+The contract is M2.4A with the M2.4B rule for a restarted detector.
 
 The C++ core updates state sample by sample. This reference instead looks back over
 the whole call sequence and applies each rule directly, so the two share no algorithm.
@@ -76,10 +78,12 @@ def reference(config, calls):
             if not (number and start < end < confirmed and
                     start - config.pre >= LOW and end + config.post <= HIGH):
                 count["invalid events"] += 1
-            elif number <= last[0] or (events and confirmed <= last[3]):
+            elif events and confirmed <= last[3]:
                 count["stale events"] += 1
             else:
-                count["skipped"] += number - last[0] - 1
+                restarted = number <= last[0]
+                count["restarts"] += restarted
+                count["skipped"] += number - (0 if restarted else last[0]) - 1
                 events.append((index, tuple(data)))
 
     stamps = [sample[0] for _, sample in accepted]
@@ -157,7 +161,7 @@ def reference(config, calls):
         count["truncated"], len(events), count["invalid events"], count["stale events"],
         count["skipped"], count["late samples"], count["late events"], count["Ready"],
         count["CapacityLimit"], count["EndOfInput"], max(sizes, default=0),
-        max(occupancy, default=0))
+        max(occupancy, default=0), count["restarts"])
     return [window for _, _, window in sorted(result, key=lambda r: r[:2])], telemetry
 
 
@@ -249,7 +253,9 @@ def check(probe, cases, label):
                 totals["found", name] += getattr(w, name)
     print(f"{label}: {len(cases)} sequences, {sum(map(len, windows))} windows, exact agreement")
     print("  " + ", ".join(f"{a} {b} {n}" for (a, b), n in sorted(totals.items()) if n))
-    if label == "random":  # Every combination must really occur.
+    if label == "random":
+        print(f"  detector restarts {sum(counts[-1] for counts in telemetry)}")
+        # Every combination must really occur.
         assert all(totals[r, c] > 100 for r in ("Ready", "CapacityLimit", "EndOfInput")
                    for c in ("complete", "partial")), totals
     return windows
