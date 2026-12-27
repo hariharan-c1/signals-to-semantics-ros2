@@ -1,6 +1,6 @@
 # M2 — Streaming Vehicle Core
 
-**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance independently reviewed and verified on macOS and Ubuntu 24.04 CI. The M2.4A window core is implemented and verified on macOS and Ubuntu 24.04 CI. The M2.4B window message and node are implemented and verified on macOS.\
+**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance independently reviewed and verified on macOS and Ubuntu 24.04 CI. The M2.4A window core is implemented and verified on macOS and Ubuntu 24.04 CI. The M2.4B window message and node are implemented and verified there too.\
 **Release:** v0.2 Streaming Vehicle Core\
 **Branch:** `feat/streaming-vehicle-core`\
 **Architecture authority:** [V2 baseline](../DESIGN_SESSION_0_V2.md) and [V3 amendment](../DESIGN_SESSION_1_V3.md)
@@ -771,5 +771,5 @@ list the evidence and limits.
 The [approved contract](../engineering-notes/M2_4B_LESSON.md) defines `ScenarioWindow v1`, the
 `finish` service, QoS and the `window_manager` node. It also lets the window manager
 survive a detector restart. The product owner approved it on 2026-12-27. It is
-implemented and verified on macOS. The [results](../engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results)
-list the evidence and limits. Ubuntu CI is pending.
+implemented and verified on macOS and Ubuntu 24.04 CI. The [results](../engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results)
+list the evidence and limits.

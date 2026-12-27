@@ -6,7 +6,7 @@ test. GitHub Actions `ROS 2 foundation` passed on Ubuntu 24.04, including the
 C++ publisher → Python subscriber integration test. M2 / v0.2 is In Progress:
 M2.2D node-level ROS integration tests of `ego_state_node` and the M2.3B–E
 `event_detector_node` tests pass on macOS and Ubuntu 24.04 CI, and so do the M2.4A
-window core tests. The M2.4B window node tests pass on macOS.
+window core tests. The M2.4B window node tests pass there too.
 
 ## Acceptance philosophy
 
@@ -170,7 +170,7 @@ These tests use no ROS communication. Counts and limits are in the
 
 ## M2.4B window node tests
 
-**Status:** Implemented; verified on macOS. Ubuntu CI pending.
+**Status:** Implemented; verified on macOS and Ubuntu 24.04 CI.
 
 The installed `window_manager_node` is driven over DDS and compared field by field with
 the pure core. The driver waits for the node's log line after each input, so results do

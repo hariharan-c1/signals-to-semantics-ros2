@@ -46,7 +46,7 @@ not complete until M2.4 and milestone acceptance are done.
 - M2.3B–D braking candidate detection and `BrakeEvent v1` — implemented; verified on macOS and Ubuntu 24.04 CI
 - M2.3E [standstill tolerance](docs/engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) — implemented; verified on macOS and Ubuntu 24.04 CI
 - M2.4A [rolling ego history core](docs/engineering-notes/M2_4A_LESSON.md) — implemented; verified on macOS and Ubuntu 24.04 CI
-- M2.4B [`ScenarioWindow` message and window ROS node](docs/engineering-notes/M2_4B_LESSON.md) — implemented and verified on macOS on 2026-12-27; Ubuntu CI pending
+- M2.4B [`ScenarioWindow` message and window ROS node](docs/engineering-notes/M2_4B_LESSON.md) — implemented; verified on macOS and Ubuntu 24.04 CI
 - M2.4C order, loss and latency through all three nodes, and v0.2 acceptance — Planned
 
 ## Planned milestones

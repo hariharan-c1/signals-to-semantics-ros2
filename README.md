@@ -3,7 +3,7 @@
 **Status:** Active Development  
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress\
 **Next planned milestone:** M3 synthetic environment after M2.4 rolling history\
-**Implementation state:** M1 foundation, M2.2 ego-state node, M2.3B–E braking detector and M2.4A rolling-history core verified on macOS and Ubuntu 24.04 CI. M2.4B window message and ROS node verified on macOS. The 20 Hz reference load gates are verified locally on macOS.
+**Implementation state:** M1 foundation, M2.2 ego-state node, M2.3B–E braking detector, M2.4A rolling-history core and M2.4B window message and ROS node verified on macOS and Ubuntu 24.04 CI. The 20 Hz reference load gates are verified locally on macOS.
 
 Signals-to-Semantics ROS 2 is a systems extension of the Master's thesis project
 [Signals-to-Semantics](https://github.com/hariharan-c1/Signals_to_Semantics).
@@ -44,7 +44,7 @@ or immediate storage.
 | State | What it means here |
 | --- | --- |
 | **Implemented** | Approved architecture baseline, M0.1 repository documentation foundation, and v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, approved `EgoState v1` interface, C++ publisher, Python subscriber, tests, and Ubuntu CI |
-| **In Progress** | v0.2 Streaming Vehicle Core: the ego-state node, M2.3B–E braking detector and M2.4A rolling-history core are verified on macOS and Ubuntu CI. The M2.4B window message and ROS node are verified on macOS. M2.4C is Planned. |
+| **In Progress** | v0.2 Streaming Vehicle Core: the ego-state node, M2.3B–E braking detector and M2.4A rolling-history core are verified on macOS and Ubuntu CI. The M2.4B window message and ROS node are verified there too. M2.4C is Planned. |
 | **Planned** | M3 synthetic environment, M4 launch, replay, TF2 and RViz2, M5 physical risk and ranking, M6 evidence and asynchronous reasoning, M7 storage and retrieval, M8 online MVP. M9–M12 cover the optional ML comparison, Gazebo, CARLA with perception, and the portfolio release. See the [roadmap](ROADMAP.md). |
 
 The three implemented M1 ROS packages are `sts_interfaces`,

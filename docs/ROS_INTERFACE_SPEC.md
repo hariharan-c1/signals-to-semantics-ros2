@@ -3,7 +3,7 @@
 **Status:** Interface catalogue; `EgoState v1` is **Implemented and cross-language
 verified**. `BrakeEvent v1` is implemented and cross-language verified on macOS
 and Ubuntu 24.04 CI (M2.3C/D). `ScenarioWindow v1` is implemented and verified on macOS
-(M2.4B). Other wire schemas remain planned.
+and Ubuntu 24.04 CI (M2.4B). Other wire schemas remain planned.
 **Current milestone:** v0.2 Streaming Vehicle Core — In Progress; M2.2 ego-state
 node and M2.3B–E braking detector verified on macOS and Ubuntu 24.04 CI; see the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 v0.1 is Implemented; the first custom message is generated, built, and tested
@@ -52,7 +52,7 @@ fit.
 | `ActorRisk` | Risk quantities for one actor | Planned; schema not approved |
 | `ActorRiskArray` | Actor-relative risk output collection | Planned; schema not approved |
 | `BrakeEvent` | Duration-qualified braking candidate and velocity evidence | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
-| `ScenarioWindow` | Frozen pre-event, event, and post-event context | Implemented and verified on macOS (v1, M2.4B); Ubuntu CI pending |
+| `ScenarioWindow` | Frozen pre-event, event, and post-event context | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.4B) |
 | `RankedActor` | Actor relevance result, including future S2/S3 comparisons | Planned; schema not approved |
 | `RankedActorArray` | Top-K/ranked actor collection | Planned; schema not approved |
 | `ScenarioSemantic` | Constrained semantic enrichment result | Planned; schema not approved |
@@ -214,8 +214,8 @@ A restart begins a new detector run and local ID sequence. Downstream storage as
 
 ## ScenarioWindow v1 approved contract
 
-**Status:** Approved, implemented and verified on macOS on 2026-12-27. Ubuntu CI is
-pending. See the [approved lesson](engineering-notes/M2_4B_LESSON.md), its
+**Status:** Approved, implemented and verified on macOS and Ubuntu
+24.04 CI on 2026-12-27. See the [approved lesson](engineering-notes/M2_4B_LESSON.md), its
 [results](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results) and
 [QoS](QOS.md#approved-m24b-window-endpoints).
 Topic: `/sts/scenario/window`. Type: `sts_interfaces/msg/ScenarioWindow`.
@@ -290,7 +290,7 @@ after the last sample, because the detector may still be working.
 | `/sts/actors/tracked` | `ActorStateArray` | Planned |
 | `/sts/risk/actors` | `ActorRiskArray` | Planned |
 | `/sts/events/braking` | `sts_interfaces/BrakeEvent` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
-| `/sts/scenario/window` | `sts_interfaces/ScenarioWindow` | Implemented and verified on macOS (v1, M2.4B); Ubuntu CI pending |
+| `/sts/scenario/window` | `sts_interfaces/ScenarioWindow` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.4B) |
 | `/sts/actors/ranked` | `RankedActorArray` | Planned |
 | `/sts/scenario/evidence` | Evidence payload; exact interface not yet approved | Planned |
 | `/sts/scenario/semantics` | `ScenarioSemantic` | Planned |

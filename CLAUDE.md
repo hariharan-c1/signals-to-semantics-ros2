@@ -59,8 +59,8 @@ V3 replaced V2's release order (V2 section 26):
 - **Implemented:** M1.
 - **In Progress:** M2. The ego-state node (M2.2), braking detector (M2.3B–E) and
   rolling-history core (M2.4A) are verified on macOS and Ubuntu CI. The `ScenarioWindow`
-  message and window ROS node (M2.4B) are verified on macOS. M2.4C still needs a contract
-  and owner approval.
+  message and window ROS node (M2.4B) are verified there too. M2.4C still needs a
+  contract and owner approval.
 - **Planned:** M3–M12.
 
 ## Architecture

@@ -1,7 +1,7 @@
 # M2.4B — Scenario window message and ROS node
 
 **Status:** Proposed on 2026-12-25 and approved completely by the product owner on
-2026-12-27. Implemented and verified on macOS on the same day. Ubuntu CI has not run yet.
+2026-12-27. Implemented and verified on macOS and Ubuntu 24.04 CI on the same day.
 Section 10 holds the results.
 
 The [M2.4A core](M2_4A_LESSON.md) freezes braking windows but has no ROS node. This
@@ -327,12 +327,14 @@ If you set QoS for `echo` by hand, set durability and reliability together. With
 
 The contract was built as approved, without a deviation. The node is
 [`window_manager_node.cpp`](../../sts_ws/src/sts_window_manager_cpp/src/window_manager_node.cpp).
-All results are from macOS arm64 on 2026-12-27 with synthetic inputs.
+Except for the Ubuntu CI row, all results are from macOS arm64 on 2026-12-27 with
+synthetic inputs.
 
 | Check | Result |
 | --- | --- |
 | Window package | 115 test records with no failure, error or skip: 35 GoogleTests, 39 node test cases, the Python comparison and the linters. |
 | Workspace | Six packages built. 340 test records, no failure or error, five known cppcheck skips. |
+| Ubuntu CI | [Run 52103128973](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52103128973) on Ubuntu 24.04 for `f0c3f96`: six packages, 340 test records, no failure or error, 5 known skips. All 39 node test cases passed. |
 | Python definition | Exact agreement on 5,000 random sequences and 28,940 windows with 3,933 detector restarts. The 324 earlier drives still give 239 windows, 181 of them complete. |
 | Node against core | Six random sequences with rejected input, restarts, skipped events and all three closures gave the same windows in every field. |
 | Real detector restart | The detector was killed while a window was open. That window and the two after the restart were complete. |
@@ -353,7 +355,6 @@ All results are from macOS arm64 on 2026-12-27 with synthetic inputs.
 
 ### Limits
 
-- Ubuntu CI has not run on this change.
 - Order, loss and latency through all three nodes are measured in M2.4C.
 - `finish` cannot see whether the detector is still working (section 4).
 - Long runs, real recordings and the default transport were not tested.

@@ -29,7 +29,7 @@ selected blindly or copied across every topic.
 | Normalized actor state | Timely world model | To be specified | Reliability, depth, and late-joiner behavior |
 | Actor risk | Timely physical output | To be specified | Reliability, depth, and overload behavior |
 | `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C/D DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
-| Frozen scenario windows | Delivery | Reliable; Keep Last; depth 16; Transient Local | M2.4B DDS and cross-language verification passed on macOS; Ubuntu CI pending |
+| Frozen scenario windows | Delivery | Reliable; Keep Last; depth 16; Transient Local | M2.4B DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
 | Rankings, evidence, and semantics | Delivery | Reliable and Keep Last direction | Depth, durability, and duplicate handling |
 | Visualization markers | Freshness | To be specified | Profile and behavior when RViz2 is absent |
 
