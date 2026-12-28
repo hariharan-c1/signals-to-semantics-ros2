@@ -1,6 +1,6 @@
 # M2.4C — Order, loss and delay through all three nodes
 
-**Status:** Approved for local implementation. See the [acceptance report](M2_4C_ACCEPTANCE.md) for the measured results and outstanding Ubuntu checks.
+**Status:** Approved for local implementation. See the [acceptance report](M2_4C_ACCEPTANCE.md) for the measured results and the Ubuntu checks.
 
 M2.2 to M2.4B tested each node, mostly with one sample at a time. M2.4C tests the whole
 chain at real speed. It is the last step before v0.2 can be accepted.

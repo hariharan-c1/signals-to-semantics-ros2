@@ -65,7 +65,7 @@ This describes the target architecture, not the current operational system. Only
 | M2.3E standstill tolerance | Implemented; verified on macOS and Ubuntu 24.04 CI (five packages, 225 test records, 0 failures, 5 known tooling skips) |
 | M2.4A rolling ego history core and explicit `finish()` | Implemented as a ROS-free library; [verified](engineering-notes/M2_4A_LESSON.md#5-implementation-and-local-results) on macOS and Ubuntu 24.04 CI (six packages, 290 test records, 0 failures, 5 known tooling skips) |
 | M2.4B `ScenarioWindow` message, window ROS node and `finish` service | Implemented; [verified](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results) on macOS and Ubuntu 24.04 CI (six packages, 340 test records, 0 failures, 5 known tooling skips) |
-| M2.4C order, loss and latency through all three nodes | Implemented; [verified](engineering-notes/M2_4C_ACCEPTANCE.md) on macOS (six packages, 352 test records, 0 failures, 5 known tooling skips); Ubuntu CI and v0.2 acceptance pending |
+| M2.4C order, loss and latency through all three nodes | Implemented; [verified](engineering-notes/M2_4C_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (six packages, 352 test records, 0 failures, 5 known tooling skips); v0.2 waits for owner confirmation |
 
 ### Planned
 

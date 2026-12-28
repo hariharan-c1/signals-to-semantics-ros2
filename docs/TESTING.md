@@ -179,7 +179,7 @@ detector. Counts and limits are in the [M2.4B note](engineering-notes/M2_4B_LESS
 
 ## M2.4C whole-chain tests
 
-**Status:** Implemented; verified on macOS. Ubuntu CI is pending.
+**Status:** Implemented; verified on macOS and Ubuntu 24.04 CI.
 
 `test_vehicle_chain.py` drives the three installed nodes together. It covers slow and
 uneven arrival, an early end with `finish`, and forced loss at each reader. Loss warnings,

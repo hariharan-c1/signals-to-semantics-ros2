@@ -803,5 +803,5 @@ default transport performance and real-time guarantees remain open.
 
 - [x] Local macOS measurement gates and delivered-sequence checks.
 - [x] [Independent M2.4C review](../engineering-notes/M2_4C_ACCEPTANCE.md#independent-review).
-- [ ] Automatic checks on Ubuntu 24.04 for this change.
+- [x] Automatic checks on Ubuntu 24.04: [run 52293169374](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52293169374) for `bac64a8`.
 - [ ] Product owner confirmation of v0.2. Publication and merge need separate approval.

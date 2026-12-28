@@ -44,7 +44,7 @@ or immediate storage.
 | State | What it means here |
 | --- | --- |
 | **Implemented** | Approved architecture baseline, M0.1 repository documentation foundation, and v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, approved `EgoState v1` interface, C++ publisher, Python subscriber, tests, and Ubuntu CI |
-| **In Progress** | v0.2 Streaming Vehicle Core: the ego-state node, M2.3B–E braking detector and M2.4A rolling-history core are verified on macOS and Ubuntu CI. The M2.4B window message and ROS node are verified there too. [M2.4C](docs/engineering-notes/M2_4C_ACCEPTANCE.md) passed local macOS checks and independent review. Ubuntu CI and owner acceptance are pending. |
+| **In Progress** | v0.2 Streaming Vehicle Core: the ego-state node, M2.3B–E braking detector and M2.4A rolling-history core are verified on macOS and Ubuntu CI. The M2.4B window message and ROS node are verified there too. [M2.4C](docs/engineering-notes/M2_4C_ACCEPTANCE.md) is verified on macOS and Ubuntu CI and independently reviewed. Owner acceptance of v0.2 is pending. |
 | **Planned** | M3 synthetic environment, M4 launch, replay, TF2 and RViz2, M5 physical risk and ranking, M6 evidence and asynchronous reasoning, M7 storage and retrieval, M8 online MVP. M9–M12 cover the optional ML comparison, Gazebo, CARLA with perception, and the portfolio release. See the [roadmap](ROADMAP.md). |
 
 The three implemented M1 ROS packages are `sts_interfaces`,

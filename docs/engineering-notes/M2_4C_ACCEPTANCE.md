@@ -271,5 +271,11 @@ time. The new tests caught each one, and the unchanged copy passed the three los
 | Ego node flips the sign of the acceleration | Caught |
 
 The [task acceptance record](../tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record)
-awaits Ubuntu 24.04 CI and product owner confirmation. M2.4B remains the
-published baseline.
+awaits product owner confirmation.
+
+## Ubuntu CI
+
+[Run 52293169374](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52293169374)
+passed on Ubuntu 24.04 on 2026-12-28 for `bac64a8`: six packages built, 352 test records,
+zero errors or failures and five earlier tooling skips. All five whole-chain cases passed,
+including the three forced losses. CI does not check the delay limits.
