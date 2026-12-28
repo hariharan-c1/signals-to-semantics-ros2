@@ -1,0 +1,10 @@
+# Approved M2.4A development bounds.
+window_manager:
+  ros__parameters:
+    pre_context_s: 2.0
+    post_context_s: 2.0
+    retention_s: 30.0
+    max_input_gap_s: 0.25
+    max_history_samples: 4096
+    max_window_samples: 4096
+    max_pending_windows: 16

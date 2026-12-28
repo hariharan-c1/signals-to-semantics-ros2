@@ -1,11 +1,10 @@
 # Roadmap
 
 **Project status:** Active Development  
-**Current milestone:** v0.1 ROS 2 Foundation
+**Current milestone:** v0.2 Streaming Vehicle Core — Implemented; M3 is next
 
-This roadmap is derived from the approved architecture in
-[`docs/DESIGN_SESSION_0_V2.md`](docs/DESIGN_SESSION_0_V2.md). A planned item is not
-implemented merely because it appears here.
+The [V3 amendment](docs/DESIGN_SESSION_1_V3.md) sets the milestone sequence.
+See [milestones](docs/MILESTONES.md) for acceptance evidence and the current handoff.
 
 ## Status key
 
@@ -21,7 +20,7 @@ Establish the public-facing project documents, architecture derivatives, task
 specifications, ADRs, contribution rules, license, and repository hygiene. This
 milestone creates no production code or ROS packages.
 
-### v0.1 — ROS 2 Foundation — In Progress
+### v0.1 — ROS 2 Foundation — Implemented
 
 - ROS 2 Jazzy environment
 - colcon workspace
@@ -32,69 +31,42 @@ milestone creates no production code or ROS packages.
 - build and basic test foundation
 - CI baseline
 
-## Planned releases
+### v0.2 — Streaming Vehicle Core — Implemented
 
-### v0.2 — Streaming Vehicle Core
+The approved streaming contract and implementation evidence are in the
+[M2 task](docs/tasks/M2_STREAMING_VEHICLE_CORE.md) and
+[engineering note](docs/engineering-notes/M2_STREAMING_VEHICLE_CORE.md).
+The product owner accepted v0.2 on 2026-12-28, on synthetic data. The
+[acceptance record](docs/tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record)
+lists what it does not show.
 
-- ego-state processing
-- streaming velocity, acceleration, and jerk
-- event detection
-- rolling temporal state
+- ego-state processing — implemented; node-level ROS integration verified on macOS and Ubuntu 24.04 CI
+- streaming velocity, acceleration, and jerk — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.3B–D braking candidate detection and `BrakeEvent v1` — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.3E [standstill tolerance](docs/engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.4A [rolling ego history core](docs/engineering-notes/M2_4A_LESSON.md) — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.4B [`ScenarioWindow` message and window ROS node](docs/engineering-notes/M2_4B_LESSON.md) — implemented; verified on macOS and Ubuntu 24.04 CI
+- M2.4C [order, loss and latency through all three nodes](docs/engineering-notes/M2_4C_ACCEPTANCE.md) — implemented; verified on macOS and Ubuntu 24.04 CI
 
-### v0.3 — Risk Intelligence
+## Planned milestones
 
-- actor representation
-- TTC and relative velocity
-- deterministic risk engine
-- initial RViz2 visualization
+| Stage | Demonstration |
+| --- | --- |
+| M3 | A lightweight synthetic environment streams a vehicle cut-in and a control scenario. Expected answers stay in the test harness. |
+| M4 | One launch starts the graph. Use TF2 to check frames, rosbag2 to replay the same inputs and RViz2 to inspect motion. |
+| M5 | Rank actors by physical relevance using time-aligned motion and geometry. Show when TTC is inapplicable. |
+| M6 | Link explanations to frozen evidence. Keep physical outputs available during cloud delays and failures. |
+| M7 | Store scenarios and retrieve their measurements and semantic results by identity and query. |
+| M8 | Demonstrate and verify the [online MVP](docs/DESIGN_SESSION_1_V3.md) end to end. |
+| M9 | Compare lightweight ML and thesis methods with the physical baseline using comparable inputs and explicit time horizons. |
+| M10 | Introduce Gazebo through source adapters. |
+| M11 | Evaluate CARLA ground truth and perception using the common actor contract on Linux/NVIDIA. |
+| M12 | Evaluate advanced AI, diagnostics, deployment, benchmarks, CI/CD and portfolio demonstrations. |
 
-### v0.4 — Replay and TF
+The [M2.3E note](docs/engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#downstream-implications)
+records proposals for later contract reviews: an ego braking response and at least 3 s
+of follow-up data in the M3 cut-in, and an actor-risk trigger at M5 for cut-ins without
+braking. These proposals are not approved scope.
 
-- TF2
-- rosbag2
-- frame-aware actor state
-- deterministic replay
-
-### v0.5 — Perception
-
-- image ingestion
-- pretrained detector
-- spatial localization
-- tracking and velocity estimation
-
-### v0.6 — CARLA
-
-- Linux/NVIDIA environment
-- CARLA scenario input
-- ground-truth actor mode
-- perception actor mode
-
-### v0.7 — AI Integration
-
-- ROS-to-thesis feature adapter
-- S2 actor-representation inference
-- S3 GATv2 actor-ranking inference
-
-### v0.8 — Semantic Intelligence
-
-- S4 deterministic evidence
-- asynchronous S5 constrained semantic reasoning
-- semantic RViz2 output
-
-### v0.9 — Knowledge Platform
-
-- S6 PostgreSQL/pgvector storage
-- S7 semantic retrieval and reranking
-- Dockerization after native stabilization
-- diagnostics and system-health reporting
-
-### v1.0 — Portfolio Release
-
-- integrated evaluation
-- complete CI/CD baseline for the delivered scope
-- benchmark results
-- documented demonstration scenarios
-- recruiter-facing video and release documentation
-
-CARLA and GPU scenarios are not intended to run on every ordinary commit. They may
-later run through manual workflows, release validation, or GPU runners.
+Native verification precedes Dockerization. Keep large simulation and GPU checks
+separate from ordinary commit CI.

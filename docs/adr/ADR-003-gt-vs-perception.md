@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Decision scope:** Actor-state providers
-- **Implementation status:** Planned for the CARLA/perception stages
+- **Implementation status:** Planned. The M3 synthetic source is the first provider under [ADR-009](ADR-009-simulation-sources.md); CARLA and perception follow at M11
 - **Authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
 
 ## Context

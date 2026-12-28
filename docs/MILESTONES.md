@@ -1,10 +1,52 @@
 # Milestones
 
 **Project status:** Active Development  
-**Current milestone:** v0.1 ROS 2 Foundation — Implemented\
-**Next planned milestone:** v0.2 Streaming Vehicle Core
+**Current milestone:** v0.2 Streaming Vehicle Core — Implemented; M3 is next\
+**Next planned milestone:** M3 synthetic environment
 
 The milestone states distinguish repository evidence from architectural intent.
+
+## Current handoff
+
+| Item | Status |
+| --- | --- |
+| Active agent | Claude Code since 2026-12-28, after Codex built and reviewed M2.4C. The product owner alternates between Claude Code and Codex depending on available usage, in this same folder and branch. One agent works at a time. Before starting, re-read this table and run `git status` and `git diff`. Preserve the other agent's uncommitted work. Update this table at each step so that either agent can continue. |
+| Owner | ROS 2 · Lessons and approvals. M2.3E passed [independent local review](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#independent-review). M2.4C is the latest published and Ubuntu CI-verified baseline. |
+| M2.3E local evidence | [Signed standstill amendment](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#local-stop-and-parked-evidence). Eleven required read-only startup probes including 0.10 m/s signed tolerance. Four clean stops produced one candidate each over installed DDS. Paired independent replication covered and localized 5,400/5,400 stops at .10 and 5,049/5,400 at zero. Zero candidates on 200 parked controls per tolerance. All 239 existing candidates agreed on 324 drives. |
+| M2.3E regression | Five packages built, 225 test records, zero failures or errors and five earlier cppcheck skips. Detector 115 records with no skips. All three 20 Hz reference runs delivered 201/201 with three exact candidates each and pooled p95/max 28.960 ms. A 100 Hz stress run missed one observation at each monitor and a 500 Hz burst accepted 2,028/5,001 at the detector. |
+| M2.3E Ubuntu CI | [Run 51822498322](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/51822498322) passed on Ubuntu 24.04 on 2026-12-25 for `7bdb860`, which contains implementation commit `fe2dff8`: five packages built, 225 test records, zero errors or failures, five earlier tooling skips. |
+| M2.3D local evidence | [Acceptance and measurement report](engineering-notes/M2_3D_ROS_ACCEPTANCE.md). 15 additional installed-node cases passed, all five packages built and 209 test records reported zero errors/failures and five earlier cppcheck tooling skips. Three 20 Hz runs each delivered 201/201 observations and 3/3 exact oracle candidates; nine-event wall latency p95 and max 21.789 ms (both gates passed). |
+| M2.3D Ubuntu CI | [Run 12](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/51463051718) passed on Ubuntu 24.04 for implementation commit `1880956854a58e35c9735568a784187e0743d18d`: five packages built, 209 test records, zero errors or failures, five earlier tooling skips. |
+| M2.3D independent verification | [Independent review](engineering-notes/M2_3D_ROS_ACCEPTANCE.md#independent-review) independently recomputed gates and verified all 903 observations and 12 candidates over paced 20 Hz, variable arrival with 350 ms pauses and paced 50 Hz. Earlier four packages passed regression. |
+| M2.3D stress and limits | Paced 50/100 Hz reference motion matched all observations and candidates. The 500 Hz burst accepted 1975/5001 observations, emitted 3/3 delivered-sequence oracle candidates, logged one source gap and a 297.258 ms closing latency. The paused depth-ten subscriber observed IDs 6–15 after ID 2, while primary saw all 15. High individual intermediate monitor delays and loss under overload remain limitations. |
+| M2.3C independent verification | [Independent review](engineering-notes/M2_3C_ROS_ADAPTER.md#independent-review) verified 922 direct EgoState observations and 81 two-node Odometry observations over DDS. All 13 emitted candidates matched the pure C++ detector. Final five-package test records total 189, zero errors and failures, five earlier tooling skips. |
+| Independent verification | [Lesson and review](engineering-notes/M2_3B_LESSON.md#independent-review-protocol) cover 676 streams, including the 324 development and fresh drives. All 1,084 candidates agreed with Python. Apple Clang address and undefined-behavior checks passed. The previous four packages passed regression with five existing tool skips. |
+| Local documentation | [V3 architecture](DESIGN_SESSION_1_V3.md), ADR-008/009, roadmap and [two-chat workflow](../AGENTS.md#lessons-and-local-implementation) recorded. On 2026-12-25 `CLAUDE.md`, the AI overview, roadmap, decision index and status texts were aligned with V3 and M2.3E. |
+| Implementation evidence | [M2.3C local ROS adapter](engineering-notes/M2_3C_ROS_ADAPTER.md) verified `BrakeEvent v1`, read-only startup probes, 16 installed-node cases, and a 54-sample Odometry-to-BrakeEvent smoke. All five packages built; detector 79 records with zero skips, prior four packages 110 records with five existing tool skips, zero failures or errors. [M2.3B local results](engineering-notes/M2_3B_BRAKING_CANDIDATES.md#local-results) include 22 passing GoogleTests, expanded cppcheck, Python parity on 324 drives and 802 prefix checks. Colcon reported 53 records with zero failures, errors or skips. |
+| Previous evidence | The [pilot review](engineering-notes/M2_3A_CONDITIONING_PILOT.md#mentor-review-after-the-pilot) confirmed raw C++ agreement and found repeated noise flags can keep a candidate open across a drive. |
+| Trigger evidence | The [trigger comparison](engineering-notes/M2_3A_TRIGGER_COMPARISON.md#independent-review) traced all 23 assisted EMA misses to the drop check. |
+| Approved local step | [Velocity-reduction comparison](engineering-notes/M2_3A_VELOCITY_REDUCTION.md) verified on 120 drives and 24 separate controls. Assisted A/B/C matched 1/7/17 short events respectively out of 24, with 0/0/2 supplemental false positives. Baseline, timing, prefix, window, gap and repeatability checks passed. |
+| Approved direction | Time-aware velocity EMA with jerk-assisted onset and Method C for measuring speed reduction. The product owner clarified that the recall-first goal is to secure as many plausible braking episodes as possible for downstream assessment. Measure candidate coverage, interval recall, timing accuracy and false positives. |
+| Approved M2.3B scope | Complete the [local C++ core proposal](tasks/M2_STREAMING_VEHICLE_CORE.md#m23b-proposal-for-the-local-c-core) including the development conditioning decision, bounded memory, recall-first candidates with Method C evidence, GoogleTest, Python regression, timing experiments, independent synthetic evaluation, performance and documentation. Run follow-up tests and fixes within scope autonomously. |
+| Recall evidence | Retained baseline matched 67/72 existing and 109/140 fresh labels with 25 and 38 FP. A separate 100 ms shift matched 72/72 and 133/140 with 20 and 14 FP. [Seven fresh misses](engineering-notes/M2_3B_BRAKING_CANDIDATES.md#why-events-were-missed) followed interrupted entry and short retries. |
+| Approved M2.3C scope | Implement and verify the complete [M2.3C ROS adapter, BrakeEvent v1, QoS and development configuration contract](engineering-notes/M2_3C_LESSON.md), including installed-node C++/Python fixture and two-node smoke test. Update the approved interface and QoS specifications before coding. Run all in-scope tests and fixes autonomously. |
+| Approved M2.3D scope | Complete the [M2.3D ROS acceptance and measurement contract](engineering-notes/M2_3D_LESSON.md), including extended installed-node cases, delivery invariance, boundaries, recovery, load and latency measurements with frozen acceptance thresholds. Build, test and fix autonomously within the approved contract. |
+| Approved M2.3E scope | Implement and verify the [standstill tolerance contract](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) locally, with inclusive 0.10 m/s development tolerance, signed evidence, mandatory read-only startup parameter, probe, installed-node, paired stops, parked controls and regressions. Preserve existing message types, QoS, ego producer and braking qualification. |
+| Approved M2.4A scope | On 2026-12-25 the product owner approved the [M2.4A core contract](engineering-notes/M2_4A_LESSON.md) with three [amendments](engineering-notes/M2_4A_LESSON.md#approved-amendments). Build `sts_window_manager_cpp` locally as a ROS-free C++ core with tests. No ROS node, message, commit or CI change is included. |
+| Approved M2.4B scope | On 2026-12-27 the product owner approved the complete [M2.4B contract](engineering-notes/M2_4B_LESSON.md): `ScenarioWindow v1`, the `finish` service, QoS, the window ROS node with tests, and the restart rule that amends M2.4A. Local work only. Committing and pushing need a separate approval. |
+| Active work | M2.4A/B independent review complete. M2.4C is published as `bac64a8`, reviewed, and verified on macOS and Ubuntu 24.04 CI. On 2026-12-28 Claude Code [repeated all tests and measurements](engineering-notes/M2_4C_ACCEPTANCE.md#repeat-on-the-final-build), because the first measurements were taken before the final node build. All limits passed. No code was changed. |
+| M2.4C local evidence | [Protocol, evidence and reproduction](engineering-notes/M2_4C_ACCEPTANCE.md). Seven 20 Hz graphs delivered every observation and 21 matching windows with p95 8.070 ms and max 12.810 ms on the final build. Endurance matched 138 windows over 12,001 observations. At 100 Hz one of 1,301 observations was lost. Bursts at 500 Hz lost 3,111 before ego and one more before detection. All warning counts matched. Six packages built, 352 current records, zero failures or errors, five earlier tooling skips. The new tests caught five of five deliberate faults. See the [acceptance record](tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record). |
+| M2.4C Ubuntu CI | [Run 52293169374](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52293169374) passed on Ubuntu 24.04 on 2026-12-28 for `bac64a8`: six packages built, 352 test records, zero errors or failures, 5 earlier tooling skips. All five whole-chain cases passed. The delay limits are measured on macOS only. |
+| Independent M2.4A/B review | Lessons checked retention and gap boundaries, decision stamps, event identity, restart, closure, QoS and finish against the approved rules. The installed probe matched the Python definition on 7,500 sequences, 43,470 windows and 5,910 restarts. On 324 drives all 239 candidates matched under four delivery orders (181 complete, 58 missing start). The installed window suite passed 39/39 over UDP including restart and finish. No blocking finding. Finish still depends on the replay driver waiting for the detector, and complete allows short missing spans. |
+| Approved M2.4C scope | Owner approved the [M2.4C lesson](engineering-notes/M2_4C_LESSON.md) locally after independent M2.4A/B review. Add loss warnings in ego and detector, preserve queues and interfaces, verify order, loss, source timing, finish, delay and load through all three nodes under section 6. Record evidence and v0.2 acceptance status. No publication or merge. |
+| M2.4A local evidence | [Implementation and local results](engineering-notes/M2_4A_LESSON.md#5-implementation-and-local-results). `sts_window_manager_cpp` passed 8 of 8 CTest entries (65 records, 34 GoogleTests). An independent Python version agreed on 5,000 random sequences and 24,490 windows. All 239 earlier braking candidates produced exactly one window each. Full workspace run on macOS: six packages, 290 test records, zero failures or errors, five known cppcheck skips. See the independent M2.4A/B review above. |
+| M2.4A Ubuntu CI | [Run 51833314556](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/51833314556) passed on Ubuntu 24.04 on 2026-12-25 for `a679712`, which contains implementation commit `e2303bd`: six packages built, 290 test records, zero errors or failures, 5 earlier tooling skips. The ROS suites ran one at a time and over UDP only. |
+| M2.4B local evidence | [Implementation and local results](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results). On 2026-12-27 on macOS six packages built and 340 test records passed with zero failures or errors and five known cppcheck skips. The window package has 115 records with no skips. The Python definition agreed on 5,000 random sequences with 3,933 detector restarts. The real detector was killed and restarted without losing a window. See the independent M2.4A/B review above. |
+| M2.4B Ubuntu CI | [Run 52103128973](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52103128973) passed on Ubuntu 24.04 on 2026-12-27 for `f0c3f96`: six packages built, 340 test records, zero errors or failures, 5 earlier tooling skips. All 39 window node test cases passed, including the pause and the detector restart. |
+| ROS test reliability | One detector test failed once in the full runs of 2026-12-25. The tests, not the nodes, were at fault: they sent the first sample before the two nodes had found each other. They now check both links first. A second, rarer cause is a [shared-memory fault in Fast DDS 2.14.6](TESTING.md#ros-test-start-up-and-isolation) that can silently disconnect two nodes. The detector tests use UDP only for that reason, and CI uses it for every ROS test. The nodes themselves still use the default. Decide the transport for real runs when M4 adds launch files. |
+| v0.2 acceptance | The product owner confirmed v0.2 on 2026-12-28 for the scope and limits in the [acceptance record](tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record). |
+| Next decision | The product owner merges the v0.2 pull request into `main`, using a merge commit so that the commit IDs in these documents stay valid. Then start the M3 lesson. M3 implementation needs its own approval. |
+| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Implementation commit `1880956` and documentation-only CI record `a54b7e4` pushed to GitHub. Implementation verified by local acceptance and Ubuntu CI. On 2026-12-25 the product owner approved publishing M2.3E (`fe2dff8`) and the V3 document alignment. Both are pushed and Ubuntu CI passed. On the same day the product owner approved publishing M2.4A with the detector test fix (`c11fbb9`, `e2303bd`) and the extended Ubuntu checks (`a679712`). On 2026-12-27 the product owner approved publishing M2.4B (`f0c3f96`). On 2026-12-28 the product owner approved publishing M2.4C (`bac64a8`), confirmed v0.2 and approved opening the pull request into `main`. |
 
 ## Implemented
 
@@ -17,7 +59,7 @@ no production source code, ROS packages, Docker files, checkpoints, or datasets.
 Acceptance criteria are defined in
 [`tasks/M0_REPO_FOUNDATION.md`](tasks/M0_REPO_FOUNDATION.md).
 
-### v0.1 — ROS 2 Foundation
+### v0.1 — ROS 2 Foundation — Implemented
 
 Implemented and accepted: ROS 2 Jazzy environment, colcon workspace, the approved
 `EgoState v1` custom interface in `sts_interfaces`, C++ publisher in
@@ -30,21 +72,51 @@ passed. Linux CI reported **3 packages finished** and **23 tests, 0 errors,
 The execution contract is
 [`tasks/M1_ROS_FOUNDATION.md`](tasks/M1_ROS_FOUNDATION.md).
 
+### v0.2 — Streaming Vehicle Core — Implemented
+
+M2.0/M2.1 established the Odometry-to-EgoState specification, and M2.2A approved
+the package/API design. M2.2B `sts_ego_state_cpp` is implemented locally with
+`EgoKinematicsEstimator` and `EgoStateNode`; selected-package build and estimator
+unit tests have passed. M2.2D node-level ROS boundary/integration tests of the
+installed node passed on macOS and GitHub Actions Ubuntu 24.04 CI (24 integration
+cases; CI summary 110 tests, 0 errors, 0 failures, 5 skipped). M2.3B
+`sts_event_detector_cpp` is implemented and verified locally under
+[ADR-010](adr/ADR-010-braking-candidates.md). Independent review is complete.
+M2.3C ROS adapter and BrakeEvent v1 are implemented, verified locally and
+independently reviewed. M2.3D broader ROS verification passed on macOS and
+Ubuntu 24.04 CI. Reference load gates passed locally on macOS and
+independent review is complete. M2.3E standstill tolerance
+has passed independent review, local checks and Ubuntu 24.04 CI.
+The [M2.4A rolling-history core](engineering-notes/M2_4A_LESSON.md) is implemented and
+verified on macOS and Ubuntu 24.04 CI. Its [message and node](engineering-notes/M2_4B_LESSON.md) (M2.4B) are
+implemented and verified there too. [M2.4C](engineering-notes/M2_4C_ACCEPTANCE.md)
+is verified on macOS and Ubuntu 24.04 CI and independently reviewed. The
+product owner accepted v0.2 on 2026-12-28.
+
+The execution contract is
+[`tasks/M2_STREAMING_VEHICLE_CORE.md`](tasks/M2_STREAMING_VEHICLE_CORE.md), with the
+[M2 engineering note](engineering-notes/M2_STREAMING_VEHICLE_CORE.md).
+
+## In Progress
+
+None.
+
 ## Planned
 
-v0.2 is the next planned milestone; implementation has not started.
+The [V3 roadmap](../ROADMAP.md) uses milestone identifiers for future work.
 
-| Release | Outcome |
+| Milestone | Outcome |
 | --- | --- |
-| v0.2 | Streaming ego kinematics, event detection, and rolling temporal state |
-| v0.3 | Actor-relative risk intelligence and initial RViz2 visualization |
-| v0.4 | TF2, rosbag2, frame-aware actor state, and deterministic replay |
-| v0.5 | Image ingestion, pretrained detection, localization, and tracking |
-| v0.6 | Linux/NVIDIA CARLA input with GT and perception actor modes |
-| v0.7 | Feature adaptation plus S2 and S3 inference |
-| v0.8 | S4 evidence, asynchronous S5 reasoning, and semantic visualization |
-| v0.9 | S6/S7 knowledge platform, Docker, and diagnostics |
-| v1.0 | Integrated evaluation, CI/CD, documentation, benchmarks, and demos |
+| M3 | Lightweight synthetic driving environment |
+| M4 | Launch, rosbag2 replay, TF2 and RViz2 |
+| M5 | Physical risk and actor relevance ranking |
+| M6 | Deterministic evidence and asynchronous cloud reasoning |
+| M7 | Storage and retrieval |
+| M8 | Integrated online MVP acceptance |
+| M9 | Lightweight ML evaluation and comparison with thesis methods |
+| M10 | Gazebo |
+| M11 | CARLA, perception and tracking on Linux/NVIDIA |
+| M12 | Advanced AI, integrated evaluation and portfolio release |
 
 ## Milestone governance
 

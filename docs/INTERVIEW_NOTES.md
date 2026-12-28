@@ -23,15 +23,17 @@ feed it from ROS 2 while preserving traceability.
 
 - **Clear real-time boundary:** deterministic kinematics, risk, events, and scenario
   windows belong in C++; ML/data-heavy stages remain in Python.
-- **Source independence:** replay and CARLA converge on standard/common ROS
-  interfaces instead of leaking simulator types downstream.
+- **Physics first:** the online MVP ranks actors with a transparent physical baseline.
+  The thesis GATv2 models become a measured comparison at M9.
+- **Source independence:** synthetic streams, replay, Gazebo and CARLA converge on
+  standard/common ROS interfaces instead of leaking simulator types downstream.
 - **Comparable actor providers:** CARLA ground truth and perception both produce
   `ActorStateArray`, enabling controlled GT-vs-perception evaluation.
 - **Causal honesty:** offline-parity can reproduce completed-window research
   behavior, while online mode is prohibited from using future ground truth.
 - **Safe LLM placement:** S5 enrichment is asynchronous and cannot block physical
   processing.
-- **Traceability:** S3 ranking is followed by deterministic S4 evidence before
+- **Traceability:** actor ranking is followed by deterministic S4 evidence before
   semantic enrichment, storage, and retrieval.
 - **Validation focus:** tests check numerical outcomes, frames, contracts, and
   regressions rather than only node startup.
@@ -46,10 +48,16 @@ history and shared contracts.
 
 ## Current honest status
 
-- **Implemented:** approved architecture and M0.1 repository foundation.
-- **In Progress:** v0.1 ROS 2 Foundation.
-- **Planned:** all streaming, risk, replay, perception, CARLA, AI, semantic,
-  database, retrieval, and mature visualization capabilities.
+- **Implemented:** approved architecture, M0.1 repository foundation, and v0.1 ROS 2
+  Foundation; see the [M1 acceptance record](tasks/M1_ROS_FOUNDATION.md).
+- **Implemented:** v0.2 Streaming Vehicle Core, accepted on 2026-12-28 on synthetic data. The ego-state node and M2.3B–E braking
+  detector are verified on macOS and Ubuntu 24.04 CI. The [M2.4A rolling-history
+  core](engineering-notes/M2_4A_LESSON.md) is verified there too, and so are its
+  [window message and ROS node](engineering-notes/M2_4B_LESSON.md). See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+  The [M2.4C whole-chain checks](engineering-notes/M2_4C_ACCEPTANCE.md) passed on both as well.
+- **Planned:** the synthetic source, replay, risk, evidence,
+  reasoning, storage and retrieval that complete the M8 online MVP, followed by ML
+  comparison, Gazebo, CARLA and perception.
 
 Do not describe any planned package as operational during an interview until its
 acceptance evidence exists.

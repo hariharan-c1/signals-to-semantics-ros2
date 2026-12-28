@@ -1,0 +1,14 @@
+# Explicit synthetic development probes (M2.3A/B).
+event_detector:
+  ros__parameters:
+    ema_tau_s: 0.15
+    a_min_mps2: -1.3355918960530604
+    j_min_mps3: -6.227569436108014
+    min_delta_v_mps: 0.8
+    hint_max_age_s: 0.10
+    entry_sustain_s: 0.10
+    min_duration_s: 0.25
+    merge_gap_s: 0.20
+    max_input_gap_s: 0.25
+    evidence_window_s: 0.20
+    standstill_tolerance_mps: 0.10

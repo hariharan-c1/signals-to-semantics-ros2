@@ -1,41 +1,31 @@
 # ROS Graph
 
-**Status:** Planned conceptual graph. No nodes or topics are implemented yet.
+**Status:** Target conceptual graph beyond the Implemented M1 contract exchange.
+M1 implements `sts_contract_publisher_cpp` → `/sts/ego/state` (`EgoState v1`) →
+`sts_contract_subscriber_py`; see the [M1 task](tasks/M1_ROS_FOUNDATION.md).
+M2 / v0.2 is Implemented. `sts_ego_state_cpp` implements the Odometry-to-EgoState
+node, with build, pure estimator unit, and M2.2D node-level ROS integration
+evidence on macOS and Ubuntu 24.04 CI. `event_detector` is implemented and its
+two-node path is verified on macOS and Ubuntu 24.04 CI (M2.3C/D). `window_manager` publishes
+`/sts/scenario/window` from ego states and braking events and is verified on macOS and Ubuntu 24.04 CI (M2.4B). Other production nodes remain Planned. See the
+[M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
-The graph below describes functional boundaries and planned topics. It does not
-assign final executable names, process composition, launch structure, or one-to-one
-node mappings; those remain milestone-level design decisions.
+The graph below describes target functional boundaries and topics. The M2 task
+fixes `ego_state_node` / `ego_state`, `event_detector_node` / `event_detector` and
+`window_manager_node` / `window_manager`; other executable names, process
+composition, launch structure, and node mappings remain milestone-level decisions.
 
 ## Continuous path
 
 ```text
-recorded replay or CARLA adapters
-    ├── /camera/front/image_raw
-    ├── /camera/front/camera_info
-    ├── /lidar/points
-    ├── /imu/data
-    ├── /vehicle/odometry
-    ├── /tf
-    └── /tf_static
-            |
-            v
-perception / localization / tracking OR CARLA ground-truth adapter
-            |
-            +--> /sts/actors/tracked      [ActorStateArray]
-            |
-ego processing
-            +--> /sts/ego/state           [EgoState]
-            |
-            v
-frame normalization and deterministic risk engine
-            +--> /sts/risk/actors         [ActorRiskArray]
-            |
-            v
-event detection
-            +--> /sts/events/braking      [BrakeEvent]
-            |
-            v
-rolling history and scenario-window management
+synthetic streams / replay / later Gazebo and CARLA adapters
+    ├── /vehicle/odometry -> ego processing -> /sts/ego/state [EgoState]
+    └── synthetic actors, ground truth or perception -> /sts/actors/tracked [ActorStateArray]
+
+/sts/ego/state -> ego braking detector -> /sts/events/braking [BrakeEvent]
+aligned ego + actors -> physical risk -> /sts/risk/actors [ActorRiskArray]
+                     -> physical relevance ranking
+ego + event + available actor, risk and ranking history -> window manager
 ```
 
 Both the GT and perception branches terminate at `/sts/actors/tracked`; downstream
@@ -50,9 +40,7 @@ risk/event trigger + pre/event/post history
 /sts/scenario/window             [ScenarioWindow]
             |
             v
-ROS-to-thesis feature adapter -> S2 representation -> S3 GATv2 ranking
-            |
-            +--> /sts/actors/ranked       [RankedActorArray]
+physical ranking and supporting measurements from the event window
             |
             v
 S4 deterministic evidence
@@ -68,6 +56,9 @@ S4 deterministic evidence
                     └--> S7 semantic retrieval and reranking
 ```
 
+The exact ranking publication contract is pending. M9 can compare the thesis
+S2/S3 path against the physical ranking on corresponding windows.
+
 The physical path must finish without waiting for S5. Failure or latency in semantic
 reasoning cannot stop risk or event processing.
 
@@ -76,7 +67,7 @@ reasoning cannot stop risk or event processing.
 The planned visualization path publishes
 `/sts/visualization/markers` as `visualization_msgs/MarkerArray`. The mature RViz2
 view is intended to show ego state, frames, actors, IDs, velocity vectors,
-trajectories, TTC/risk, GAT ranking, event state, and semantic label. Diagnostics
+trajectories, TTC/risk, physical relevance ranking, event state, and semantic label. Diagnostics
 and system-health interfaces remain to be specified in a future milestone.
 
 ## Graph invariants

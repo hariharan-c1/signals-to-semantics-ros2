@@ -1,13 +1,14 @@
 # Contributing
 
 Signals-to-Semantics ROS 2 is in **Active Development**. The current milestone is
-**v0.1 ROS 2 Foundation**. Contributions must preserve the traceability and staged
-delivery defined by the approved architecture.
+**v0.2 Streaming Vehicle Core — Implemented**; v0.1 ROS 2 Foundation is also
+**Implemented** and later milestones are **Planned**. Contributions must preserve
+the traceability and staged delivery defined by the approved architecture.
 
 ## Before making a change
 
-1. Read [`docs/DESIGN_SESSION_0_V2.md`](docs/DESIGN_SESSION_0_V2.md) in full. It is
-   the authoritative architecture.
+1. Read the [V2 baseline](docs/DESIGN_SESSION_0_V2.md) and
+   [V3 amendment](docs/DESIGN_SESSION_1_V3.md) in full. V3 governs its explicit changes.
 2. Read [`AGENTS.md`](AGENTS.md), the relevant ADRs, and
    [`docs/ROS_INTERFACE_SPEC.md`](docs/ROS_INTERFACE_SPEC.md).
 3. Read the applicable task specification under [`docs/tasks/`](docs/tasks/).

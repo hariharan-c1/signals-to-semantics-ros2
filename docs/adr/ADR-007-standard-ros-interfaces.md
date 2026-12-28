@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Decision scope:** ROS message design
-- **Implementation status:** In Progress in v0.1
+- **Implementation status:** M1 custom-interface scope Implemented / Accepted; M2.2B standard Odometry subscription implemented locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI; other source integrations Planned
 - **Authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
 
 ## Context

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Decision scope:** Implementation-language boundary
-- **Implementation status:** Planned, with first cross-language proof in v0.1
+- **Implementation status:** M1 cross-language proof Implemented / Accepted; M2.2B C++ ego-state package implemented and estimator unit-tested locally; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI; broader production boundary Planned
 - **Authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
 
 ## Context

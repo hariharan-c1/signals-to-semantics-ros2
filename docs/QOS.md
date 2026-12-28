@@ -1,8 +1,9 @@
 # QoS Policy
 
 **Status:** Principles approved; the `/sts/ego/state` M1 profile is implemented and
-cross-language verified. Other per-topic QoS profiles are not yet finalized or
-implemented.
+cross-language verified. The M2.1 `/vehicle/odometry` subscription profile is
+approved below and implemented locally in M2.2B; M2.2D verified Best Effort and
+Reliable publisher compatibility on macOS and Ubuntu 24.04 CI. M2.3C braking and M2.4B window endpoints are approved below. Other per-topic profiles remain unfinalized.
 
 QoS must follow data semantics and be validated in tests. Profiles must not be
 selected blindly or copied across every topic.
@@ -21,12 +22,14 @@ selected blindly or copied across every topic.
 | Topic group | Delivery priority | Approved direction | Unresolved before implementation |
 | --- | --- | --- | --- |
 | Images, point clouds, high-rate sensor streams | Freshness | Best Effort where appropriate; Keep Last; shallow queue | Exact profile and depth per topic |
-| IMU and odometry | Timely state | Select by source and consumer semantics | Reliability, depth, and loss behavior |
+| IMU | Timely state | Select by source and consumer semantics | Reliability, depth, and loss behavior |
+| `/vehicle/odometry` subscription | Timely streaming state; freshness | KEEP_LAST; depth 5; BEST_EFFORT; VOLATILE; remaining policies default | Implemented in M2.2B; M2.2D compatibility tests passed on macOS and Ubuntu 24.04 CI |
 | `/tf` and `/tf_static` | Transform correctness | Follow established TF2 semantics | Validation with chosen ROS 2 deployment |
 | `/sts/ego/state` | Timely normalized ego state | Reliable; Keep Last; depth 10; Volatile | None for M1: implementation and cross-language compatibility verified on macOS and Ubuntu CI |
 | Normalized actor state | Timely world model | To be specified | Reliability, depth, and late-joiner behavior |
 | Actor risk | Timely physical output | To be specified | Reliability, depth, and overload behavior |
-| Events and frozen scenario windows | Delivery | Reliable and Keep Last direction | Depth, durability, and replay expectations |
+| `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C/D DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
+| Frozen scenario windows | Delivery | Reliable; Keep Last; depth 16; Transient Local | M2.4B DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
 | Rankings, evidence, and semantics | Delivery | Reliable and Keep Last direction | Depth, durability, and duplicate handling |
 | Visualization markers | Freshness | To be specified | Profile and behavior when RViz2 is absent |
 
@@ -44,6 +47,86 @@ The following profile is part of the approved `EgoState v1` contract:
 The M1 publisher and subscriber must use compatible QoS settings, and the profile
 must be verified as part of cross-language communication testing before the topic is
 reported as implemented.
+
+## Approved M2.1 Odometry subscription profile
+
+**Status:** Approved specification; implemented locally in M2.2B; M2.2D runtime
+compatibility verified on macOS and Ubuntu 24.04 CI.
+This is the `ego_state` node's subscription to `/vehicle/odometry` using
+`nav_msgs/Odometry`, not a mandate to change the source publisher's QoS.
+
+| Policy | Approved value |
+| --- | --- |
+| History | KEEP_LAST |
+| Depth | 5 |
+| Reliability | BEST_EFFORT |
+| Durability | VOLATILE |
+| Deadline / lifespan / liveliness | Defaults; no overrides |
+
+Implementation should use the semantics of `rclcpp::SensorDataQoS()`. The
+[Jazzy SensorDataQoS declaration](https://github.com/ros2/rclcpp/blob/jazzy/rclcpp/include/rclcpp/qos.hpp)
+and [sensor-data profile](https://github.com/ros2/rmw/blob/jazzy/rmw/include/rmw/qos_profiles.h)
+define this policy combination. No new deadline, lifespan, or liveliness constants
+are selected here.
+
+Odometry is timely streaming state, so freshness is prioritized. Under ROS 2
+requested/offered reliability rules, a BEST_EFFORT subscription is compatible with
+both BEST_EFFORT and RELIABLE publishers, assuming all other policies are
+compatible. Reliability compatibility alone does not guarantee a connection or
+lossless delivery; see the [ROS 2 Jazzy QoS compatibility documentation](https://repo.test.ros2.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html).
+
+| Publisher offers | Subscription requests | Reliability compatible? |
+| --- | --- | --- |
+| BEST_EFFORT | BEST_EFFORT | Yes |
+| RELIABLE | BEST_EFFORT | Yes |
+
+M2.2D integration tests verify endpoint settings and actual reception from
+both publisher profiles, with the other policies held compatible. They must check
+accepted-sample outputs, not only node startup, and must not assume Best Effort is
+lossless. The complete [M2.1 test matrix](tasks/M2_STREAMING_VEHICLE_CORE.md#m21-deterministic-test-matrix)
+also separates callback-delay invariance from delivery loss.
+
+Measured on 2026-11-01 (macOS arm64, RoboStack Jazzy): ROS graph introspection
+reports discovered endpoint reliability and durability, but reports history as
+UNKNOWN and depth as 0. M2.2D therefore asserts BEST_EFFORT/VOLATILE input and
+RELIABLE/VOLATILE output through discovery; KEEP_LAST depths 5 and 10 are
+verified by source review of `rclcpp::SensorDataQoS()` and `rclcpp::KeepLast(10)`.
+
+The `/sts/ego/state` output remains Reliable, Keep Last, depth 10, Volatile with
+unchanged `EgoState v1` semantics. M1 verification evidence remains unchanged.
+
+## Approved M2.3C braking endpoints
+
+| Endpoint | Reliability | History | Depth | Durability |
+| --- | --- | --- | ---: | --- |
+| `event_detector` subscription to `/sts/ego/state` | Reliable | Keep Last | 10 | Volatile |
+| `event_detector` publication to `/sts/events/braking` | Reliable | Keep Last | 10 | Volatile |
+
+Deadline, lifespan and liveliness use defaults. Start recorders and consumers before
+input. Reliable DDS supports retransmission within bounded middleware history.
+Volatile messages reach matched consumers as events arrive. The detector uses only
+delivered observations, with its own separate bounded history. Verify compatibility,
+discovered settings and actual C++/Python event exchange in M2.3C.
+
+The [local verification](engineering-notes/M2_3C_ROS_ADAPTER.md#cli-lab)
+confirmed Reliable and Volatile for both endpoints and actual cross-language
+exchange. Discovered remote history is UNKNOWN on the local DDS environment.
+The executable specifies Keep Last 10 for both endpoints.
+
+## Approved M2.4B window endpoints
+
+| Endpoint | Reliability | History | Depth | Durability |
+| --- | --- | --- | ---: | --- |
+| `window_manager` subscription to `/sts/ego/state` | Reliable | Keep Last | 100 | Volatile |
+| `window_manager` subscription to `/sts/events/braking` | Reliable | Keep Last | 10 | Volatile |
+| `window_manager` publication to `/sts/scenario/window` | Reliable | Keep Last | 16 | Transient Local |
+
+The existing publishers do not change. The deeper ego queue keeps every sample during a
+pause of up to 1 s at 100 Hz. One `finish` request can publish 16 windows at once, so
+consumers of `/sts/scenario/window` must also use a depth of 16. A consumer chooses
+Transient Local to receive the last 16 windows of a running node, or Volatile to receive
+new ones only. The [lesson](engineering-notes/M2_4B_LESSON.md#5-proposed-qos) holds the
+measurements.
 
 ## QoS validation
 

@@ -2,8 +2,8 @@
 
 **Project:** Signals-to-Semantics ROS 2  
 **Status:** Active Development  
-**Current milestone:** v0.1 ROS 2 Foundation  
-**Architecture authority:** [`DESIGN_SESSION_0_V2.md`](DESIGN_SESSION_0_V2.md)
+**Current milestone:** v0.2 Streaming Vehicle Core — Implemented; M3 is next
+**Architecture authority:** [V3 amendment](DESIGN_SESSION_1_V3.md) to the [V2 baseline](DESIGN_SESSION_0_V2.md)
 
 ## Purpose
 
@@ -17,10 +17,9 @@ interfaces.
 
 ## Mission
 
-Consume recorded or simulated autonomous-driving data; build a streaming world
-model of the ego vehicle and surrounding actors; detect and measure safety-relevant
-interactions; reuse the S2-S7 research pipeline; and expose results through RViz2,
-diagnostics, storage, and semantic retrieval.
+Learn ROS 2 by delivering a working online scenario-intelligence system.
+Observe ego and actor motion, detect events, rank actors by physical relevance
+and preserve evidence for visualization, semantic reasoning and retrieval.
 
 The project is a scenario-intelligence subsystem. It does not provide a complete
 autonomous-driving stack.
@@ -30,13 +29,13 @@ autonomous-driving stack.
 - Establish stable ROS contracts for sensor, ego, actor, risk, event, scenario, and
   semantic information.
 - Separate deterministic physical processing from ML and LLM processing.
-- Support reproducible rosbag2 replay and future CARLA simulation through the same
+- Support synthetic streams, rosbag2 replay, Gazebo and CARLA through the same
   downstream interfaces.
 - Support ground-truth and perception actor providers without changing downstream
   risk and AI components.
 - Distinguish offline-parity evaluation from causally valid online operation.
-- Integrate the original S2 actor representation, S3 GATv2 ranking, S4 evidence,
-  S5 constrained reasoning, S6 knowledge base, and S7 retrieval stages.
+- Connect deterministic evidence, asynchronous cloud reasoning, storage and
+  retrieval before comparing learned verification and S2/S3 ranking in M9.
 - Build verifiable functionality incrementally, with measured rather than assumed
   performance.
 
@@ -46,31 +45,36 @@ autonomous-driving stack.
 
 - Approved architecture baseline.
 - M0.1 repository documentation and governance foundation.
+- v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, `EgoState v1`, C++
+  publisher, Python subscriber, cross-language tests, and verified Ubuntu CI;
+  see the [M1 acceptance record](tasks/M1_ROS_FOUNDATION.md).
+- v0.2 Streaming Vehicle Core, accepted on 2026-12-28 on synthetic data: the M2.2 ego-state node and M2.3B–E braking detector
+  are verified on macOS and Ubuntu 24.04 CI. The M2.4A rolling-history core is
+  verified there too, and so are the M2.4B window message and node.
+  [M2.4C](engineering-notes/M2_4C_ACCEPTANCE.md) is verified there too. See the
+  [acceptance record](tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record).
 
 ### In Progress
 
-- v0.1 ROS 2 Foundation, limited to the Jazzy environment, colcon workspace,
-  `sts_interfaces`, one approved custom message, one C++ node, one Python node,
-  cross-language communication, basic tests, and a CI baseline.
+- None. M3 starts with its own lesson and approval.
 
 ### Planned
 
-- Streaming kinematics, risk and event processing, scenario windows, TF2, replay,
-  perception, CARLA, S2-S7 integration, visualization, diagnostics, Docker, and
-  integrated evaluation.
+- M3–M8: synthetic environment, launch, replay, TF2 and RViz2, physical risk and
+  ranking, deterministic evidence, asynchronous reasoning, storage and retrieval,
+  and online MVP acceptance.
+- M9–M12: optional ML and thesis comparison, Gazebo, CARLA with perception,
+  diagnostics, Docker, integrated evaluation and portfolio release.
 
 ## Stakeholders and roles
 
 - **Product Owner — Hariharan Chandrasekaran:** goals, priorities, scope approval,
   and milestone acceptance.
-- **Senior Architect / Mentor — ChatGPT architecture conversation:** architecture,
-  technical decisions, teaching, review, and design critique.
-- **Implementation Engineer — Codex:** repository changes, builds, tests, and
-  approved refactoring.
-- **Execution / Integration Agent — ChatGPT Work:** repository-wide analysis,
-  multi-package integration, milestone audits, and release preparation.
+- **Lessons and approvals** teaches, scopes work and reviews evidence with the owner.
+- **Local implementation** handles approved edits, builds, tests and fixes.
 
-Git is the source of truth.
+Both chats use the [current handoff](MILESTONES.md#current-handoff) and
+[repository instructions](../AGENTS.md). Publication requires explicit approval.
 
 ## Constraints
 
