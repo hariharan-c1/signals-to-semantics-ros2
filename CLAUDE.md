@@ -53,14 +53,14 @@ V3 replaced V2's release order (V2 section 26):
 | M9 | Optional lightweight ML and thesis S1/S2/S3 comparison |
 | M10–M12 | Gazebo; CARLA and perception on Linux/NVIDIA; advanced AI and release |
 
-**Status as of 2026-12-27.** The live status is the current handoff in
+**Status as of 2026-12-28.** The live status is the current handoff in
 `docs/MILESTONES.md`; trust it over this summary.
 
 - **Implemented:** M1.
 - **In Progress:** M2. The ego-state node (M2.2), braking detector (M2.3B–E) and
   rolling-history core (M2.4A) are verified on macOS and Ubuntu CI. The `ScenarioWindow`
-  message and window ROS node (M2.4B) are verified there too. M2.4C still needs a
-  contract and owner approval.
+  message and window ROS node (M2.4B) are verified there too. M2.4C (loss
+  warnings and whole-chain tests) is verified on macOS only. v0.2 acceptance is pending.
 - **Planned:** M3–M12.
 
 ## Architecture

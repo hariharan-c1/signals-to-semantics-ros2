@@ -54,7 +54,8 @@ history and shared contracts.
   detector are verified on macOS and Ubuntu 24.04 CI. The [M2.4A rolling-history
   core](engineering-notes/M2_4A_LESSON.md) is verified there too, and so are its
   [window message and ROS node](engineering-notes/M2_4B_LESSON.md). See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
-- **Planned:** M2.4C acceptance, then the synthetic source, replay, risk, evidence,
+- **Pending for v0.2:** [M2.4C](engineering-notes/M2_4C_ACCEPTANCE.md) passed on macOS. Ubuntu CI and owner acceptance are open.
+- **Planned:** the synthetic source, replay, risk, evidence,
   reasoning, storage and retrieval that complete the M8 online MVP, followed by ML
   comparison, Gazebo, CARLA and perception.
 

@@ -20,7 +20,8 @@ M1 / v0.1 ROS 2 Foundation is **Implemented / Accepted**; its contracts and
 is **In Progress**. Later milestones remain **Planned**. The release roadmap also
 includes event detection and rolling temporal state. M2.3B and M2.3C approvals
 and evidence are recorded below. The M2.4A rolling-history core and its M2.4B
-ROS node are implemented. M2.4C verification and production calibration are pending.
+ROS node are implemented. Local M2.4C measurements are recorded below.
+Production calibration is pending.
 
 Relevant decisions: [ADR-002](../adr/ADR-002-cpp-python-boundary.md),
 [ADR-004](../adr/ADR-004-online-vs-offline.md), and
@@ -773,3 +774,34 @@ The [approved contract](../engineering-notes/M2_4B_LESSON.md) defines `ScenarioW
 survive a detector restart. The product owner approved it on 2026-12-27. It is
 implemented and verified on macOS and Ubuntu 24.04 CI. The [results](../engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results)
 list the evidence and limits.
+
+## M2.4C installed-chain acceptance
+
+The product owner approved [sections 5–7](../engineering-notes/M2_4C_LESSON.md#5-what-will-be-built)
+for local work. The ego and detector nodes now warn on publication sequence
+jumps from one writer on Odometry and EgoState respectively. A skip in
+publication order and a gap in source time are distinct observations.
+The [verification record](../engineering-notes/M2_4C_ACCEPTANCE.md) includes
+the installed tests, per-reader core replay, every reference attempt, forced
+loss, memory snapshots, stress and reproduction commands.
+
+### v0.2 acceptance record
+
+The local synthetic chain converts signed ego motion to causal acceleration
+and jerk, braking candidates with velocity evidence, and bounded rolling
+windows with coverage flags. Seven 20 Hz graphs delivered 1,827 of 1,827
+observations at every stage and 21 complete matching windows. On the
+final build window p95 was 8.070 ms and maximum 12.810 ms after transmission of the decision sample.
+The ten-minute graph delivered all 12,001 observations and 138 matching
+windows. At 500 Hz in bursts, 3,111 observations were lost before ego and
+one more before detection. One of 1,301 was lost at 100 Hz. All jumps matched the warnings. A complete window
+can contain missing observations.
+
+Evidence covers synthetic ego motion, development thresholds and local
+UDPv4. Real vehicle data, production calibration, other actors, recordings,
+default transport performance and real-time guarantees remain open.
+
+- [x] Local macOS measurement gates and delivered-sequence checks.
+- [x] [Independent M2.4C review](../engineering-notes/M2_4C_ACCEPTANCE.md#independent-review).
+- [ ] Automatic checks on Ubuntu 24.04 for this change.
+- [ ] Product owner confirmation of v0.2. Publication and merge need separate approval.

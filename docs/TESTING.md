@@ -177,6 +177,16 @@ the pure core. The driver waits for the node's log line after each input, so res
 not depend on speed. One test uses the real ego and detector nodes and restarts the
 detector. Counts and limits are in the [M2.4B note](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results).
 
+## M2.4C whole-chain tests
+
+**Status:** Implemented; verified on macOS. Ubuntu CI is pending.
+
+`test_vehicle_chain.py` drives the three installed nodes together. It covers slow and
+uneven arrival, an early end with `finish`, and forced loss at each reader. Loss warnings,
+events and windows are compared with the pure cores. The delay limits are measured
+separately on macOS and are not part of CI. See the
+[acceptance record](engineering-notes/M2_4C_ACCEPTANCE.md).
+
 ## ROS test start-up and isolation
 
 On 2026-12-25 `test_signed_stops_through_odometry` failed once in a full run on

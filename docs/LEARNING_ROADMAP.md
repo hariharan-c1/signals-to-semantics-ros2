@@ -34,7 +34,9 @@ Completed-work reference through M1 closure:
 [M2.3E standstill note](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md).
 The latest lessons are [M2.4A rolling history](engineering-notes/M2_4A_LESSON.md), with its
 results in section 5, and [M2.4B window message and node](engineering-notes/M2_4B_LESSON.md), with
-results in section 10. The next one is M2.4C.
+results in section 10. The newest is
+[M2.4C order, loss and delay](engineering-notes/M2_4C_LESSON.md), with its
+[results](engineering-notes/M2_4C_ACCEPTANCE.md).
 
 | Lesson | What you should be able to explain or demonstrate |
 | --- | --- |

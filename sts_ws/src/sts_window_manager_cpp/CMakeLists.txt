@@ -45,9 +45,11 @@ if(BUILD_TESTING)
   target_link_libraries(test_window_manager
     window_manager sts_event_detector_cpp::braking_detector)
 
+  find_package(sts_ego_state_cpp REQUIRED)
   add_executable(window_probe test/window_probe.cpp)
   target_link_libraries(window_probe
-    window_manager sts_event_detector_cpp::braking_detector)
+    window_manager sts_event_detector_cpp::braking_detector
+    sts_ego_state_cpp::ego_kinematics_estimator)
   find_package(ament_cmake_pytest REQUIRED)
   set(integration_library_dirs "")
   if(APPLE)
@@ -58,6 +60,13 @@ if(BUILD_TESTING)
   # the Python definition that supplies random input and parses the pure core's output.
   ament_add_pytest_test(test_window_manager_node_integration
     test/test_window_manager_node_integration.py
+    TIMEOUT 240
+    ENV "WINDOW_PROBE=$<TARGET_FILE:window_probe>" "FASTDDS_BUILTIN_TRANSPORTS=UDPv4"
+    APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/../../../tools"
+    ${integration_library_dirs}
+  )
+  ament_add_pytest_test(test_vehicle_chain
+    test/test_vehicle_chain.py
     TIMEOUT 240
     ENV "WINDOW_PROBE=$<TARGET_FILE:window_probe>" "FASTDDS_BUILTIN_TRANSPORTS=UDPv4"
     APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/../../../tools"

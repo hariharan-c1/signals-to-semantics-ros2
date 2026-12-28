@@ -53,11 +53,12 @@ autonomous-driving stack.
 
 - v0.2 Streaming Vehicle Core: the M2.2 ego-state node and M2.3B–E braking detector
   are verified on macOS and Ubuntu 24.04 CI. The M2.4A rolling-history core is
-  verified there too, and so are the M2.4B window message and node. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+  verified there too, and so are the M2.4B window message and node.
+  [M2.4C](engineering-notes/M2_4C_ACCEPTANCE.md) passed on macOS. Ubuntu CI and v0.2
+  acceptance are pending. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
 ### Planned
 
-- M2.4C verification through all three nodes, and v0.2 acceptance.
 - M3–M8: synthetic environment, launch, replay, TF2 and RViz2, physical risk and
   ranking, deterministic evidence, asynchronous reasoning, storage and retrieval,
   and online MVP acceptance.

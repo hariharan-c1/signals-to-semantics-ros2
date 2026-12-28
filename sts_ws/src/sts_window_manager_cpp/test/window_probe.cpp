@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "development_config.hpp"
+#include "sts_ego_state_cpp/ego_kinematics_estimator.hpp"
 
 namespace
 {
@@ -63,6 +64,27 @@ void write_windows(int64_t index, size_t call, const std::vector<Window> & windo
   }
 }
 
+// Replay the upstream estimator separately, since the two subscribers can lose
+// different observations. Keep invalid derivatives distinct from real zeros.
+int ego_trace()
+{
+  sts_ego_state_cpp::EgoKinematicsEstimator estimator(0.25);
+  int64_t stamp;
+  double velocity;
+  std::cout << std::setprecision(17);
+  while (std::cin >> stamp >> velocity) {
+    const auto result = estimator.update(stamp, velocity);
+    if (!result.sample) {
+      return 1;
+    }
+    std::cout << stamp << ' ' << result.sample->velocity_mps;
+    write_optional(result.sample->acceleration_mps2);
+    write_optional(result.sample->jerk_mps3);
+    std::cout << '\n';
+  }
+  return std::cin.eof() ? 0 : 2;
+}
+
 int benchmark()
 {
   WindowManager manager(kDevelopment);
@@ -103,6 +125,9 @@ int main(int argc, char ** argv)
 {
   if (argc == 2 && std::string(argv[1]) == "--benchmark") {
     return benchmark();
+  }
+  if (argc == 2 && std::string(argv[1]) == "--ego") {
+    return ego_trace();
   }
   if (argc != 1) {
     return 2;

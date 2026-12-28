@@ -152,8 +152,15 @@ class Probe:
         self.executor = SingleThreadedExecutor(context=self.context)
         self.executor.add_node(self.node)
         self.windows = []
+        self.received_ns = []
+
+        def observe(window):
+            """Timestamp the callback before inspecting the payload."""
+            self.received_ns.append(time.monotonic_ns())
+            self.windows.append(window)
+
         self.window_sub = self.node.create_subscription(
-            ScenarioWindow, '/sts/scenario/window', self.windows.append, qos(16))
+            ScenarioWindow, '/sts/scenario/window', observe, qos(16))
         self.client = self.node.create_client(FinishInput, '/window_manager/finish')
 
     def drive_inputs(self):

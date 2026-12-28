@@ -4,9 +4,12 @@
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <exception>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -104,10 +107,35 @@ public:
     publisher_ = create_publisher<sts_interfaces::msg::BrakeEvent>("/sts/events/braking", qos);
     subscription_ = create_subscription<sts_interfaces::msg::EgoState>(
       "/sts/ego/state", qos,
-      [this](sts_interfaces::msg::EgoState::ConstSharedPtr input) {on_ego_state(*input);});
+      [this](const sts_interfaces::msg::EgoState::ConstSharedPtr & input,
+      const rclcpp::MessageInfo & info) {
+        report_loss(info.get_rmw_message_info());
+        on_ego_state(*input);
+      });
   }
 
 private:
+  // Count interior gaps only within one publisher. Unsupported sequences carry no evidence.
+  void report_loss(const rmw_message_info_t & info)
+  {
+    const auto sequence = info.publication_sequence_number;
+    if (sequence == RMW_MESSAGE_INFO_SEQUENCE_NUMBER_UNSUPPORTED) {
+      return;
+    }
+    const auto & gid = info.publisher_gid.data;
+    if (std::equal(std::begin(gid), std::end(gid), last_writer_.begin()) &&
+      last_sequence_ > 0 && sequence > last_sequence_ && sequence - last_sequence_ > 1)
+    {
+      RCLCPP_WARN_STREAM(
+        get_logger(), "Lost " << sequence - last_sequence_ - 1 << " ego states in transport");
+    }
+    std::copy(std::begin(gid), std::end(gid), last_writer_.begin());
+    last_sequence_ = sequence;
+  }
+
+  std::array<uint8_t, RMW_GID_STORAGE_SIZE> last_writer_{};
+  uint64_t last_sequence_ = 0;
+
   double required_double(const std::string & name)
   {
     rcl_interfaces::msg::ParameterDescriptor descriptor;
