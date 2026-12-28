@@ -1,7 +1,7 @@
 # Contributing
 
 Signals-to-Semantics ROS 2 is in **Active Development**. The current milestone is
-**v0.2 Streaming Vehicle Core — In Progress**; v0.1 ROS 2 Foundation is
+**v0.2 Streaming Vehicle Core — Implemented**; v0.1 ROS 2 Foundation is also
 **Implemented** and later milestones are **Planned**. Contributions must preserve
 the traceability and staged delivery defined by the approved architecture.
 

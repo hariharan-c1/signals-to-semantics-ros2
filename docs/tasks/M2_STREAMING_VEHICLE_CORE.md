@@ -1,6 +1,6 @@
 # M2 — Streaming Vehicle Core
 
-**Status:** In Progress — M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance independently reviewed and verified on macOS and Ubuntu 24.04 CI. The M2.4A window core is implemented and verified on macOS and Ubuntu 24.04 CI. The M2.4B window message and node are implemented and verified there too.\
+**Status:** Implemented — v0.2 accepted by the product owner on 2026-12-28. M2.2D ego-state integration verified on macOS and Ubuntu 24.04 CI. M2.3C implementation independently reviewed. M2.3D acceptance checks passed on macOS and Ubuntu 24.04 CI, with local reference rate gates passed and independently reviewed. M2.3E standstill tolerance independently reviewed and verified on macOS and Ubuntu 24.04 CI. The M2.4A window core is implemented and verified on macOS and Ubuntu 24.04 CI. The M2.4B window message and node are implemented and verified there too, and so are the M2.4C whole-chain checks.\
 **Release:** v0.2 Streaming Vehicle Core\
 **Branch:** `feat/streaming-vehicle-core`\
 **Architecture authority:** [V2 baseline](../DESIGN_SESSION_0_V2.md) and [V3 amendment](../DESIGN_SESSION_1_V3.md)
@@ -17,7 +17,7 @@ unit evidence; it does not establish ROS end-to-end runtime acceptance.
 
 M1 / v0.1 ROS 2 Foundation is **Implemented / Accepted**; its contracts and
 [evidence](../engineering-notes/M1_ROS2_FOUNDATION.md) remain unchanged. M2 / v0.2
-is **In Progress**. Later milestones remain **Planned**. The release roadmap also
+is **Implemented** and [accepted](#v02-acceptance-record). Later milestones remain **Planned**. The release roadmap also
 includes event detection and rolling temporal state. M2.3B and M2.3C approvals
 and evidence are recorded below. The M2.4A rolling-history core and its M2.4B
 ROS node are implemented. Local M2.4C measurements are recorded below.
@@ -804,4 +804,5 @@ default transport performance and real-time guarantees remain open.
 - [x] Local macOS measurement gates and delivered-sequence checks.
 - [x] [Independent M2.4C review](../engineering-notes/M2_4C_ACCEPTANCE.md#independent-review).
 - [x] Automatic checks on Ubuntu 24.04: [run 52293169374](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52293169374) for `bac64a8`.
-- [ ] Product owner confirmation of v0.2. Publication and merge need separate approval.
+- [x] Product owner confirmation of v0.2 on 2026-12-28, for the scope and limits above.
+  The product owner merges the pull request into `main`.

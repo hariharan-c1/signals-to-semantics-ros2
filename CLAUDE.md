@@ -3,8 +3,8 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Scope: this file describes feat/streaming-vehicle-core. The default main
-branch is the completed v0.1/M1 baseline and does not yet contain the M2
-packages (sts_ego_state_cpp, sts_event_detector_cpp, sts_window_manager_cpp).
+branch contains the M2 packages (sts_ego_state_cpp, sts_event_detector_cpp,
+sts_window_manager_cpp) only after the v0.2 pull request is merged.
 
 @AGENTS.md
 
@@ -56,11 +56,12 @@ V3 replaced V2's release order (V2 section 26):
 **Status as of 2026-12-28.** The live status is the current handoff in
 `docs/MILESTONES.md`; trust it over this summary.
 
-- **Implemented:** M1.
-- **In Progress:** M2. The ego-state node (M2.2), braking detector (M2.3B–E) and
+- **Implemented:** M1 and M2 (v0.2, accepted by the owner on 2026-12-28 on synthetic
+  data). The ego-state node (M2.2), braking detector (M2.3B–E) and
   rolling-history core (M2.4A) are verified on macOS and Ubuntu CI. The `ScenarioWindow`
   message and window ROS node (M2.4B) are verified there too. M2.4C (loss
-  warnings and whole-chain tests) is verified on macOS and Ubuntu CI. v0.2 waits for owner confirmation.
+  warnings and whole-chain tests) is verified on macOS and Ubuntu CI.
+- **In Progress:** none.
 - **Planned:** M3–M12.
 
 ## Architecture

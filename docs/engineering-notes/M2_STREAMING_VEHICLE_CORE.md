@@ -1,7 +1,7 @@
 # M2 Streaming Vehicle Core — Engineering Reference
 
 **Coverage:** Approved M2.0/M2.1 specification, M2.2A package/API design, M2.2B local implementation and unit-test evidence, and M2.2D node-level ROS integration evidence.\
-**Overall milestone:** v0.2 **In Progress**; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI.
+**Overall milestone:** v0.2 **Implemented** and accepted on 2026-12-28; M2.2D node-level ROS integration verified on macOS and Ubuntu 24.04 CI.
 M1 / v0.1 remains **Implemented / Accepted**.
 
 This reference explains the implemented baseline and its verification limits.
@@ -625,12 +625,12 @@ Paths below are relative to `sts_ws/src/sts_ego_state_cpp/`.
 | M2.2A package/API design | Complete |
 | M2.2B estimator + node | Implemented locally and estimator unit-tested |
 | M2.2D ROS boundary/integration verification | Implemented; 24 cases passed on macOS and Ubuntu 24.04 CI |
-| M2.3B event detection | C++ library verified locally on synthetic inputs. ROS integration Planned |
-| Rolling temporal state | Pending / Planned |
-| M2 / v0.2 Streaming Vehicle Core | **In Progress** |
+| M2.3B event detection | C++ library and ROS node verified on macOS and Ubuntu 24.04 CI with synthetic inputs |
+| M2.4 rolling temporal state | Implemented; verified on macOS and Ubuntu 24.04 CI |
+| M2 / v0.2 Streaming Vehicle Core | **Implemented** |
 
 Documentation-only work through M2.2A created no runtime files. M2.2B was
 separately authorized and now supplies the package and unit evidence.
 This reference consolidation changes documentation only: approved production
 behavior, `EgoState v1`, and M1 evidence are unchanged. Later release milestones
-remain Planned; M2 completion is not claimed.
+remain Planned.

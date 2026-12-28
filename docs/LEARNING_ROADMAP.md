@@ -1,6 +1,6 @@
 # Learning Roadmap
 
-**Status:** M1 foundation learning complete; M2 streaming learning In Progress;
+**Status:** M1 foundation learning complete; M2 streaming lessons delivered;
 later milestone learning remains Planned.
 
 The project is intended to demonstrate understanding as well as produce software.
@@ -26,7 +26,7 @@ Completed-work reference through M1 closure:
 
 ## M2 through M8 — Online scenario intelligence
 
-**In Progress** through the M2.4B window node. See the
+The M2 lessons are complete through M2.4C. M3 is next. See the
 [M2 engineering note](engineering-notes/M2_STREAMING_VEHICLE_CORE.md) and
 [M2.3B hands-on lesson](engineering-notes/M2_3B_LESSON.md), followed by the
 [M2.3C ROS integration lesson](engineering-notes/M2_3C_LESSON.md),

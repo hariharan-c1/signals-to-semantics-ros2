@@ -57,7 +57,7 @@ The authoritative architecture wins until an explicit, reviewed decision changes
 ## Scope and truthfulness
 
 The project is in **Active Development** and the current milestone is
-**v0.2 Streaming Vehicle Core — In Progress**; v0.1 ROS 2 Foundation is
+**v0.2 Streaming Vehicle Core — Implemented**; v0.1 ROS 2 Foundation is also
 **Implemented** and later milestones are **Planned**. Distinguish **Implemented**,
 **In Progress**, and **Planned** in code comments, documentation, tests, and reports.
 Never claim planned functionality is operational without implementation and

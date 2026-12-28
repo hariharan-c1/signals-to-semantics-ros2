@@ -271,7 +271,7 @@ time. The new tests caught each one, and the unchanged copy passed the three los
 | Ego node flips the sign of the acceleration | Caught |
 
 The [task acceptance record](../tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record)
-awaits product owner confirmation.
+was confirmed by the product owner on 2026-12-28.
 
 ## Ubuntu CI
 

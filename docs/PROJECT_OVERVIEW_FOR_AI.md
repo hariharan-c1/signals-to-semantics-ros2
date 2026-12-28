@@ -54,9 +54,7 @@ This describes the target architecture, not the current operational system. Only
 - Repository foundation and architecture/governance documentation.
 - **M1 / v0.1 ROS 2 Foundation:** Jazzy-oriented Pixi/colcon workspace, `sts_interfaces` with `EgoState v1`, a C++ contract publisher, a Python contract subscriber, package tests, and an installed-process cross-language integration test. Verified on macOS and Ubuntu 24.04 CI.
 
-### In Progress
-
-**M2 / v0.2 Streaming Vehicle Core.** The milestone is not complete until rolling history and its acceptance are done.
+**M2 / v0.2 Streaming Vehicle Core.** Accepted by the product owner on 2026-12-28, on synthetic data. See the [acceptance record](tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record) for its limits.
 
 | Step | State |
 | --- | --- |
@@ -65,7 +63,7 @@ This describes the target architecture, not the current operational system. Only
 | M2.3E standstill tolerance | Implemented; verified on macOS and Ubuntu 24.04 CI (five packages, 225 test records, 0 failures, 5 known tooling skips) |
 | M2.4A rolling ego history core and explicit `finish()` | Implemented as a ROS-free library; [verified](engineering-notes/M2_4A_LESSON.md#5-implementation-and-local-results) on macOS and Ubuntu 24.04 CI (six packages, 290 test records, 0 failures, 5 known tooling skips) |
 | M2.4B `ScenarioWindow` message, window ROS node and `finish` service | Implemented; [verified](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results) on macOS and Ubuntu 24.04 CI (six packages, 340 test records, 0 failures, 5 known tooling skips) |
-| M2.4C order, loss and latency through all three nodes | Implemented; [verified](engineering-notes/M2_4C_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (six packages, 352 test records, 0 failures, 5 known tooling skips); v0.2 waits for owner confirmation |
+| M2.4C order, loss and latency through all three nodes | Implemented; [verified](engineering-notes/M2_4C_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (six packages, 352 test records, 0 failures, 5 known tooling skips) |
 
 ### Planned
 
@@ -170,4 +168,4 @@ For work that changes production behavior, first identify the accepted scope and
 
 ## 11. Short instruction to paste into a new AI project
 
-You are helping develop Signals-to-Semantics ROS 2, a ROS 2 scenario-intelligence subsystem extending an existing offline research pipeline. Treat this repository as the source of truth. The current goal, set by the V3 architecture amendment, is to learn ROS 2 by delivering a working online demo at M8: a synthetic cut-in and a negative control, causal event detection, frozen windows, physics-based actor ranking, deterministic evidence, asynchronous cloud reasoning, storage, and retrieval. Thesis ML models are an optional comparison at M9. Before changing production code, follow `AGENTS.md` and read V2 and then V3, the relevant ADRs, interface/QoS/TF contracts, the active task specification, and the milestones. M1 is Implemented and M2 is In Progress: the ego-state node and braking detector, including the M2.3E standstill tolerance, are verified on macOS and Ubuntu 24.04 CI. The M2.4A rolling-history core is verified there too, and its message and node (M2.4B) are Planned. Everything from M3 on is Planned unless repository evidence says otherwise. Preserve the C++ deterministic / Python ML-data boundary, the common `ActorStateArray` interface, causal online semantics, and asynchronous LLM isolation. Do not silently alter contracts or claim planned work is operational. Implement only approved scope, verify meaningful outputs, preserve unrelated changes, and do not commit unless asked.
+You are helping develop Signals-to-Semantics ROS 2, a ROS 2 scenario-intelligence subsystem extending an existing offline research pipeline. Treat this repository as the source of truth. The current goal, set by the V3 architecture amendment, is to learn ROS 2 by delivering a working online demo at M8: a synthetic cut-in and a negative control, causal event detection, frozen windows, physics-based actor ranking, deterministic evidence, asynchronous cloud reasoning, storage, and retrieval. Thesis ML models are an optional comparison at M9. Before changing production code, follow `AGENTS.md` and read V2 and then V3, the relevant ADRs, interface/QoS/TF contracts, the active task specification, and the milestones. M1 and M2 are Implemented: the ego-state node and braking detector, including the M2.3E standstill tolerance, are verified on macOS and Ubuntu 24.04 CI. The M2.4A rolling-history core is verified there too, and so are its message and node (M2.4B) and the whole-chain checks (M2.4C). Everything from M3 on is Planned unless repository evidence says otherwise. Preserve the C++ deterministic / Python ML-data boundary, the common `ActorStateArray` interface, causal online semantics, and asynchronous LLM isolation. Do not silently alter contracts or claim planned work is operational. Implement only approved scope, verify meaningful outputs, preserve unrelated changes, and do not commit unless asked.

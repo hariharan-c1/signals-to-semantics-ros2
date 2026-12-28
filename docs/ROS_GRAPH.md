@@ -3,7 +3,7 @@
 **Status:** Target conceptual graph beyond the Implemented M1 contract exchange.
 M1 implements `sts_contract_publisher_cpp` → `/sts/ego/state` (`EgoState v1`) →
 `sts_contract_subscriber_py`; see the [M1 task](tasks/M1_ROS_FOUNDATION.md).
-M2 / v0.2 is In Progress. `sts_ego_state_cpp` implements the Odometry-to-EgoState
+M2 / v0.2 is Implemented. `sts_ego_state_cpp` implements the Odometry-to-EgoState
 node, with build, pure estimator unit, and M2.2D node-level ROS integration
 evidence on macOS and Ubuntu 24.04 CI. `event_detector` is implemented and its
 two-node path is verified on macOS and Ubuntu 24.04 CI (M2.3C/D). `window_manager` publishes

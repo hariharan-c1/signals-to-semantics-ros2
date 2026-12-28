@@ -3,10 +3,10 @@
 **Status:** M1 / v0.1 is Implemented / Accepted. Local macOS build and runtime
 verification passed, including the M1.4 automated installed-process integration
 test. GitHub Actions `ROS 2 foundation` passed on Ubuntu 24.04, including the
-C++ publisher → Python subscriber integration test. M2 / v0.2 is In Progress:
+C++ publisher → Python subscriber integration test. M2 / v0.2 is Implemented:
 M2.2D node-level ROS integration tests of `ego_state_node` and the M2.3B–E
 `event_detector_node` tests pass on macOS and Ubuntu 24.04 CI, and so do the M2.4A
-window core tests. The M2.4B window node tests pass there too.
+window core tests. The M2.4B window node tests and M2.4C whole-chain tests pass there too.
 
 ## Acceptance philosophy
 

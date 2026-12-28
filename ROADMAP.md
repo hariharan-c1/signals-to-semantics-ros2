@@ -1,7 +1,7 @@
 # Roadmap
 
 **Project status:** Active Development  
-**Current milestone:** v0.2 Streaming Vehicle Core — In Progress
+**Current milestone:** v0.2 Streaming Vehicle Core — Implemented; M3 is next
 
 The [V3 amendment](docs/DESIGN_SESSION_1_V3.md) sets the milestone sequence.
 See [milestones](docs/MILESTONES.md) for acceptance evidence and the current handoff.
@@ -31,15 +31,14 @@ milestone creates no production code or ROS packages.
 - build and basic test foundation
 - CI baseline
 
-## In Progress
-
-### v0.2 — Streaming Vehicle Core — In Progress
+### v0.2 — Streaming Vehicle Core — Implemented
 
 The approved streaming contract and implementation evidence are in the
 [M2 task](docs/tasks/M2_STREAMING_VEHICLE_CORE.md) and
 [engineering note](docs/engineering-notes/M2_STREAMING_VEHICLE_CORE.md).
-`sts_ego_state_cpp` and `sts_event_detector_cpp` are implemented and tested. v0.2 is
-not complete until M2.4 and milestone acceptance are done.
+The product owner accepted v0.2 on 2026-12-28, on synthetic data. The
+[acceptance record](docs/tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record)
+lists what it does not show.
 
 - ego-state processing — implemented; node-level ROS integration verified on macOS and Ubuntu 24.04 CI
 - streaming velocity, acceleration, and jerk — implemented; verified on macOS and Ubuntu 24.04 CI
@@ -48,7 +47,6 @@ not complete until M2.4 and milestone acceptance are done.
 - M2.4A [rolling ego history core](docs/engineering-notes/M2_4A_LESSON.md) — implemented; verified on macOS and Ubuntu 24.04 CI
 - M2.4B [`ScenarioWindow` message and window ROS node](docs/engineering-notes/M2_4B_LESSON.md) — implemented; verified on macOS and Ubuntu 24.04 CI
 - M2.4C [order, loss and latency through all three nodes](docs/engineering-notes/M2_4C_ACCEPTANCE.md) — implemented; verified on macOS and Ubuntu 24.04 CI
-- v0.2 acceptance — pending owner confirmation
 
 ## Planned milestones
 

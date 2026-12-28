@@ -2,7 +2,7 @@
 
 **Project:** Signals-to-Semantics ROS 2  
 **Status:** Active Development  
-**Current milestone:** v0.2 Streaming Vehicle Core — In Progress
+**Current milestone:** v0.2 Streaming Vehicle Core — Implemented; M3 is next
 **Architecture authority:** [V3 amendment](DESIGN_SESSION_1_V3.md) to the [V2 baseline](DESIGN_SESSION_0_V2.md)
 
 ## Purpose
@@ -48,14 +48,15 @@ autonomous-driving stack.
 - v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, `EgoState v1`, C++
   publisher, Python subscriber, cross-language tests, and verified Ubuntu CI;
   see the [M1 acceptance record](tasks/M1_ROS_FOUNDATION.md).
+- v0.2 Streaming Vehicle Core, accepted on 2026-12-28 on synthetic data: the M2.2 ego-state node and M2.3B–E braking detector
+  are verified on macOS and Ubuntu 24.04 CI. The M2.4A rolling-history core is
+  verified there too, and so are the M2.4B window message and node.
+  [M2.4C](engineering-notes/M2_4C_ACCEPTANCE.md) is verified there too. See the
+  [acceptance record](tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record).
 
 ### In Progress
 
-- v0.2 Streaming Vehicle Core: the M2.2 ego-state node and M2.3B–E braking detector
-  are verified on macOS and Ubuntu 24.04 CI. The M2.4A rolling-history core is
-  verified there too, and so are the M2.4B window message and node.
-  [M2.4C](engineering-notes/M2_4C_ACCEPTANCE.md) is verified there too. Owner acceptance of
-  v0.2 is pending. See the [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
+- None. M3 starts with its own lesson and approval.
 
 ### Planned
 
