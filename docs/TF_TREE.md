@@ -1,6 +1,7 @@
 # TF Tree
 
-**Status:** Planned conceptual TF model; no transforms are implemented yet.
+**Status:** Planned conceptual TF model; no transforms are implemented yet. The origin of
+`base_link` is approved since 2026-12-31 (M3).
 
 ## Approved conceptual tree
 
@@ -31,6 +32,16 @@ message expectations, or the normalized calculation frame.
 - Missing, stale, or unavailable transforms must be handled explicitly rather than
   silently treating coordinates as if they share a frame.
 
+## base_link origin
+
+Approved on 2026-12-31 with the [M3 lesson](engineering-notes/M3_LESSON.md#where-exactly-is-our-car).
+The origin is on the ground below the middle of the **rear axle**. The axes follow the ROS
+convention: x forward, y left, z up. The synthetic ego vehicle reaches 3.75 m forward and
+0.75 m back from there.
+
+Actors in `ActorStateArray` are described in this frame, so `base_link` is the normalized
+frame for distances to other road users.
+
 ## Expected frame roles
 
 - `map`: conceptual global frame at the top of the initial tree.
@@ -41,9 +52,9 @@ message expectations, or the normalized calculation frame.
 - `lidar_link`: LiDAR sensor frame.
 - `imu_link`: IMU sensor frame.
 
-The descriptions above state conceptual roles only. Exact origins, orientation
-conventions, static extrinsics, transform authority, and whether a risk computation
-uses `base_link`, `odom`, or another approved normalized frame must be specified and
+Apart from `base_link`, the descriptions above state conceptual roles only. Other exact
+origins, orientation conventions, static extrinsics, transform authority, and any
+other frame that a risk computation uses must be specified and
 tested before implementation.
 
 ## Validation plan

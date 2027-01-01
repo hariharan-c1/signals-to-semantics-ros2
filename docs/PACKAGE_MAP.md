@@ -17,8 +17,9 @@ contract-verification support packages, not production ego processing. See the
 
 The ego package contains `EgoKinematicsEstimator` and `EgoStateNode`. The detector
 package contains `BrakingDetector` and `EventDetectorNode`. The window package contains
-the `WindowManager` library without a node. Their evidence does not establish acceptance
-of the complete streaming path.
+`WindowManager` and `WindowManagerNode`. The whole path through these three nodes was
+accepted with v0.2 on synthetic data; see the
+[acceptance record](tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record).
 
 The package names come from the approved architecture. “Primary implementation” is
 derived from the approved C++/Python boundary; entries marked “To be decided” do not
@@ -26,7 +27,8 @@ yet have an approved language or executable layout.
 
 | Package | Intended responsibility | Primary implementation | Earliest roadmap stage | Status |
 | --- | --- | --- | --- | --- |
-| `sts_interfaces` | Scenario-specific ROS message definitions | ROS interface definitions | v0.1 | Implemented: `EgoState v1`, `BrakeEvent v1`; other schemas Planned |
+| `sts_interfaces` | Scenario-specific ROS message definitions | ROS interface definitions | v0.1 | Implemented: `EgoState v1`, `BrakeEvent v1`, `ScenarioWindow v1` and the `FinishInput` service; `ActorState v1` and `ActorStateArray v1` tested locally (M3); other schemas Planned |
+| `sts_synthetic_source` | Play synthetic scenes as ego odometry and actor states | Python / `rclpy` | M3 | In Progress; built and [tested locally](engineering-notes/M3_ACCEPTANCE.md) on macOS |
 | `sts_bringup` | System launch and integration entry points | To be decided | v0.1 foundation, expanded later | Planned |
 | `sts_replay` | Recorded-scenario and rosbag2 replay support | To be decided | M4 | Planned |
 | `sts_carla_adapter` | Convert CARLA data, including GT actors, to common ROS interfaces | To be decided | M11 | Planned |
@@ -58,8 +60,8 @@ synthetic sources / replay / simulator adapters / perception
 ```
 
 The [V3 amendment](DESIGN_SESSION_1_V3.md) defers learned ranking to M9.
-Package ownership for new synthetic and Gazebo sources and physical ranking
-will be set in their task contracts. S5 enriches the physical record asynchronously.
+`sts_synthetic_source` owns the synthetic scenes. Package ownership for Gazebo sources
+and physical ranking will be set in their task contracts. S5 enriches the physical record asynchronously.
 
 Shared message contracts should prevent downstream packages from importing CARLA
 types or binding directly to a specific actor provider. Exact package dependencies,

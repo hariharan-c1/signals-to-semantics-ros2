@@ -1,8 +1,8 @@
 # Milestones
 
 **Project status:** Active Development  
-**Current milestone:** v0.2 Streaming Vehicle Core — Implemented; M3 is next\
-**Next planned milestone:** M3 synthetic environment
+**Current milestone:** M3 synthetic environment — In Progress (built locally, awaiting review); v0.2 is Implemented\
+**Next planned milestone:** M4 launch, rosbag2 replay, TF2 and RViz2
 
 The milestone states distinguish repository evidence from architectural intent.
 
@@ -10,7 +10,7 @@ The milestone states distinguish repository evidence from architectural intent.
 
 | Item | Status |
 | --- | --- |
-| Active agent | Claude Code since 2026-12-28, after Codex built and reviewed M2.4C. The product owner alternates between Claude Code and Codex depending on available usage, in this same folder and branch. One agent works at a time. Before starting, re-read this table and run `git status` and `git diff`. Preserve the other agent's uncommitted work. Update this table at each step so that either agent can continue. |
+| Active agent | Claude Code since 2027-01-01, after Codex completed a read-only M3 code review. No implementation task is running. The product owner alternates between Claude Code and Codex depending on available usage, in this same folder and branch. One agent works at a time. Before starting, re-read this table and run `git status` and `git diff`. Preserve the other agent's uncommitted work. Update this table at each step so that either agent can continue. |
 | Owner | ROS 2 · Lessons and approvals. M2.3E passed [independent local review](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#independent-review). M2.4C is the latest published and Ubuntu CI-verified baseline. |
 | M2.3E local evidence | [Signed standstill amendment](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md#local-stop-and-parked-evidence). Eleven required read-only startup probes including 0.10 m/s signed tolerance. Four clean stops produced one candidate each over installed DDS. Paired independent replication covered and localized 5,400/5,400 stops at .10 and 5,049/5,400 at zero. Zero candidates on 200 parked controls per tolerance. All 239 existing candidates agreed on 324 drives. |
 | M2.3E regression | Five packages built, 225 test records, zero failures or errors and five earlier cppcheck skips. Detector 115 records with no skips. All three 20 Hz reference runs delivered 201/201 with three exact candidates each and pooled p95/max 28.960 ms. A 100 Hz stress run missed one observation at each monitor and a 500 Hz burst accepted 2,028/5,001 at the detector. |
@@ -34,7 +34,9 @@ The milestone states distinguish repository evidence from architectural intent.
 | Approved M2.3E scope | Implement and verify the [standstill tolerance contract](engineering-notes/M2_3E_STANDSTILL_TOLERANCE.md) locally, with inclusive 0.10 m/s development tolerance, signed evidence, mandatory read-only startup parameter, probe, installed-node, paired stops, parked controls and regressions. Preserve existing message types, QoS, ego producer and braking qualification. |
 | Approved M2.4A scope | On 2026-12-25 the product owner approved the [M2.4A core contract](engineering-notes/M2_4A_LESSON.md) with three [amendments](engineering-notes/M2_4A_LESSON.md#approved-amendments). Build `sts_window_manager_cpp` locally as a ROS-free C++ core with tests. No ROS node, message, commit or CI change is included. |
 | Approved M2.4B scope | On 2026-12-27 the product owner approved the complete [M2.4B contract](engineering-notes/M2_4B_LESSON.md): `ScenarioWindow v1`, the `finish` service, QoS, the window ROS node with tests, and the restart rule that amends M2.4A. Local work only. Committing and pushing need a separate approval. |
-| Active work | M2.4A/B independent review complete. M2.4C is published as `bac64a8`, reviewed, and verified on macOS and Ubuntu 24.04 CI. On 2026-12-28 Claude Code [repeated all tests and measurements](engineering-notes/M2_4C_ACCEPTANCE.md#repeat-on-the-final-build), because the first measurements were taken before the final node build. All limits passed. No code was changed. |
+| Approved M3 scope | On 2026-12-31 the product owner approved the complete [M3 lesson](engineering-notes/M3_LESSON.md), including the 3 s lane change and no uncertainty values in version 1. Local work only. Committing and pushing need a separate approval. |
+| M3 local evidence | [Results](engineering-notes/M3_ACCEPTANCE.md), macOS arm64, 2026-12-31. All three scenes give the approved answers exactly through the installed M2 nodes. First run: seven packages built, 435 test records, zero failures or errors, five earlier tooling skips. Ten of ten deliberate faults caught. **One of nine measured 20 Hz runs missed the zero-loss limit:** the ego node paused for about 0.7 s twice and 3 of 241 odometry samples were lost and reported. The other limits passed, longest window delay 7.6 ms. Why the node paused is unknown. No Ubuntu run yet. |
+| Active work | M3 is built and tested by Claude Code on `feat/synthetic-cut-in` and reviewed by Codex. The Ubuntu run is pending. Last completed in M2: M2.4A/B independent review complete. M2.4C is published as `bac64a8`, reviewed, and verified on macOS and Ubuntu 24.04 CI. On 2026-12-28 Claude Code [repeated all tests and measurements](engineering-notes/M2_4C_ACCEPTANCE.md#repeat-on-the-final-build), because the first measurements were taken before the final node build. All limits passed. No code was changed. |
 | M2.4C local evidence | [Protocol, evidence and reproduction](engineering-notes/M2_4C_ACCEPTANCE.md). Seven 20 Hz graphs delivered every observation and 21 matching windows with p95 8.070 ms and max 12.810 ms on the final build. Endurance matched 138 windows over 12,001 observations. At 100 Hz one of 1,301 observations was lost. Bursts at 500 Hz lost 3,111 before ego and one more before detection. All warning counts matched. Six packages built, 352 current records, zero failures or errors, five earlier tooling skips. The new tests caught five of five deliberate faults. See the [acceptance record](tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record). |
 | M2.4C Ubuntu CI | [Run 52293169374](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52293169374) passed on Ubuntu 24.04 on 2026-12-28 for `bac64a8`: six packages built, 352 test records, zero errors or failures, 5 earlier tooling skips. All five whole-chain cases passed. The delay limits are measured on macOS only. |
 | Independent M2.4A/B review | Lessons checked retention and gap boundaries, decision stamps, event identity, restart, closure, QoS and finish against the approved rules. The installed probe matched the Python definition on 7,500 sequences, 43,470 windows and 5,910 restarts. On 324 drives all 239 candidates matched under four delivery orders (181 complete, 58 missing start). The installed window suite passed 39/39 over UDP including restart and finish. No blocking finding. Finish still depends on the replay driver waiting for the detector, and complete allows short missing spans. |
@@ -45,8 +47,13 @@ The milestone states distinguish repository evidence from architectural intent.
 | M2.4B Ubuntu CI | [Run 52103128973](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52103128973) passed on Ubuntu 24.04 on 2026-12-27 for `f0c3f96`: six packages built, 340 test records, zero errors or failures, 5 earlier tooling skips. All 39 window node test cases passed, including the pause and the detector restart. |
 | ROS test reliability | One detector test failed once in the full runs of 2026-12-25. The tests, not the nodes, were at fault: they sent the first sample before the two nodes had found each other. They now check both links first. A second, rarer cause is a [shared-memory fault in Fast DDS 2.14.6](TESTING.md#ros-test-start-up-and-isolation) that can silently disconnect two nodes. The detector tests use UDP only for that reason, and CI uses it for every ROS test. The nodes themselves still use the default. Decide the transport for real runs when M4 adds launch files. |
 | v0.2 acceptance | The product owner confirmed v0.2 on 2026-12-28 for the scope and limits in the [acceptance record](tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record). |
-| Next decision | The product owner merges the v0.2 pull request into `main`, using a merge commit so that the commit IDs in these documents stay valid. Then start the M3 lesson. M3 implementation needs its own approval. |
-| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Implementation commit `1880956` and documentation-only CI record `a54b7e4` pushed to GitHub. Implementation verified by local acceptance and Ubuntu CI. On 2026-12-25 the product owner approved publishing M2.3E (`fe2dff8`) and the V3 document alignment. Both are pushed and Ubuntu CI passed. On the same day the product owner approved publishing M2.4A with the detector test fix (`c11fbb9`, `e2303bd`) and the extended Ubuntu checks (`a679712`). On 2026-12-27 the product owner approved publishing M2.4B (`f0c3f96`). On 2026-12-28 the product owner approved publishing M2.4C (`bac64a8`), confirmed v0.2 and approved opening the pull request into `main`. |
+| v0.2 merge | The product owner merged [pull request 2](https://github.com/hariharan-c1/signals-to-semantics-ros2/pull/2) into `main` on 2026-12-28 as merge commit `416d360`, which carries the tag `v0.2.0`. [Run 52308401448](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52308401448) passed on Ubuntu 24.04 for that commit. |
+| M3 decisions so far | On 2026-12-28 the product owner decided that our car brakes after the cut-in and that M3 has three scenes: cut-in, quiet road, and braking without a cut-in. |
+| Independent M3 review | Codex reran 45 motion, installed-node and chain pytest cases successfully. A fresh nine-drive UDP measurement delivered 2,169/2,169 samples on each measured link, 2,169 actor lists, six matching complete windows, zero quiet-road events and a 5.916 ms maximum after the closing sample. The original three lost odometry samples remain part of the evidence. In a separate controlled cut-in, removing actor observation 80 from the test receiver before validation still gave a passing result with 240/241 actors. The measurement reports the count but omits both-stream completeness from its pass condition. |
+| M3 after the review | On 2027-01-01 Claude Code confirmed the finding and [corrected it](engineering-notes/M3_ACCEPTANCE.md#review-and-repeat). A run now passes only when both recorded streams are complete, and 12 new test cases guard that. The new package has 98 test records without failures, 450 in total. The nine drives were repeated once and **missed the zero-loss limit again**: 2,168 of 2,169 odometry samples. A 0.27 s pause of the ego node overflowed its queue of five. All other limits passed. |
+| M3 open target | **Zero odometry loss at 20 Hz is not met.** On 2027-01-01 the product owner accepted the [documented loss](engineering-notes/M3_ACCEPTANCE.md#review-and-repeat) as a temporary limitation for the M3 synthetic demo. Revisit it first in M4, under recording load. |
+| Next decision | After the Ubuntu result for M3 the product owner decides about merging. M4 then starts with its own lesson: first the odometry queue, then the start order of source, nodes and recorder. |
+| Publication | Product owner approved publishing through M2.3D on `feat/streaming-vehicle-core`. Implementation commit `1880956` and documentation-only CI record `a54b7e4` pushed to GitHub. Implementation verified by local acceptance and Ubuntu CI. On 2026-12-25 the product owner approved publishing M2.3E (`fe2dff8`) and the V3 document alignment. Both are pushed and Ubuntu CI passed. On the same day the product owner approved publishing M2.4A with the detector test fix (`c11fbb9`, `e2303bd`) and the extended Ubuntu checks (`a679712`). On 2026-12-27 the product owner approved publishing M2.4B (`f0c3f96`). On 2026-12-28 the product owner approved publishing M2.4C (`bac64a8`), confirmed v0.2 and approved opening the pull request into `main`, which is now merged. On 2027-01-01 the product owner approved committing the reviewed M3 files and pushing them to `feat/synthetic-cut-in` for the Ubuntu checks. Merging needs a separate decision. |
 
 ## Implemented
 
@@ -99,7 +106,11 @@ The execution contract is
 
 ## In Progress
 
-None.
+### M3 — Synthetic environment
+
+Built and tested locally on macOS and reviewed. See the [lesson](engineering-notes/M3_LESSON.md)
+and the [results](engineering-notes/M3_ACCEPTANCE.md). Open: the Ubuntu run, the
+merge decision and the missed zero-loss target, which moves to the start of M4.
 
 ## Planned
 
@@ -107,7 +118,6 @@ The [V3 roadmap](../ROADMAP.md) uses milestone identifiers for future work.
 
 | Milestone | Outcome |
 | --- | --- |
-| M3 | Lightweight synthetic driving environment |
 | M4 | Launch, rosbag2 replay, TF2 and RViz2 |
 | M5 | Physical risk and actor relevance ranking |
 | M6 | Deterministic evidence and asynchronous cloud reasoning |

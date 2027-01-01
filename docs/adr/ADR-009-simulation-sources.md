@@ -2,7 +2,7 @@
 
 - **Status:** Accepted by the product owner
 - **Decision scope:** Simulation sources and development sequence
-- **Implementation status:** Planned
+- **Implementation status:** M3 synthetic source built and tested locally on macOS on 2026-12-31; later sources Planned
 - **Authority:** [Architecture V3](../DESIGN_SESSION_1_V3.md)
 
 ## Context

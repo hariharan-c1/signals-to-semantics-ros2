@@ -805,4 +805,4 @@ default transport performance and real-time guarantees remain open.
 - [x] [Independent M2.4C review](../engineering-notes/M2_4C_ACCEPTANCE.md#independent-review).
 - [x] Automatic checks on Ubuntu 24.04: [run 52293169374](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/52293169374) for `bac64a8`.
 - [x] Product owner confirmation of v0.2 on 2026-12-28, for the scope and limits above.
-  The product owner merges the pull request into `main`.
+  The product owner merged the pull request into `main` the same day (`416d360`).

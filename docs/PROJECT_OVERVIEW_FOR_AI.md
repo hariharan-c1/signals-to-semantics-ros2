@@ -65,9 +65,13 @@ This describes the target architecture, not the current operational system. Only
 | M2.4B `ScenarioWindow` message, window ROS node and `finish` service | Implemented; [verified](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results) on macOS and Ubuntu 24.04 CI (six packages, 340 test records, 0 failures, 5 known tooling skips) |
 | M2.4C order, loss and latency through all three nodes | Implemented; [verified](engineering-notes/M2_4C_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (six packages, 352 test records, 0 failures, 5 known tooling skips) |
 
+### In Progress
+
+M3 synthetic environment: built and [tested locally](engineering-notes/M3_ACCEPTANCE.md) on macOS (seven packages, 450 test records, 0 failures, 5 known tooling skips). Two sets of nine measured runs each had one run that missed the zero-loss limit. Not yet run on Ubuntu or accepted.
+
 ### Planned
 
-M3 synthetic environment · M4 launch, rosbag2, TF2, RViz2 · M5 physical risk and ranking · M6 evidence and asynchronous reasoning · M7 storage and retrieval · M8 online MVP acceptance · M9 optional ML and thesis comparison · M10 Gazebo · M11 CARLA, perception and tracking on Linux/NVIDIA · M12 advanced AI, evaluation and portfolio release.
+M4 launch, rosbag2, TF2, RViz2 · M5 physical risk and ranking · M6 evidence and asynchronous reasoning · M7 storage and retrieval · M8 online MVP acceptance · M9 optional ML and thesis comparison · M10 Gazebo · M11 CARLA, perception and tracking on Linux/NVIDIA · M12 advanced AI, evaluation and portfolio release.
 
 Do not describe the target pipeline, planned interfaces, or roadmap items as operational. See [`MILESTONES.md`](MILESTONES.md) for current status.
 
