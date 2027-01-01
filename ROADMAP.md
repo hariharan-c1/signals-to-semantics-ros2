@@ -50,9 +50,10 @@ lists what it does not show.
 
 ### M3 — Synthetic environment — In Progress
 
-- `ActorState v1` and `ActorStateArray v1` — built and tested locally on macOS
-- a source node with a cut-in and two control scenes — built and tested locally on macOS
+- `ActorState v1` and `ActorStateArray v1` — verified on macOS and Ubuntu 24.04 CI
+- a source node with a cut-in and two control scenes — verified on macOS and Ubuntu 24.04 CI
 
+The target of zero odometry loss at 20 Hz is not met and moves to the start of M4.
 See the [lesson](docs/engineering-notes/M3_LESSON.md) and the
 [results](docs/engineering-notes/M3_ACCEPTANCE.md).
 

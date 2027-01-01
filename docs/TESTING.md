@@ -189,7 +189,7 @@ separately on macOS and are not part of CI. See the
 
 ## M3 synthetic scene tests
 
-**Status:** Implemented; run locally on macOS. The Ubuntu run is pending.
+**Status:** Implemented; verified on macOS and Ubuntu 24.04 CI.
 
 `sts_synthetic_source` checks its motion against separately derived numbers, the installed
 node on its own, and a C++ reader for the Python actor lists. `test_scene_chain.py` records

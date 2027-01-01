@@ -67,7 +67,7 @@ This describes the target architecture, not the current operational system. Only
 
 ### In Progress
 
-M3 synthetic environment: built and [tested locally](engineering-notes/M3_ACCEPTANCE.md) on macOS (seven packages, 450 test records, 0 failures, 5 known tooling skips). Two sets of nine measured runs each had one run that missed the zero-loss limit. Not yet run on Ubuntu or accepted.
+M3 synthetic environment: [verified](engineering-notes/M3_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (seven packages, 450 test records, 0 failures, 5 known tooling skips). Two sets of nine measured runs each had one run that missed the zero-loss limit. The owner accepted this temporarily and M4 revisits it first. Merging is still open.
 
 ### Planned
 

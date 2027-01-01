@@ -47,8 +47,8 @@ fit.
 | Interface | Scenario-specific purpose | Status |
 | --- | --- | --- |
 | `EgoState` | Normalized ego state for downstream processing | **Implemented and cross-language verified** (v1) |
-| `ActorState` | One normalized tracked or ground-truth actor state | Implemented and tested locally on macOS (v1, M3); Ubuntu run pending |
-| `ActorStateArray` | Common actor-provider boundary | Implemented and tested locally on macOS (v1, M3); Ubuntu run pending |
+| `ActorState` | One normalized tracked or ground-truth actor state | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M3) |
+| `ActorStateArray` | Common actor-provider boundary | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M3) |
 | `ActorRisk` | Risk quantities for one actor | Planned; schema not approved |
 | `ActorRiskArray` | Actor-relative risk output collection | Planned; schema not approved |
 | `BrakeEvent` | Duration-qualified braking candidate and velocity evidence | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
@@ -285,7 +285,7 @@ after the last sample, because the detector may still be working.
 ## ActorStateArray v1 and ActorState v1 approved contract
 
 **Status:** Approved by the product owner on 2026-12-31. Implemented and tested between
-Python and C++ on macOS the same day; the Ubuntu run is pending. See the
+Python and C++ on macOS the same day and on Ubuntu 24.04 CI on 2027-01-01. See the
 [approved lesson](engineering-notes/M3_LESSON.md#3-proposed-messages-actorstate-v1-and-actorstatearray-v1)
 and [QoS](QOS.md#approved-m3-source-endpoints).
 Topic: `/sts/actors/tracked`. Type: `sts_interfaces/msg/ActorStateArray`.
@@ -340,7 +340,7 @@ Every provider, synthetic, ground-truth or perception, publishes this same messa
 | Topic | Intended payload | Status |
 | --- | --- | --- |
 | `/sts/ego/state` | `sts_interfaces/EgoState` | **Implemented and cross-language verified** (v1) |
-| `/sts/actors/tracked` | `sts_interfaces/ActorStateArray` | Implemented and tested locally on macOS (v1, M3); Ubuntu run pending |
+| `/sts/actors/tracked` | `sts_interfaces/ActorStateArray` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M3) |
 | `/sts/risk/actors` | `ActorRiskArray` | Planned |
 | `/sts/events/braking` | `sts_interfaces/BrakeEvent` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
 | `/sts/scenario/window` | `sts_interfaces/ScenarioWindow` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.4B) |

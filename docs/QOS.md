@@ -26,7 +26,7 @@ selected blindly or copied across every topic.
 | `/vehicle/odometry` subscription | Timely streaming state; freshness | KEEP_LAST; depth 5; BEST_EFFORT; VOLATILE; remaining policies default | Implemented in M2.2B; M2.2D compatibility tests passed on macOS and Ubuntu 24.04 CI |
 | `/tf` and `/tf_static` | Transform correctness | Follow established TF2 semantics | Validation with chosen ROS 2 deployment |
 | `/sts/ego/state` | Timely normalized ego state | Reliable; Keep Last; depth 10; Volatile | None for M1: implementation and cross-language compatibility verified on macOS and Ubuntu CI |
-| `/sts/actors/tracked` publication | Timely world model | Reliable; Keep Last; depth 10; Volatile | Approved and tested locally on macOS (M3). Review the depth at M4 with recordings |
+| `/sts/actors/tracked` publication | Timely world model | Reliable; Keep Last; depth 10; Volatile | Approved and verified on macOS and Ubuntu 24.04 CI (M3). Review the depth at M4 with recordings |
 | Actor risk | Timely physical output | To be specified | Reliability, depth, and overload behavior |
 | `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C/D DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
 | Frozen scenario windows | Delivery | Reliable; Keep Last; depth 16; Transient Local | M2.4B DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Decision scope:** Actor-state providers
-- **Implementation status:** `ActorStateArray v1` built and tested locally on macOS on 2026-12-31. The M3 synthetic source is the first provider under [ADR-009](ADR-009-simulation-sources.md); CARLA and perception follow at M11
+- **Implementation status:** `ActorStateArray v1` implemented and verified on macOS and Ubuntu 24.04 CI on 2027-01-01. The M3 synthetic source is the first provider under [ADR-009](ADR-009-simulation-sources.md); CARLA and perception follow at M11
 - **Authority:** [`../DESIGN_SESSION_0_V2.md`](../DESIGN_SESSION_0_V2.md)
 
 ## Context

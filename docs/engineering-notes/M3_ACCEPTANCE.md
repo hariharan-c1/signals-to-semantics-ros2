@@ -2,7 +2,7 @@
 
 **Status:** Built and tested on macOS arm64 on 2026-12-31 by Claude Code, under the approved
 [M3 lesson](M3_LESSON.md), and reviewed by Codex the same day. Corrected and measured again
-on 2027-01-01. Publishing was approved that day; the Ubuntu run is pending.
+on 2027-01-01. Published that day as `9c9c73f` and [verified on Ubuntu](#ubuntu).
 **Both of our own measurements missed the zero-loss limit in one of nine runs**, see
 [below](#the-missed-limit) and [the repeat](#review-and-repeat).
 
@@ -119,6 +119,15 @@ the node pauses is still unknown.
 a temporary limitation for the M3 synthetic demo. The zero-loss target stays open and counts
 as missed. It is the first item of M4, to be tested under recording load.
 
+## Ubuntu
+
+[Run 53135173050](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/53135173050)
+passed on Ubuntu 24.04 on 2027-01-01 for `9c9c73f`: seven packages built, 450 test records,
+zero errors or failures, 5 earlier tooling skips. All three scenes gave the approved answers.
+
+CI does not run the nine measured drives. Its direct-connection test allows reported losses,
+and the log does not show whether any occurred. The zero-loss target therefore stays open.
+
 ## Points for M4
 
 1. **Odometry queue and the missed zero-loss target. This comes first.** Choose the size while
@@ -151,7 +160,7 @@ as missed. It is the first item of M4, to be tested under recording load.
   message numbers prove a loss on the way.
 - The motion is ideal. There is no noise, no curve and only one other car.
 - The brake is scripted, so nothing here shows that the cut-in caused it.
-- Ubuntu evidence follows only after publishing.
+- The zero-loss and delay limits are measured on macOS only.
 
 ## Try it
 

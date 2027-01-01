@@ -52,7 +52,7 @@ V3 replaced V2's release order (V2 section 26):
 | M9 | Optional lightweight ML and thesis S1/S2/S3 comparison |
 | M10–M12 | Gazebo; CARLA and perception on Linux/NVIDIA; advanced AI and release |
 
-**Status as of 2026-12-28.** The live status is the current handoff in
+**Status as of 2027-01-01.** The live status is the current handoff in
 `docs/MILESTONES.md`; trust it over this summary.
 
 - **Implemented:** M1 and M2 (v0.2, accepted by the owner on 2026-12-28 on synthetic
@@ -61,7 +61,8 @@ V3 replaced V2's release order (V2 section 26):
   message and window ROS node (M2.4B) are verified there too. M2.4C (loss
   warnings and whole-chain tests) is verified on macOS and Ubuntu CI.
 - **In Progress:** M3. The synthetic source, its three scenes and the actor messages are
-  built and tested locally on macOS, but not on Ubuntu and not yet accepted. See the
+  verified on macOS and Ubuntu 24.04 CI. The target of zero odometry loss at 20 Hz is **not met**; the
+  owner accepted this temporarily, and M4 revisits it first. Merging is still open. See the
   [results](docs/engineering-notes/M3_ACCEPTANCE.md).
 - **Planned:** M4–M12.
 
