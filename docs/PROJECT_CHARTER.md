@@ -2,7 +2,7 @@
 
 **Project:** Signals-to-Semantics ROS 2  
 **Status:** Active Development  
-**Current milestone:** v0.2 Streaming Vehicle Core — Implemented; M3 is next
+**Current milestone:** M3 synthetic environment — In Progress; v0.2 Streaming Vehicle Core is Implemented
 **Architecture authority:** [V3 amendment](DESIGN_SESSION_1_V3.md) to the [V2 baseline](DESIGN_SESSION_0_V2.md)
 
 ## Purpose

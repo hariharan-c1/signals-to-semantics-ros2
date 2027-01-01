@@ -1,7 +1,7 @@
 # Roadmap
 
 **Project status:** Active Development  
-**Current milestone:** v0.2 Streaming Vehicle Core — Implemented; M3 is next
+**Current milestone:** M3 synthetic environment — In Progress; v0.2 Streaming Vehicle Core is Implemented
 
 The [V3 amendment](docs/DESIGN_SESSION_1_V3.md) sets the milestone sequence.
 See [milestones](docs/MILESTONES.md) for acceptance evidence and the current handoff.
@@ -48,12 +48,20 @@ lists what it does not show.
 - M2.4B [`ScenarioWindow` message and window ROS node](docs/engineering-notes/M2_4B_LESSON.md) — implemented; verified on macOS and Ubuntu 24.04 CI
 - M2.4C [order, loss and latency through all three nodes](docs/engineering-notes/M2_4C_ACCEPTANCE.md) — implemented; verified on macOS and Ubuntu 24.04 CI
 
+### M3 — Synthetic environment — In Progress
+
+- `ActorState v1` and `ActorStateArray v1` — verified on macOS and Ubuntu 24.04 CI
+- a source node with a cut-in and two control scenes — verified on macOS and Ubuntu 24.04 CI
+
+The target of zero odometry loss at 20 Hz is not met and moves to the start of M4.
+See the [lesson](docs/engineering-notes/M3_LESSON.md) and the
+[results](docs/engineering-notes/M3_ACCEPTANCE.md).
+
 ## Planned milestones
 
 | Stage | Demonstration |
 | --- | --- |
-| M3 | A lightweight synthetic environment streams a vehicle cut-in and a control scenario. Expected answers stay in the test harness. |
-| M4 | One launch starts the graph. Use TF2 to check frames, rosbag2 to replay the same inputs and RViz2 to inspect motion. |
+| M4 | First settle the [missed zero-loss target](docs/engineering-notes/M3_ACCEPTANCE.md#points-for-m4) for odometry under recording load. One launch starts the graph. Use TF2 to check frames, rosbag2 to replay the same inputs and RViz2 to inspect motion. |
 | M5 | Rank actors by physical relevance using time-aligned motion and geometry. Show when TTC is inapplicable. |
 | M6 | Link explanations to frozen evidence. Keep physical outputs available during cloud delays and failures. |
 | M7 | Store scenarios and retrieve their measurements and semantic results by identity and query. |

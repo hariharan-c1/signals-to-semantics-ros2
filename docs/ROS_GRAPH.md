@@ -7,7 +7,9 @@ M2 / v0.2 is Implemented. `sts_ego_state_cpp` implements the Odometry-to-EgoStat
 node, with build, pure estimator unit, and M2.2D node-level ROS integration
 evidence on macOS and Ubuntu 24.04 CI. `event_detector` is implemented and its
 two-node path is verified on macOS and Ubuntu 24.04 CI (M2.3C/D). `window_manager` publishes
-`/sts/scenario/window` from ego states and braking events and is verified on macOS and Ubuntu 24.04 CI (M2.4B). Other production nodes remain Planned. See the
+`/sts/scenario/window` from ego states and braking events and is verified on macOS and Ubuntu 24.04 CI (M2.4B). `synthetic_source` publishes
+`/vehicle/odometry` and `/sts/actors/tracked`, verified on macOS and Ubuntu 24.04 CI (M3). Other
+production nodes remain Planned. See the
 [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 
 The graph below describes target functional boundaries and topics. The M2 task

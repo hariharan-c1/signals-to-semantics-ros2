@@ -2,9 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Scope: this file describes feat/streaming-vehicle-core. The default main
-branch contains the M2 packages (sts_ego_state_cpp, sts_event_detector_cpp,
-sts_window_manager_cpp) only after the v0.2 pull request is merged.
+Scope: this file describes `main` since v0.2, which was merged on 2026-12-28 and contains
+the M2 packages (sts_ego_state_cpp, sts_event_detector_cpp, sts_window_manager_cpp).
 
 @AGENTS.md
 
@@ -53,7 +52,7 @@ V3 replaced V2's release order (V2 section 26):
 | M9 | Optional lightweight ML and thesis S1/S2/S3 comparison |
 | M10–M12 | Gazebo; CARLA and perception on Linux/NVIDIA; advanced AI and release |
 
-**Status as of 2026-12-28.** The live status is the current handoff in
+**Status as of 2027-01-01.** The live status is the current handoff in
 `docs/MILESTONES.md`; trust it over this summary.
 
 - **Implemented:** M1 and M2 (v0.2, accepted by the owner on 2026-12-28 on synthetic
@@ -61,13 +60,16 @@ V3 replaced V2's release order (V2 section 26):
   rolling-history core (M2.4A) are verified on macOS and Ubuntu CI. The `ScenarioWindow`
   message and window ROS node (M2.4B) are verified there too. M2.4C (loss
   warnings and whole-chain tests) is verified on macOS and Ubuntu CI.
-- **In Progress:** none.
-- **Planned:** M3–M12.
+- **In Progress:** M3. The synthetic source, its three scenes and the actor messages are
+  verified on macOS and Ubuntu 24.04 CI. The target of zero odometry loss at 20 Hz is **not met**; the
+  owner accepted this temporarily, and M4 revisits it first. Merging is still open. See the
+  [results](docs/engineering-notes/M3_ACCEPTANCE.md).
+- **Planned:** M4–M12.
 
 ## Architecture
 
-The target flow is mostly **Planned**. Only the ego-state, braking-detector and window
-nodes exist so far:
+The target flow is mostly **Planned**. Only the synthetic source and the ego-state,
+braking-detector and window nodes exist so far:
 
 ```text
 synthetic source (M3) / rosbag2 replay (M4) / later Gazebo and CARLA adapters
@@ -109,6 +111,19 @@ Invariants that span many files and must not be changed silently (the full rules
 | `sts_ego_state_cpp` | Production M2 node `ego_state` (executable `ego_state_node`): `/vehicle/odometry` (`nav_msgs/Odometry`, SensorDataQoS: BEST_EFFORT, depth 5) → `/sts/ego/state` (RELIABLE, KEEP_LAST 10, VOLATILE). |
 | `sts_event_detector_cpp` | Production M2 node `event_detector` (executable `event_detector_node`): `/sts/ego/state` → `/sts/events/braking` (`BrakeEvent`). Both endpoints are RELIABLE, KEEP_LAST 10, VOLATILE. |
 | `sts_window_manager_cpp` | Production M2 node `window_manager` (executable `window_manager_node`): `/sts/ego/state` (depth 100) and `/sts/events/braking` (depth 10) → `/sts/scenario/window` (`ScenarioWindow`, RELIABLE, KEEP_LAST 16, TRANSIENT_LOCAL), plus the service `/window_manager/finish`. |
+
+`sts_synthetic_source` (M3) plays one scene and exits. Node `synthetic_source` (executable
+`synthetic_source_node`, Python) → `/vehicle/odometry` and `/sts/actors/tracked`
+(`ActorStateArray`), both RELIABLE, KEEP_LAST 10, VOLATILE:
+
+- `scene.py` holds the motion without ROS. `config/*.yaml` holds one file per scene. All
+  eleven settings are required, read-only doubles.
+- Both messages of a step carry the same stamp: start time plus exact 50 ms steps.
+- Actor positions are in `base_link` (rear axle, on the ground). Actor velocity is over
+  ground, **not** relative to us.
+- The node never publishes the scene name or the expected answer.
+- Do not call `/window_manager/finish` between two scenes.
+- Contracts and results: `docs/engineering-notes/M3_LESSON.md` and `M3_ACCEPTANCE.md`.
 
 In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 
@@ -171,20 +186,20 @@ In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 - `pytest` is pinned `<9` because Jazzy's `launch_testing` plugin breaks on pytest 9.
 - No Docker, CARLA, GPU, datasets, or database yet; all are Planned. CARLA/GPU work is
   reserved for a future Linux/NVIDIA environment (ADR-006).
-- CI (`.github/workflows/ros2-ci.yml`, Ubuntu 24.04) builds and tests all six packages.
+- CI (`.github/workflows/ros2-ci.yml`, Ubuntu 24.04) builds and tests all seven packages.
 
 ## Commands
 
 Run from `sts_ws/` unless noted. The build, the full test run and the detector commands
-were run on macOS arm64 on 2026-12-27; the other subset commands on 2026-11-01.
+were run on macOS arm64 on 2026-12-31; the other subset commands on 2026-11-01.
 
 ```bash
 pixi install --locked          # documented in docs/TESTING.md
-pixi run --locked colcon build --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp sts_event_detector_cpp sts_window_manager_cpp
+pixi run --locked colcon build --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp sts_event_detector_cpp sts_window_manager_cpp sts_synthetic_source
 
 # Full test run (the same two steps as CI, one after the other); tests need the overlay sourced
 pixi run --locked bash -c 'source install/setup.bash; colcon test --executor sequential --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp --return-code-on-test-failure --pytest-args -v'
-pixi run --locked bash -c 'source install/setup.bash; AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --executor sequential --packages-select sts_event_detector_cpp sts_window_manager_cpp --return-code-on-test-failure --pytest-args -v'
+pixi run --locked bash -c 'source install/setup.bash; AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --executor sequential --packages-select sts_event_detector_cpp sts_window_manager_cpp sts_synthetic_source --return-code-on-test-failure --pytest-args -v'
 pixi run --locked colcon test-result --test-result-base build/sts_event_detector_cpp --verbose --all   # per-package counts
 ```
 
@@ -223,13 +238,13 @@ Testing gotchas:
   running at once can collide and fail falsely. colcon tests packages in parallel by default,
   so keep `--executor sequential` in both steps and run them in sequence. Leave some
   processor cores free, because a fully loaded computer can starve the tests.
-- **The detector and window ROS tests use UDP only** (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`, set
+- **The detector, window and synthetic-source ROS tests use UDP only** (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`, set
   in their `CMakeLists.txt`). Fast DDS shared memory can silently disconnect two nodes that stall or
   start together. CI sets it for every ROS test. Set it yourself when you run them with pytest.
   See "ROS test start-up and isolation" in `docs/TESTING.md`.
 - **cppcheck skips are expected.** cppcheck 2.22.0 skips its file checks in the first four
-  packages, giving 5 skips (1 in M1, 4 in `sts_ego_state_cpp`). The detector and the window
-  manager run cppcheck through `AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1`; do not set it for the
+  packages, giving 5 skips (1 in M1, 4 in `sts_ego_state_cpp`). The detector, the window
+  manager and the synthetic source run cppcheck through `AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1`; do not set it for the
   other packages, because it exposes a known GoogleTest macro parse failure there.
 - **The `launch_pytest` "There is no current event loop" warning** is a known dependency
   issue.

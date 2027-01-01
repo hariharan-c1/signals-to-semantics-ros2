@@ -47,8 +47,8 @@ fit.
 | Interface | Scenario-specific purpose | Status |
 | --- | --- | --- |
 | `EgoState` | Normalized ego state for downstream processing | **Implemented and cross-language verified** (v1) |
-| `ActorState` | One normalized tracked or ground-truth actor state | Planned; schema not approved |
-| `ActorStateArray` | Common actor-provider boundary | Planned; schema not approved |
+| `ActorState` | One normalized tracked or ground-truth actor state | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M3) |
+| `ActorStateArray` | Common actor-provider boundary | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M3) |
 | `ActorRisk` | Risk quantities for one actor | Planned; schema not approved |
 | `ActorRiskArray` | Actor-relative risk output collection | Planned; schema not approved |
 | `BrakeEvent` | Duration-qualified braking candidate and velocity evidence | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
@@ -282,12 +282,65 @@ always holds the node's own values. Later input is rejected, and a repeated requ
 the same answer. The caller first waits until no new braking event has arrived for 1 s
 after the last sample, because the detector may still be working.
 
+## ActorStateArray v1 and ActorState v1 approved contract
+
+**Status:** Approved by the product owner on 2026-12-31. Implemented and tested between
+Python and C++ on macOS the same day and on Ubuntu 24.04 CI on 2027-01-01. See the
+[approved lesson](engineering-notes/M3_LESSON.md#3-proposed-messages-actorstate-v1-and-actorstatearray-v1)
+and [QoS](QOS.md#approved-m3-source-endpoints).
+Topic: `/sts/actors/tracked`. Type: `sts_interfaces/msg/ActorStateArray`.
+
+```text
+# ActorStateArray
+std_msgs/Header header
+ActorState[] actors
+```
+
+```text
+# ActorState
+uint8 CLASS_UNKNOWN=0
+uint8 CLASS_VEHICLE=1
+uint8 CLASS_CYCLIST=2
+uint8 CLASS_PEDESTRIAN=3
+
+uint32 track_id
+uint8 classification
+geometry_msgs/Point position
+float64 yaw_rad
+geometry_msgs/Vector3 velocity
+geometry_msgs/Vector3 size
+bool yaw_valid
+bool velocity_valid
+bool size_valid
+```
+
+Every provider, synthetic, ground-truth or perception, publishes this same message.
+
+- `header.stamp` is the source time that all actors in the message describe.
+  `header.frame_id` is `base_link`, with the [origin](TF_TREE.md#base_link-origin) on the
+  ground below the middle of the rear axle.
+- `actors` is sorted by `track_id`, with each ID at most once. IDs start at 1 and keep their
+  meaning during one run of the source. A restarted source starts a new set of IDs.
+- An empty array means that the provider looked and found nobody. A missing message means
+  that nothing is known.
+- `position` is the centre of the actor's box in metres: x forward, y left, z up. It is
+  always valid, because an actor without a position is left out.
+- `yaw_rad` is the heading relative to the ego heading in radians, positive to the left,
+  from -π to π.
+- `velocity` is the velocity **over ground** in m/s, written along the `base_link` axes. It
+  is not relative to the ego vehicle. On a straight road the closing speed is the ego speed
+  minus `velocity.x`. `EgoState v1` has no turning rate, so curves need their own rule in M5.
+- `size` is length, width and height of the box in metres.
+- A validity flag that is false means that the matching value is a `0.0` placeholder and
+  must not be used.
+- Version 1 carries no uncertainty. A valid value is not a promise that it is exact.
+
 ## Signals-to-Semantics topics
 
 | Topic | Intended payload | Status |
 | --- | --- | --- |
 | `/sts/ego/state` | `sts_interfaces/EgoState` | **Implemented and cross-language verified** (v1) |
-| `/sts/actors/tracked` | `ActorStateArray` | Planned |
+| `/sts/actors/tracked` | `sts_interfaces/ActorStateArray` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M3) |
 | `/sts/risk/actors` | `ActorRiskArray` | Planned |
 | `/sts/events/braking` | `sts_interfaces/BrakeEvent` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.3C/D) |
 | `/sts/scenario/window` | `sts_interfaces/ScenarioWindow` | Implemented and verified on macOS and Ubuntu 24.04 CI (v1, M2.4B) |

@@ -187,6 +187,18 @@ events and windows are compared with the pure cores. The delay limits are measur
 separately on macOS and are not part of CI. See the
 [acceptance record](engineering-notes/M2_4C_ACCEPTANCE.md).
 
+## M3 synthetic scene tests
+
+**Status:** Implemented; verified on macOS and Ubuntu 24.04 CI.
+
+`sts_synthetic_source` checks its motion against separately derived numbers, the installed
+node on its own, and a C++ reader for the Python actor lists. `test_scene_chain.py` records
+each scene from the installed source and hands it to the three M2 nodes one confirmed sample
+at a time, so the exact answers do not depend on computer speed. One test connects
+everything directly and requires that every lost sample is reported. The strict zero-loss
+limit is measured separately on macOS with `measure_scenes.py`. See the
+[results](engineering-notes/M3_ACCEPTANCE.md).
+
 ## ROS test start-up and isolation
 
 On 2026-12-25 `test_signed_stops_through_odometry` failed once in a full run on

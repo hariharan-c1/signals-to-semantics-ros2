@@ -26,7 +26,7 @@ selected blindly or copied across every topic.
 | `/vehicle/odometry` subscription | Timely streaming state; freshness | KEEP_LAST; depth 5; BEST_EFFORT; VOLATILE; remaining policies default | Implemented in M2.2B; M2.2D compatibility tests passed on macOS and Ubuntu 24.04 CI |
 | `/tf` and `/tf_static` | Transform correctness | Follow established TF2 semantics | Validation with chosen ROS 2 deployment |
 | `/sts/ego/state` | Timely normalized ego state | Reliable; Keep Last; depth 10; Volatile | None for M1: implementation and cross-language compatibility verified on macOS and Ubuntu CI |
-| Normalized actor state | Timely world model | To be specified | Reliability, depth, and late-joiner behavior |
+| `/sts/actors/tracked` publication | Timely world model | Reliable; Keep Last; depth 10; Volatile | Approved and verified on macOS and Ubuntu 24.04 CI (M3). Review the depth at M4 with recordings |
 | Actor risk | Timely physical output | To be specified | Reliability, depth, and overload behavior |
 | `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C/D DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
 | Frozen scenario windows | Delivery | Reliable; Keep Last; depth 16; Transient Local | M2.4B DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
@@ -127,6 +127,19 @@ consumers of `/sts/scenario/window` must also use a depth of 16. A consumer choo
 Transient Local to receive the last 16 windows of a running node, or Volatile to receive
 new ones only. The [lesson](engineering-notes/M2_4B_LESSON.md#5-proposed-qos) holds the
 measurements.
+
+## Approved M3 source endpoints
+
+Approved on 2026-12-31 with the [M3 lesson](engineering-notes/M3_LESSON.md#4-the-source-node).
+
+| Endpoint | Reliability | History | Depth | Durability |
+| --- | --- | --- | ---: | --- |
+| `synthetic_source` publication to `/vehicle/odometry` | Reliable | Keep Last | 10 | Volatile |
+| `synthetic_source` publication to `/sts/actors/tracked` | Reliable | Keep Last | 10 | Volatile |
+
+The `ego_state` subscription stays Best Effort with depth 5, so its link is still Best
+Effort. Offering Reliable lets a recorder ask for it. The depths are reviewed at M4 with
+recordings.
 
 ## QoS validation
 
