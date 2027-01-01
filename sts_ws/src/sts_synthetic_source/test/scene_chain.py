@@ -8,28 +8,31 @@
 
 from contextlib import contextmanager
 import os
+import re
 import subprocess
 import time
 from unittest.mock import patch
 
 from m2_4a_verify import number
 from measure_vehicle_chain import chain, MS
-from scene_reference import SCENES
+from scene_reference import COUNT, SCENES
 from source_harness import assert_streams, start_ns, start_source, Streams, wait_for_exit
 from sts_interfaces.msg import BrakeEvent, ScenarioWindow
 from test_window_manager_node_integration import stamp_ns
 import verify_vehicle_chain
 
+LOSS = verify_vehicle_chain.loss
 
-def play(node, executor, domain, directory, scene):
+
+def play(node, executor, domain, directory, scene, odometry=True):
     """Play one scene to its end, check what the source sent and return its start."""
-    streams = Streams(node)
+    streams = Streams(node, odometry)
     source = start_source(domain, directory / f'{scene}.log', scene)
     try:
         wait_for_exit(executor, source, 40)
         assert source.process.returncode == 0, source.text()
         assert 'Finished scene samples=241' in source.text(), source.text()
-        assert_streams(streams, scene, start_ns(source))
+        assert_streams(streams, scene, start_ns(source), odometry=odometry)
         return start_ns(source), streams
     finally:
         source.stop()
@@ -64,7 +67,33 @@ def relay(probe, streams, sent):
         probe.until(lambda: all(token in child.text() for child in probe.children), 20)
 
 
-def check(probe, directory, sent, speeds):
+def loss_per_scene(starts):
+    """Count odometry losses for one source process at a time."""
+    # A node compares each message with the previous one of the same sender. It can therefore
+    # report a loss inside a scene, but not before the first or after the last message.
+    def loss(sent, received, log, units):
+        if units != 'odometry samples':
+            return LOSS(sent, received, log, units)
+        positions = {stamp: i for i, stamp in enumerate(sent)}
+        indices = [positions[stamp] for stamp in received]
+        assert indices == sorted(set(indices))
+        jumps, leading, trailing = [], [], []
+        for start in starts:
+            first = positions[start]
+            scene = [i - first for i in indices if first <= i < first + COUNT]
+            assert scene, 'a whole scene is missing'
+            jumps += [b - a - 1 for a, b in zip(scene, scene[1:]) if b > a + 1]
+            leading.append(scene[0])
+            trailing.append(COUNT - 1 - scene[-1])
+        assert jumps == [int(n) for n in re.findall(rf'Lost (\d+) {units} in transport', log)]
+        # The window starts 2.1 s after the scene, so an earlier loss cannot touch it.
+        assert max(leading) <= 40, leading
+        return {'received': len(indices), 'lost': sum(jumps), 'leading': leading,
+                'trailing': trailing}
+    return loss
+
+
+def check(probe, directory, sent, speeds, starts=None):
     """Compare every node with the pure cores, fed with the samples that arrived."""
     def kinematics(stamps):
         result = subprocess.run(
@@ -76,7 +105,8 @@ def check(probe, directory, sent, speeds):
     data = {'sent': list(sent.items()), 'events': probe.event_times,
             'windows': probe.received_ns, 'finish': False}
     # The M2.4C check also requires that every loss was reported with its exact size.
-    with patch.object(verify_vehicle_chain, 'kinematics', kinematics):
+    loss = loss_per_scene(starts) if starts else LOSS
+    with patch.multiple(verify_vehicle_chain, kinematics=kinematics, loss=loss):
         return verify_vehicle_chain.verify(directory, data, probe.events, probe.windows)
 
 

@@ -64,8 +64,8 @@ def start_source(domain, log, scene, overrides=None):
 class Streams:
     """Record both source topics together with the time at which DDS sent them."""
 
-    def __init__(self, node):
-        """Subscribe before the source starts."""
+    def __init__(self, node, odometry=True):
+        """Subscribe before the source starts, which any odometry subscriber triggers."""
         self.odometry, self.actors, self.sent_ns = [], [], []
         # DDS numbers the messages of a sender from one. The numbers show which samples a
         # busy computer lost on the way, as opposed to samples that were never sent.
@@ -81,10 +81,11 @@ class Streams:
             self.actors.append(message)
 
         self._node = node
-        self._subscriptions = [
-            node.create_subscription(Odometry, '/vehicle/odometry', on_odometry, qos(50)),
-            node.create_subscription(
-                ActorStateArray, '/sts/actors/tracked', on_actors, qos(50))]
+        self._subscriptions = [node.create_subscription(
+            ActorStateArray, '/sts/actors/tracked', on_actors, qos(50))]
+        if odometry:
+            self._subscriptions.append(node.create_subscription(
+                Odometry, '/vehicle/odometry', on_odometry, qos(50)))
 
     def complete(self, count=COUNT):
         """Report whether every sample of both streams arrived."""
@@ -118,10 +119,10 @@ def start_ns(source):
     return int(re.search(r'start_ns=(\d+)', source.text()).group(1))
 
 
-def assert_streams(streams, scene, start, count=COUNT):
+def assert_streams(streams, scene, start, count=COUNT, odometry=True):
     """Compare every field of each received message with the independent definition."""
     for messages, indices in ((streams.odometry, streams.odometry_index),
-                              (streams.actors, streams.actor_index)):
+                              (streams.actors, streams.actor_index))[not odometry:]:
         assert messages and indices == sorted(set(indices)) and indices[-1] < count
         assert [stamp_ns(m.header.stamp) for m in messages] == [
             start + i * PERIOD_NS for i in indices]

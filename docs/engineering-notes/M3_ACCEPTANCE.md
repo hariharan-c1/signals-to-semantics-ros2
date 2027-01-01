@@ -125,6 +125,25 @@ as missed. It is the first item of M4, to be tested under recording load.
 passed on Ubuntu 24.04 on 2027-01-01 for `9c9c73f`: seven packages built, 450 test records,
 zero errors or failures, 5 earlier tooling skips. All three scenes gave the approved answers.
 
+The next commit, `b0c855d`, changed documents only. One of its two Ubuntu runs
+[failed](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/53138746515):
+the direct-connection test found 19 odometry samples in a row that the ego node had missed
+**without a warning**. They were lost at the start or end of a scene. A node cannot report a
+loss before the first or after the last message of a sender, as
+[M2.4C](M2_4C_LESSON.md#4-loss) states.
+
+The likely cause is the start order. The recorder of the test also subscribed to the odometry,
+so the source could start for the recorder before the ego node was connected. Holding the ego
+node back on macOS reproduced this: 41 of 81 samples were lost silently. Without the recorder
+the source waited and all 81 arrived. The nodes were not changed. In the tests:
+
+- The direct-connection test no longer records the odometry, so the source waits for the ego
+  node. A new test holds the ego node back and checks that.
+- Losses are counted for each scene. Every loss inside a scene must be reported exactly. An
+  unreported loss at the start may last 2 s at most, which is before the window.
+
+This adds seven test cases. All tests of the package passed on macOS on 2027-01-01.
+
 CI does not run the nine measured drives. Its direct-connection test allows reported losses,
 and the log does not show whether any occurred. The zero-loss target therefore stays open.
 
@@ -134,7 +153,8 @@ and the log does not show whether any occurred. The zero-loss target therefore s
    recordings run at the same time.
    It is part of the approved M2 contract, so a change needs its own approval.
 2. **Start order.** The source starts 1 s after *any* odometry subscriber appears. A recorder
-   alone would start it before the ego node is ready. The launch file must check all needed
+   alone would start it before the ego node is ready, and the lost samples cause no warning.
+   This has [happened on Ubuntu](#ubuntu). The launch file must check all needed
    connections first.
 
 ## Differences from the lesson

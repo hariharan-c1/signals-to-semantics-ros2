@@ -7,14 +7,17 @@
 """Check the approved answers of all scenes through the installed M2 nodes."""
 
 import random
+import signal
 import time
 
 from measure_vehicle_chain import chain
 import pytest
-from scene_chain import assert_answers, check, live_chain, play, record, relay
+from scene_chain import (
+    assert_answers, check, live_chain, loss_per_scene, play, record, relay)
 from scene_reference import COUNT, PERIOD_NS, SCENES
-from source_harness import listener
+from source_harness import listener, start_ns, start_source, wait_for_exit
 from test_window_manager_node_integration import stamp_ns
+from verify_vehicle_chain import read_trace
 
 
 @pytest.fixture(autouse=True)
@@ -93,7 +96,9 @@ def test_live_connection(tmp_path, recorded):
     with live_chain(tmp_path) as probe:
         runs, sent, known = [], {}, {}
         for scene, (_, recording) in recorded.items():
-            start, _ = play(probe.node, probe.executor, probe.domain, tmp_path, scene)
+            # Without our own odometry recorder the source has to wait for the ego node.
+            start, _ = play(
+                probe.node, probe.executor, probe.domain, tmp_path, scene, odometry=False)
             runs.append((scene, start))
             to_monotonic = time.monotonic_ns() - time.time_ns()
             for index, message in enumerate(recording.odometry):
@@ -101,7 +106,51 @@ def test_live_connection(tmp_path, recorded):
                 sent[stamp] = stamp + to_monotonic
                 known[stamp] = message.twist.twist.linear.x
         probe.settle(2.)
-        result = check(probe, tmp_path, sent, known)
+        result = check(probe, tmp_path, sent, known, [start for _, start in runs])
         print('Live links', result['links'])
-        if all(link['received'] == 3 * COUNT for link in result['links']):
+        ego, detector, window = result['links']
+        if not any((ego['lost'], *ego['trailing'], detector['lost'], window['lost'])):
             assert_answers(probe, runs)
+
+
+def test_source_waits_for_a_late_ego_node(tmp_path):
+    """Hold the ego node back and require that the scene does not start without it."""
+    with live_chain(tmp_path) as probe:
+        ego = probe.children[2]
+        ego.process.send_signal(signal.SIGSTOP)
+        source = start_source(
+            probe.domain, tmp_path / 'source.log', 'cut_in', {'duration_s': 1.0})
+        try:
+            probe.settle(3.)
+            assert 'Waiting for a subscriber' in source.text()
+            assert 'Started scene' not in source.text()
+            ego.process.send_signal(signal.SIGCONT)
+            wait_for_exit(probe.executor, source, 20)
+            assert source.process.returncode == 0
+        finally:
+            source.stop()
+        # A few samples may still be lost on a busy computer, but not the whole start.
+        first = read_trace(ego.text(), 'Published ego state')[0]
+        assert first - start_ns(source) <= 5 * PERIOD_NS
+
+
+SENT = [scene * 1000 + i for scene in range(2) for i in range(COUNT)]
+
+
+@pytest.mark.parametrize('missing, log, leading', [
+    ([], '', [0, 0]),
+    (range(1000, 1019), '', [0, 19]),
+    ([50, 51], 'Lost 2 odometry samples in transport', [0, 0])])
+def test_loss_is_counted_per_scene(missing, log, leading):
+    """Accept reported losses, and unreported ones only before a new sender's first message."""
+    received = [stamp for stamp in SENT if stamp not in missing]
+    result = loss_per_scene([0, 1000])(SENT, received, log, 'odometry samples')
+    assert result['leading'] == leading and result['received'] == len(received)
+
+
+@pytest.mark.parametrize('missing', [[50, 51], range(1000, 1041), range(1000, 1000 + COUNT)])
+def test_silent_loss_fails(missing):
+    """Refuse an unreported loss inside a scene, a long one at its start, or a lost scene."""
+    received = [stamp for stamp in SENT if stamp not in missing]
+    with pytest.raises(AssertionError):
+        loss_per_scene([0, 1000])(SENT, received, '', 'odometry samples')
