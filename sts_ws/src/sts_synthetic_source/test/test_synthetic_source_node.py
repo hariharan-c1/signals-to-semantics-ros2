@@ -12,10 +12,14 @@ import signal
 import subprocess
 import time
 
+from nav_msgs.msg import Odometry
 import pytest
+import rclpy
+from rclpy.executors import SingleThreadedExecutor
 from rclpy.qos import DurabilityPolicy, ReliabilityPolicy
+from rclpy.signals import SignalHandlerOptions
 from source_harness import (
-    assert_streams, listener, start_ns, start_source, Streams, wait_for_exit)
+    assert_streams, listener, start_ns, start_source, Streams, wait_for, wait_for_exit)
 from sts_interfaces.msg import ActorState, ActorStateArray
 from test_window_manager_node_integration import environment, qos
 
@@ -91,7 +95,9 @@ def test_pause_delays_but_never_skips(tmp_path, domain):
     ({'duration_s': 0.0}, 'duration_s must be a positive multiple'),
     ({'actor_speed_mps': '.nan'}, 'actor_speed_mps must be finite'),
     ({'ego_speed_mps': 15}, 'ego_speed_mps'),
-    ({'ego_speed_mps': 'fast'}, 'ego_speed_mps')])
+    ({'ego_speed_mps': 'fast'}, 'ego_speed_mps'),
+    ({'wait_timeout_s': 0.0}, 'wait_timeout_s must be finite and positive'),
+    (wait_for('/vehicle/odometry'), 'wait_for_subscribers needs')])
 def test_impossible_setting_stops_the_node(tmp_path, domain, overrides, reason):
     """Exit with an error that names the setting."""
     source = start_source(domain, tmp_path / 'source.log', 'cut_in', overrides)
@@ -132,6 +138,110 @@ def test_interrupt_is_not_success(tmp_path, domain):
             assert 'Traceback' not in source.text()
     finally:
         source.stop()
+
+
+def reader(domain, name):
+    """Add one named listener for both topics."""
+    context = rclpy.Context()
+    rclpy.init(context=context, domain_id=domain,
+               signal_handler_options=SignalHandlerOptions.NO)
+    node = rclpy.create_node(name, context=context, enable_rosout=False)
+    return node, Streams(node)
+
+
+def leave(node):
+    """Remove a listener properly, so that the others hear of it at once."""
+    context = node.context
+    node.destroy_node()
+    rclpy.shutdown(context=context)
+
+
+def wait_for_text(source, text, count=1, timeout=15):
+    """Wait for a line in the log of the source."""
+    deadline = time.monotonic() + timeout
+    while source.text().count(text) < count:
+        assert time.monotonic() < deadline and source.process.poll() is None, source.text()
+        time.sleep(.01)
+
+
+def test_start_list_waits_for_everyone(tmp_path, domain):
+    """Name what is missing, start over when a receiver leaves, and lose no first sample."""
+    wanted = wait_for('/vehicle/odometry recorder', '/sts/actors/tracked recorder',
+                      '/vehicle/odometry late_node')
+    recorder, _ = reader(domain, 'recorder')
+    source = start_source(domain, tmp_path / 'source.log', 'cut_in', {**SHORT, **wanted})
+    missing = 'Waiting for /vehicle/odometry late_node (not there)\n'
+    nodes = [recorder]
+    try:
+        wait_for_text(source, missing)
+        time.sleep(1.5)
+        assert 'Started scene' not in source.text()
+        # All are there, but one leaves before the second of settling is over.
+        visitor, _ = reader(domain, 'late_node')
+        nodes.append(visitor)
+        spin_until = time.monotonic() + 10
+        while len(recorder.get_subscriptions_info_by_topic('/vehicle/odometry')) < 2:
+            assert time.monotonic() < spin_until
+            time.sleep(.005)
+        time.sleep(.3)
+        leave(nodes.pop())
+        wait_for_text(source, missing, count=2)
+        time.sleep(1.5)
+        assert 'Started scene' not in source.text()
+        returned_ns = time.time_ns()
+        late, streams = reader(domain, 'late_node')
+        nodes.append(late)
+        executor = SingleThreadedExecutor(context=late.context)
+        executor.add_node(late)
+        wait_for_exit(executor, source, 20)
+        executor.shutdown()
+        assert source.process.returncode == 0, source.text()
+        # The full second of settling counts again from the return.
+        assert start_ns(source) - returned_ns >= 1_000_000_000
+        assert streams.complete(21)
+        assert_streams(streams, 'cut_in', start_ns(source), 21)
+    finally:
+        source.stop()
+        for node in nodes:
+            leave(node)
+
+
+def test_misspelled_receiver_stops_after_the_limit(tmp_path, domain):
+    """End with an error that names the receiver instead of waiting forever."""
+    recorder, _ = reader(domain, 'recorder')
+    wanted = wait_for('/vehicle/odometry recorder', '/vehicle/odometry ego_sate')
+    source = start_source(domain, tmp_path / 'source.log', 'cut_in',
+                          {**SHORT, **wanted, 'wait_timeout_s': 2.0})
+    try:
+        begin = time.monotonic()
+        assert source.process.wait(timeout=20) == 1
+        assert time.monotonic() - begin > 2
+        assert ('not ready after 2.0 s: /vehicle/odometry ego_sate (not there)\n'
+                in source.text())
+        assert 'Started scene' not in source.text() and 'Traceback' not in source.text()
+    finally:
+        source.stop()
+        leave(recorder)
+
+
+@pytest.mark.parametrize('kind, durability, problem', [
+    (Odometry, DurabilityPolicy.TRANSIENT_LOCAL, 'incompatible QoS'),
+    (ActorStateArray, DurabilityPolicy.VOLATILE, 'other message type or version')])
+def test_receiver_without_a_connection_stops_the_source(
+        tmp_path, domain, kind, durability, problem):
+    """Refuse a receiver with the right name and topic that ROS never connects."""
+    with listener(domain) as (node, _):
+        received = []
+        node.create_subscription(kind, '/vehicle/odometry', received.append, qos(10, durability))
+        source = start_source(domain, tmp_path / 'source.log', 'cut_in', {
+            **SHORT, **wait_for('/vehicle/odometry listener'), 'wait_timeout_s': 2.0})
+        try:
+            assert source.process.wait(timeout=20) == 1
+            assert (f'not ready after 2.0 s: /vehicle/odometry listener ({problem})\n'
+                    in source.text())
+            assert 'Started scene' not in source.text() and not received
+        finally:
+            source.stop()
 
 
 def full_actor(number):

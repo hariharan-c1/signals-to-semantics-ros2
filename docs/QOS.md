@@ -23,7 +23,7 @@ selected blindly or copied across every topic.
 | --- | --- | --- | --- |
 | Images, point clouds, high-rate sensor streams | Freshness | Best Effort where appropriate; Keep Last; shallow queue | Exact profile and depth per topic |
 | IMU | Timely state | Select by source and consumer semantics | Reliability, depth, and loss behavior |
-| `/vehicle/odometry` subscription | Timely streaming state; freshness | KEEP_LAST; depth 5; BEST_EFFORT; VOLATILE; remaining policies default | Implemented in M2.2B; M2.2D compatibility tests passed on macOS and Ubuntu 24.04 CI |
+| `/vehicle/odometry` subscription | Timely streaming state; freshness | KEEP_LAST; depth 100 since [M4.1](#approved-m41-queues-and-transport), 5 before; BEST_EFFORT; VOLATILE; remaining policies default | Implemented in M2.2B; M2.2D compatibility tests passed on macOS and Ubuntu 24.04 CI |
 | `/tf` and `/tf_static` | Transform correctness | Follow established TF2 semantics | Validation with chosen ROS 2 deployment |
 | `/sts/ego/state` | Timely normalized ego state | Reliable; Keep Last; depth 10; Volatile | None for M1: implementation and cross-language compatibility verified on macOS and Ubuntu CI |
 | `/sts/actors/tracked` publication | Timely world model | Reliable; Keep Last; depth 10; Volatile | Approved and verified on macOS and Ubuntu 24.04 CI (M3). Review the depth at M4 with recordings |
@@ -58,7 +58,7 @@ This is the `ego_state` node's subscription to `/vehicle/odometry` using
 | Policy | Approved value |
 | --- | --- |
 | History | KEEP_LAST |
-| Depth | 5 |
+| Depth | 5; 100 since [M4.1](#approved-m41-queues-and-transport) |
 | Reliability | BEST_EFFORT |
 | Durability | VOLATILE |
 | Deadline / lifespan / liveliness | Defaults; no overrides |
@@ -99,7 +99,7 @@ unchanged `EgoState v1` semantics. M1 verification evidence remains unchanged.
 
 | Endpoint | Reliability | History | Depth | Durability |
 | --- | --- | --- | ---: | --- |
-| `event_detector` subscription to `/sts/ego/state` | Reliable | Keep Last | 10 | Volatile |
+| `event_detector` subscription to `/sts/ego/state` | Reliable | Keep Last | 10; 100 since [M4.1](#approved-m41-queues-and-transport) | Volatile |
 | `event_detector` publication to `/sts/events/braking` | Reliable | Keep Last | 10 | Volatile |
 
 Deadline, lifespan and liveliness use defaults. Start recorders and consumers before
@@ -137,9 +137,29 @@ Approved on 2026-12-31 with the [M3 lesson](engineering-notes/M3_LESSON.md#4-the
 | `synthetic_source` publication to `/vehicle/odometry` | Reliable | Keep Last | 10 | Volatile |
 | `synthetic_source` publication to `/sts/actors/tracked` | Reliable | Keep Last | 10 | Volatile |
 
-The `ego_state` subscription stays Best Effort with depth 5, so its link is still Best
-Effort. Offering Reliable lets a recorder ask for it. The depths are reviewed at M4 with
+The `ego_state` subscription stays Best Effort, so its link is still Best Effort. Its depth
+was 5 and is 100 since [M4.1](#approved-m41-queues-and-transport). Offering Reliable lets a recorder ask for it. The depths are reviewed at M4 with
 recordings.
+
+## Approved M4.1 queues and transport
+
+Approved on 2027-01-01 with the [M4 lesson](engineering-notes/M4_LESSON.md) and
+[tested locally](engineering-notes/M4_1_ACCEPTANCE.md) on macOS. These values
+replace the earlier depths of the two subscriptions. Nothing else in their profiles changes.
+
+| Endpoint | Reliability | History | Depth | Before | Durability |
+| --- | --- | --- | ---: | ---: | --- |
+| `ego_state` subscription to `/vehicle/odometry` | Best Effort | Keep Last | 100 | 5 | Volatile |
+| `event_detector` subscription to `/sts/ego/state` | Reliable | Keep Last | 100 | 10 | Volatile |
+
+The publication to `/sts/events/braking` keeps its depth of 10.
+
+A queue is a time budget: 100 samples cover a pause of 5 s at 20 Hz or 1 s at 100 Hz. Longer
+pauses still lose samples, and the nodes report it.
+
+**Transport.** `pixi.toml` sets `FASTDDS_BUILTIN_TRANSPORTS=UDPv4` for everything that runs
+through Pixi. With the default shared memory, a paused node lost samples whatever its queue
+size. Review this when large camera messages arrive at M11.
 
 ## QoS validation
 

@@ -24,12 +24,13 @@ import verify_vehicle_chain
 LOSS = verify_vehicle_chain.loss
 
 
-def play(node, executor, domain, directory, scene, odometry=True):
+def play(node, executor, domain, directory, scene, odometry=True, overrides=None,
+         during=lambda source: None):
     """Play one scene to its end, check what the source sent and return its start."""
     streams = Streams(node, odometry)
-    source = start_source(domain, directory / f'{scene}.log', scene)
+    source = start_source(domain, directory / f'{scene}.log', scene, overrides)
     try:
-        wait_for_exit(executor, source, 40)
+        wait_for_exit(executor, source, 40, lambda: during(source))
         assert source.process.returncode == 0, source.text()
         assert 'Finished scene samples=241' in source.text(), source.text()
         assert_streams(streams, scene, start_ns(source), odometry=odometry)

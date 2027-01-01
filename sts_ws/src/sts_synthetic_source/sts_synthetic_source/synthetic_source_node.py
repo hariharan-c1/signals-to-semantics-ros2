@@ -7,6 +7,7 @@
 """Play one synthetic scene as ego odometry and actor states."""
 
 from dataclasses import fields
+import math
 import sys
 
 from nav_msgs.msg import Odometry
@@ -14,14 +15,17 @@ from rcl_interfaces.msg import ParameterDescriptor
 import rclpy
 from rclpy.clock import Clock, ClockType
 from rclpy.duration import Duration
-from rclpy.exceptions import ParameterException
+from rclpy.exceptions import ParameterException, ParameterUninitializedException
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
-from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.qos import (
+    DurabilityPolicy, HistoryPolicy, qos_check_compatible, QoSCompatibility, QoSProfile,
+    ReliabilityPolicy)
 from rclpy.task import Future
 from rclpy.time import Time
 from sts_interfaces.msg import ActorState, ActorStateArray
+from sts_synthetic_source.receivers import parse_receivers, receiver_problem
 from sts_synthetic_source.scene import ACTOR_SIZE_M, PERIOD_NS, Scene, SECOND_NS
 
 # Seeing a receiver does not mean that the receiver already sees us.
@@ -37,6 +41,11 @@ class SyntheticSource(Node):
         super().__init__('synthetic_source')
         self.finished = Future()
         self._scene = Scene(**{field.name: self._setting(field.name) for field in fields(Scene)})
+        self._wanted = self._receivers()
+        self._timeout_s = self.declare_parameter(
+            'wait_timeout_s', 30., ParameterDescriptor(read_only=True)).value
+        if not (math.isfinite(self._timeout_s) and self._timeout_s > 0):
+            raise ValueError('wait_timeout_s must be finite and positive')
         qos = QoSProfile(
             history=HistoryPolicy.KEEP_LAST, depth=10,
             reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE)
@@ -46,14 +55,29 @@ class SyntheticSource(Node):
         self._start_ns = 0
         # Pacing must not jump when the system time is corrected.
         self._steady = Clock(clock_type=ClockType.STEADY_TIME)
-        self._timer = self.create_timer(0.05, self._wait_for_consumer, clock=self._steady)
-        self.get_logger().info('Waiting for a subscriber on /vehicle/odometry')
+        self._waiting_since = self._steady.now()
+        self._reported = None
+        if self._wanted:
+            self._timer = self.create_timer(0.05, self._wait_for_receivers, clock=self._steady)
+        else:
+            self._timer = self.create_timer(0.05, self._wait_for_consumer, clock=self._steady)
+            self.get_logger().info('Waiting for a subscriber on /vehicle/odometry')
 
     def _setting(self, name):
         """Read one required setting that cannot change while the node runs."""
         self.declare_parameter(name, Parameter.Type.DOUBLE, ParameterDescriptor(read_only=True))
         # Unlike the declaration, this raises an error that names a missing setting.
         return self.get_parameter(name).value
+
+    def _receivers(self):
+        """Read the optional list of receivers that must be there before the scene starts."""
+        name = 'wait_for_subscribers'
+        self.declare_parameter(
+            name, Parameter.Type.STRING_ARRAY, ParameterDescriptor(read_only=True))
+        try:
+            return parse_receivers(self.get_parameter(name).value)
+        except ParameterUninitializedException:
+            return []
 
     def _next_timer(self, seconds, callback):
         """Replace the running timer."""
@@ -64,6 +88,41 @@ class SyntheticSource(Node):
         """Start soon after somebody listens to the odometry."""
         if self._odometry.get_subscription_count() > 0:
             self._next_timer(SETTLE_S, self._start)
+
+    def _not_ready(self):
+        """List each wanted receiver that cannot get its data yet, with the reason."""
+        def qos_matches(sender, receiver):
+            # A warning only means that ROS cannot see a policy, such as the queue size.
+            return qos_check_compatible(sender, receiver)[0] != QoSCompatibility.ERROR
+
+        problems = []
+        for topic, node in self._wanted:
+            problem = receiver_problem(node, self.get_publishers_info_by_topic(topic),
+                                       self.get_subscriptions_info_by_topic(topic), qos_matches)
+            if problem:
+                problems.append(f'{topic} {node} ({problem})')
+        return problems
+
+    def _wait_for_receivers(self):
+        """Start once all wanted receivers have been ready for the whole settling time."""
+        problems = self._not_ready()
+        now = self._steady.now()
+        if problems:
+            if self._reported == []:
+                self._waiting_since = now  # A receiver has left again.
+            if problems != self._reported:
+                self.get_logger().info(f'Waiting for {", ".join(problems)}')
+            if now - self._waiting_since > Duration(seconds=self._timeout_s):
+                self.get_logger().error(
+                    f'Synthetic source failed: not ready after {self._timeout_s} s: '
+                    f'{", ".join(problems)}')
+                self.destroy_timer(self._timer)
+                self.finished.set_result(False)
+        elif self._reported != []:
+            self._complete_since = now
+        elif now - self._complete_since >= Duration(seconds=SETTLE_S):
+            self._start()
+        self._reported = problems
 
     def _start(self):
         """Fix the source time of the whole scene once."""
@@ -92,7 +151,7 @@ class SyntheticSource(Node):
                 self.get_logger().warning(f'No confirmation from all receivers of '
                                           f'{publisher.topic_name}')
         self.get_logger().info(f'Finished scene samples={self._index}')
-        self.finished.set_result(None)
+        self.finished.set_result(True)
 
     def _odometry_message(self, stamp, t):
         """Describe our own car in the road frame."""
@@ -134,7 +193,7 @@ def main(args=None):
         rclpy.logging.get_logger('synthetic_source').error(f'Synthetic source failed: {error}')
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
-    finished = node is not None and node.finished.done()
+    finished = node is not None and node.finished.done() and node.finished.result()
     if node is not None:
         node.destroy_node()
     rclpy.try_shutdown()

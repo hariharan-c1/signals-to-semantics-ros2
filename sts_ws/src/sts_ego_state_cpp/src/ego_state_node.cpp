@@ -33,8 +33,9 @@ public:
     output_qos.durability_volatile();
     publisher_ = create_publisher<sts_interfaces::msg::EgoState>(
       "/sts/ego/state", output_qos);
+    // Best Effort accepts every source. The depth bridges a pause of 5 s at 20 Hz.
     subscription_ = create_subscription<nav_msgs::msg::Odometry>(
-      "/vehicle/odometry", rclcpp::SensorDataQoS(),
+      "/vehicle/odometry", rclcpp::SensorDataQoS().keep_last(100),
       [this](const nav_msgs::msg::Odometry::ConstSharedPtr & input,
       const rclcpp::MessageInfo & info) {
         report_loss(info.get_rmw_message_info());

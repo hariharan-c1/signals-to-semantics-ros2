@@ -45,7 +45,7 @@ Relevant decisions: [ADR-002](../adr/ADR-002-cpp-python-boundary.md),
 | Output timestamp | Preserve the input `header.stamp` exactly in `EgoState.header.stamp` |
 | Output frame | `EgoState.header.frame_id = "base_link"` |
 | Output QoS | Existing Reliable, Keep Last, depth 10, Volatile profile remains unchanged |
-| Input QoS | KEEP_LAST, depth 5, BEST_EFFORT, VOLATILE; deadline/lifespan/liveliness remain defaults; use `rclcpp::SensorDataQoS()` semantics |
+| Input QoS | KEEP_LAST, depth 5 (100 since [M4.1](../QOS.md#approved-m41-queues-and-transport)), BEST_EFFORT, VOLATILE; deadline/lifespan/liveliness remain defaults; use `rclcpp::SensorDataQoS()` semantics |
 | Gap limit | `max_sample_gap_s = 0.25` s; finite positive ROS parameter; discontinuity iff `dt > max_sample_gap_s` |
 | Filtering | No smoothing/filtering in the first implementation |
 | Physical clipping/clamping | None |

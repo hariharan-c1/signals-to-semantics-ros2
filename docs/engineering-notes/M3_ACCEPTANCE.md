@@ -2,7 +2,8 @@
 
 **Status:** Built and tested on macOS arm64 on 2026-12-31 by Claude Code, under the approved
 [M3 lesson](M3_LESSON.md), and reviewed by Codex the same day. Corrected and measured again
-on 2027-01-01. Published that day as `9c9c73f` and [verified on Ubuntu](#ubuntu).
+on 2027-01-01. Published that day, [verified on Ubuntu](#ubuntu),
+merged into `main` as `4b491fe` and accepted by the product owner as v0.3.0.
 **Both of our own measurements missed the zero-loss limit in one of nine runs**, see
 [below](#the-missed-limit) and [the repeat](#review-and-repeat).
 

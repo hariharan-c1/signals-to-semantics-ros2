@@ -180,14 +180,14 @@ class Probe:
                  if i.node_name == 'event_detector'),
             next(i for i in self.node.get_publishers_info_by_topic('/sts/events/braking')
                  if i.node_name == 'event_detector')]
-        for endpoint in endpoints:
+        for endpoint, depth in zip(endpoints, (100, 10)):
             qos = endpoint.qos_profile
             assert qos.reliability == ReliabilityPolicy.RELIABLE
             assert qos.durability == DurabilityPolicy.VOLATILE
             # Fast DDS on RoboStack can report UNKNOWN/0 for remote history.
             if qos.history != HistoryPolicy.UNKNOWN:
                 assert qos.history == HistoryPolicy.KEEP_LAST
-                assert qos.depth == 10
+                assert qos.depth == depth
         if self.two_nodes:
             self.prove_links()
 

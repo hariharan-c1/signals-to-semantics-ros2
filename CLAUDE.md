@@ -2,8 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Scope: this file describes `main` since v0.2, which was merged on 2026-12-28 and contains
-the M2 packages (sts_ego_state_cpp, sts_event_detector_cpp, sts_window_manager_cpp).
+Scope: this file describes `main` since v0.3.0, which was merged on 2027-01-01 and contains
+the M2 packages and the M3 package `sts_synthetic_source`.
 
 @AGENTS.md
 
@@ -60,11 +60,15 @@ V3 replaced V2's release order (V2 section 26):
   rolling-history core (M2.4A) are verified on macOS and Ubuntu CI. The `ScenarioWindow`
   message and window ROS node (M2.4B) are verified there too. M2.4C (loss
   warnings and whole-chain tests) is verified on macOS and Ubuntu CI.
-- **In Progress:** M3. The synthetic source, its three scenes and the actor messages are
-  verified on macOS and Ubuntu 24.04 CI. The target of zero odometry loss at 20 Hz is **not met**; the
-  owner accepted this temporarily, and M4 revisits it first. Merging is still open. See the
+  M3 (v0.3, accepted on 2027-01-01): the synthetic source, its three scenes and the actor
+  messages are verified there too. The target of zero odometry loss at 20 Hz is **not met**;
+  the owner accepted this temporarily, and M4 revisits it first. See the
   [results](docs/engineering-notes/M3_ACCEPTANCE.md).
-- **Planned:** M4–M12.
+- **In Progress:** M4. Step M4.1 (longer input queues, UDP, start list) is built and tested
+  on macOS and accepted on 2027-01-01. The Ubuntu run is pending. Its measurement met the zero-loss
+  target for the agreed drives and 2 s pauses. See the
+  [results](docs/engineering-notes/M4_1_ACCEPTANCE.md).
+- **Planned:** M4.2 (launch, record, replay), M4.3 (TF2, RViz2) and M5–M12.
 
 ## Architecture
 
@@ -108,8 +112,8 @@ Invariants that span many files and must not be changed silently (the full rules
 | --- | --- |
 | `sts_interfaces` | `msg/EgoState.msg` (`EgoState v1`, frozen): header + signed longitudinal v/a/j + one validity flag each. An invalid value is sent as a `0.0` placeholder; consumers must check the flag. `msg/BrakeEvent.msg` (`BrakeEvent v1`): one confirmed braking candidate with source times, raw and filtered boundary velocities, evidence and validity. |
 | `sts_contract_publisher_cpp` / `sts_contract_subscriber_py` | M1 verification only: a C++ publisher sends a canonical payload on `/sts/ego/state`, and a Python subscriber validates it. Not production ego processing. |
-| `sts_ego_state_cpp` | Production M2 node `ego_state` (executable `ego_state_node`): `/vehicle/odometry` (`nav_msgs/Odometry`, SensorDataQoS: BEST_EFFORT, depth 5) → `/sts/ego/state` (RELIABLE, KEEP_LAST 10, VOLATILE). |
-| `sts_event_detector_cpp` | Production M2 node `event_detector` (executable `event_detector_node`): `/sts/ego/state` → `/sts/events/braking` (`BrakeEvent`). Both endpoints are RELIABLE, KEEP_LAST 10, VOLATILE. |
+| `sts_ego_state_cpp` | Production M2 node `ego_state` (executable `ego_state_node`): `/vehicle/odometry` (`nav_msgs/Odometry`, BEST_EFFORT, depth 100) → `/sts/ego/state` (RELIABLE, KEEP_LAST 10, VOLATILE). |
+| `sts_event_detector_cpp` | Production M2 node `event_detector` (executable `event_detector_node`): `/sts/ego/state` (depth 100) → `/sts/events/braking` (`BrakeEvent`, depth 10). Both endpoints are RELIABLE, KEEP_LAST, VOLATILE. |
 | `sts_window_manager_cpp` | Production M2 node `window_manager` (executable `window_manager_node`): `/sts/ego/state` (depth 100) and `/sts/events/braking` (depth 10) → `/sts/scenario/window` (`ScenarioWindow`, RELIABLE, KEEP_LAST 16, TRANSIENT_LOCAL), plus the service `/window_manager/finish`. |
 
 `sts_synthetic_source` (M3) plays one scene and exits. Node `synthetic_source` (executable
@@ -123,6 +127,10 @@ Invariants that span many files and must not be changed silently (the full rules
   ground, **not** relative to us.
 - The node never publishes the scene name or the expected answer.
 - Do not call `/window_manager/finish` between two scenes.
+- Without `wait_for_subscribers` it starts 1 s after **any** odometry subscriber appears, also
+  a recorder. With that list ("/topic node_name" per entry) it waits until all of them are
+  there and fit in message type, version and QoS. It stops with an error after
+  `wait_timeout_s` (30 s).
 - Contracts and results: `docs/engineering-notes/M3_LESSON.md` and `M3_ACCEPTANCE.md`.
 
 In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
@@ -240,7 +248,8 @@ Testing gotchas:
   processor cores free, because a fully loaded computer can starve the tests.
 - **The detector, window and synthetic-source ROS tests use UDP only** (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`, set
   in their `CMakeLists.txt`). Fast DDS shared memory can silently disconnect two nodes that stall or
-  start together. CI sets it for every ROS test. Set it yourself when you run them with pytest.
+  start together, and a paused node loses samples over it. Since M4.1 `pixi.toml` sets UDP for
+  everything that runs through Pixi. Set it yourself outside Pixi.
   See "ROS test start-up and isolation" in `docs/TESTING.md`.
 - **cppcheck skips are expected.** cppcheck 2.22.0 skips its file checks in the first four
   packages, giving 5 skips (1 in M1, 4 in `sts_ego_state_cpp`). The detector, the window
@@ -271,6 +280,8 @@ Testing gotchas:
   in `AGENTS.md`. The lesson proposes the contract, the owner approves that scope only, and
   the result is reviewed with its evidence. Publishing needs a separate approval. Record
   start, blockers and completion in the `docs/MILESTONES.md` handoff.
+- **`main` is protected.** Work on a branch and use a pull request. The check `m1-tests` must
+  pass; renaming that CI job needs a matching change of the GitHub rule.
 - **Commits are focused** and use `type(scope): summary`, e.g. `feat(m2): …`,
   `docs(m2): …`, `test(m2): …`.
 - **Style:** C++17 with ament cpplint/uncrustify style, header guards like

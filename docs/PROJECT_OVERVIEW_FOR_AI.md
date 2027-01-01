@@ -65,13 +65,15 @@ This describes the target architecture, not the current operational system. Only
 | M2.4B `ScenarioWindow` message, window ROS node and `finish` service | Implemented; [verified](engineering-notes/M2_4B_LESSON.md#10-implementation-and-local-results) on macOS and Ubuntu 24.04 CI (six packages, 340 test records, 0 failures, 5 known tooling skips) |
 | M2.4C order, loss and latency through all three nodes | Implemented; [verified](engineering-notes/M2_4C_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (six packages, 352 test records, 0 failures, 5 known tooling skips) |
 
+**M3 / v0.3 Synthetic environment.** Accepted by the product owner on 2027-01-01: [verified](engineering-notes/M3_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (seven packages, 457 test records, 0 failures, 5 known tooling skips). Two sets of nine measured runs each had one run that missed the zero-loss limit. The owner accepted this temporarily and M4 revisits it first.
+
 ### In Progress
 
-M3 synthetic environment: [verified](engineering-notes/M3_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (seven packages, 450 test records, 0 failures, 5 known tooling skips). Two sets of nine measured runs each had one run that missed the zero-loss limit. The owner accepted this temporarily and M4 revisits it first. Merging is still open.
+M4. Step M4.1 (longer input queues, UDP, start list) is built and [tested locally](engineering-notes/M4_1_ACCEPTANCE.md) on macOS (522 test records, 0 failures, 5 known tooling skips) and accepted by the owner. The Ubuntu run is pending.
 
 ### Planned
 
-M4 launch, rosbag2, TF2, RViz2 · M5 physical risk and ranking · M6 evidence and asynchronous reasoning · M7 storage and retrieval · M8 online MVP acceptance · M9 optional ML and thesis comparison · M10 Gazebo · M11 CARLA, perception and tracking on Linux/NVIDIA · M12 advanced AI, evaluation and portfolio release.
+M4.2 launch and rosbag2 · M4.3 TF2 and RViz2 · M5 physical risk and ranking · M6 evidence and asynchronous reasoning · M7 storage and retrieval · M8 online MVP acceptance · M9 optional ML and thesis comparison · M10 Gazebo · M11 CARLA, perception and tracking on Linux/NVIDIA · M12 advanced AI, evaluation and portfolio release.
 
 Do not describe the target pipeline, planned interfaces, or roadmap items as operational. See [`MILESTONES.md`](MILESTONES.md) for current status.
 

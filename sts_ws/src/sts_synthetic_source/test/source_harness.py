@@ -7,6 +7,7 @@
 """Run the installed source and check both of its streams."""
 
 from contextlib import contextmanager
+import json
 import math
 from pathlib import Path
 import re
@@ -51,6 +52,11 @@ def scene_settings(scene):
     """Read the settings of an installed scene."""
     content = yaml.safe_load(scene_file(scene).read_text())
     return content['synthetic_source']['ros__parameters']
+
+
+def wait_for(*receivers):
+    """Write the start list the way a launch file passes it."""
+    return {'wait_for_subscribers': json.dumps(receivers)}
 
 
 def start_source(domain, log, scene, overrides=None):
@@ -103,12 +109,13 @@ class Streams:
             self._node.destroy_subscription(subscription)
 
 
-def wait_for_exit(executor, source, timeout):
+def wait_for_exit(executor, source, timeout, each=lambda: None):
     """Keep receiving until the source has ended by itself."""
     deadline = time.monotonic() + timeout
     while source.process.poll() is None:
         assert time.monotonic() < deadline, source.text()
         executor.spin_once(timeout_sec=.005)
+        each()
     quiet = time.monotonic() + .3
     while time.monotonic() < quiet:
         executor.spin_once(timeout_sec=.01)

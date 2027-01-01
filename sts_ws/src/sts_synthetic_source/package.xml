@@ -18,6 +18,9 @@
   <test_depend>python3-pytest</test_depend>
   <test_depend>python3-yaml</test_depend>
   <test_depend>rclcpp</test_depend>
+  <test_depend>ros2bag</test_depend>
+  <test_depend>rosbag2_py</test_depend>
+  <test_depend>rosbag2_storage_mcap</test_depend>
   <test_depend>sts_ego_state_cpp</test_depend>
   <test_depend>sts_event_detector_cpp</test_depend>
   <test_depend>sts_interfaces</test_depend>

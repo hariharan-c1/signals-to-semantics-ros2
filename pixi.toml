@@ -13,3 +13,8 @@ ros-dev-tools = ">=1.0.3,<2"
 ros2-launch-pytest = ">=3.4.11,<3.5"
 # Jazzy's launch_testing pytest plugin still uses hooks removed in pytest 9.
 pytest = ">=8.1,<9"
+
+[activation.env]
+# A paused node loses samples over Fast DDS shared memory, whatever its queue size.
+# See docs/QOS.md. Large camera messages (M11) need a new look at this.
+FASTDDS_BUILTIN_TRANSPORTS = "UDPv4"

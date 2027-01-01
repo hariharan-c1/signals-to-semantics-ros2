@@ -105,8 +105,11 @@ public:
     auto qos = rclcpp::QoS(rclcpp::KeepLast(10));
     qos.reliable().durability_volatile();
     publisher_ = create_publisher<sts_interfaces::msg::BrakeEvent>("/sts/events/braking", qos);
+    // Losing samples in a pause can hide a whole brake. Events are rare and keep their depth.
+    auto input_qos = rclcpp::QoS(rclcpp::KeepLast(100));
+    input_qos.reliable().durability_volatile();
     subscription_ = create_subscription<sts_interfaces::msg::EgoState>(
-      "/sts/ego/state", qos,
+      "/sts/ego/state", input_qos,
       [this](const sts_interfaces::msg::EgoState::ConstSharedPtr & input,
       const rclcpp::MessageInfo & info) {
         report_loss(info.get_rmw_message_info());

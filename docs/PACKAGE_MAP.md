@@ -28,7 +28,7 @@ yet have an approved language or executable layout.
 | Package | Intended responsibility | Primary implementation | Earliest roadmap stage | Status |
 | --- | --- | --- | --- | --- |
 | `sts_interfaces` | Scenario-specific ROS message definitions | ROS interface definitions | v0.1 | Implemented: `EgoState v1`, `BrakeEvent v1`, `ScenarioWindow v1` and the `FinishInput` service; `ActorState v1` and `ActorStateArray v1` (M3); other schemas Planned |
-| `sts_synthetic_source` | Play synthetic scenes as ego odometry and actor states | Python / `rclpy` | M3 | In Progress; [verified](engineering-notes/M3_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI |
+| `sts_synthetic_source` | Play synthetic scenes as ego odometry and actor states | Python / `rclpy` | M3 | Implemented; [verified](engineering-notes/M3_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI |
 | `sts_bringup` | System launch and integration entry points | To be decided | v0.1 foundation, expanded later | Planned |
 | `sts_replay` | Recorded-scenario and rosbag2 replay support | To be decided | M4 | Planned |
 | `sts_carla_adapter` | Convert CARLA data, including GT actors, to common ROS interfaces | To be decided | M11 | Planned |

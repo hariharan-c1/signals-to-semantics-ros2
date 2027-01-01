@@ -199,6 +199,16 @@ everything directly and requires that every lost sample is reported. The strict 
 limit is measured separately on macOS with `measure_scenes.py`. See the
 [results](engineering-notes/M3_ACCEPTANCE.md).
 
+## M4.1 pause and start tests
+
+**Status:** Implemented; run locally on macOS. The Ubuntu run is pending.
+
+`test_pause.py` stops each M2 node for 2 s across the end of a brake while rosbag2 records, and
+requires exactly the 241 expected stamps everywhere and the approved event and window. The
+start tests cover a recorder that comes first, a late node, a node that leaves during the 1 s
+wait, a misspelled name, and a receiver with the wrong message type or QoS. Time limits are measured on macOS only. See the
+[results](engineering-notes/M4_1_ACCEPTANCE.md).
+
 ## ROS test start-up and isolation
 
 On 2026-12-25 `test_signed_stops_through_odometry` failed once in a full run on
@@ -229,8 +239,8 @@ With these rules, 432 detector test runs on a busy computer and one complete
 workspace run (290 test records) had no failure.
 
 CI sets UDP only for the other ROS tests as well. All of this applies to tests only.
-Nodes started by hand use the default transport and could lose a link in the same way
-after a long stall. Choose the transport for real runs when M4 adds launch files. A QoS
+Since M4.1 `pixi.toml` sets UDP for all other runs through Pixi as well. Nodes started outside
+Pixi still use the default transport and could lose a link in the same way after a long stall. A QoS
 deadline or liveliness check would make such a silence visible.
 
 ## Future contract-focused checks

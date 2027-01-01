@@ -15,7 +15,8 @@ import pytest
 from scene_chain import (
     assert_answers, check, live_chain, loss_per_scene, play, record, relay)
 from scene_reference import COUNT, PERIOD_NS, SCENES
-from source_harness import listener, start_ns, start_source, wait_for_exit
+from source_harness import (
+    listener, start_ns, start_source, Streams, wait_for, wait_for_exit)
 from test_window_manager_node_integration import stamp_ns
 from verify_vehicle_chain import read_trace
 
@@ -113,16 +114,24 @@ def test_live_connection(tmp_path, recorded):
             assert_answers(probe, runs)
 
 
-def test_source_waits_for_a_late_ego_node(tmp_path):
+@pytest.mark.parametrize('recorder_first', [False, True])
+def test_source_waits_for_a_late_ego_node(tmp_path, recorder_first):
     """Hold the ego node back and require that the scene does not start without it."""
     with live_chain(tmp_path) as probe:
         ego = probe.children[2]
         ego.process.send_signal(signal.SIGSTOP)
-        source = start_source(
-            probe.domain, tmp_path / 'source.log', 'cut_in', {'duration_s': 1.0})
+        overrides = {'duration_s': 1.0}
+        waiting = 'Waiting for a subscriber'
+        if recorder_first:
+            # Another listener would start the scene alone. The start list prevents that.
+            Streams(probe.node)
+            overrides.update(wait_for(
+                '/vehicle/odometry ego_state', '/vehicle/odometry window_probe'))
+            waiting = 'Waiting for /vehicle/odometry ego_state (not there)\n'
+        source = start_source(probe.domain, tmp_path / 'source.log', 'cut_in', overrides)
         try:
             probe.settle(3.)
-            assert 'Waiting for a subscriber' in source.text()
+            assert waiting in source.text()
             assert 'Started scene' not in source.text()
             ego.process.send_signal(signal.SIGCONT)
             wait_for_exit(probe.executor, source, 20)

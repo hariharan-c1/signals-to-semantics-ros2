@@ -32,7 +32,9 @@ if(BUILD_TESTING)
   # the directory, so the pure test needs the same search path.
   set(window_tests "${CMAKE_CURRENT_SOURCE_DIR}/../sts_window_manager_cpp/test")
   set(tools "${CMAKE_CURRENT_SOURCE_DIR}/../../../tools")
-  foreach(name test_scene test_measure_scenes test_synthetic_source_node test_scene_chain)
+  foreach(name
+      test_scene test_receivers test_measure_scenes test_synthetic_source_node
+      test_scene_chain test_pause)
     ament_add_pytest_test(${name}
       test/${name}.py
       TIMEOUT 240

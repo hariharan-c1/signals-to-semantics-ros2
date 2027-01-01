@@ -1,8 +1,8 @@
 # Signals-to-Semantics ROS 2
 
 **Status:** Active Development  
-**Current milestone:** M3 synthetic environment — In Progress; v0.2 Streaming Vehicle Core is Implemented\
-**Next planned milestone:** M4 launch, rosbag2 replay, TF2 and RViz2\
+**Current milestone:** M4 launch, rosbag2 replay, TF2 and RViz2 — In Progress; v0.3 Synthetic environment (M3) is Implemented\
+**Next planned milestone:** M5 actor risk and relevance ranking\
 **Implementation state:** M1 foundation, M2.2 ego-state node, M2.3B–E braking detector, M2.4A rolling-history core and M2.4B window message and ROS node verified on macOS and Ubuntu 24.04 CI. The 20 Hz reference load gates are verified locally on macOS.
 
 Signals-to-Semantics ROS 2 is a systems extension of the Master's thesis project
@@ -43,9 +43,9 @@ or immediate storage.
 
 | State | What it means here |
 | --- | --- |
-| **Implemented** | Approved architecture baseline, M0.1 repository documentation foundation, and v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, approved `EgoState v1` interface, C++ publisher, Python subscriber, tests, and Ubuntu CI. v0.2 Streaming Vehicle Core, accepted on 2026-12-28 on synthetic data: the ego-state node, M2.3B–E braking detector and M2.4A rolling-history core are verified on macOS and Ubuntu CI. The M2.4B window message and ROS node are verified there too. [M2.4C](docs/engineering-notes/M2_4C_ACCEPTANCE.md) is verified on macOS and Ubuntu CI and independently reviewed. See the [acceptance record](docs/tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record) for its limits. |
-| **In Progress** | M3 synthetic environment: a source node plays a cut-in and two control scenes. Verified on macOS and Ubuntu CI. Known limitation: odometry samples can be lost at 20 Hz, which M4 revisits first. See the [results](docs/engineering-notes/M3_ACCEPTANCE.md). |
-| **Planned** | M4 launch, replay, TF2 and RViz2, M5 physical risk and ranking, M6 evidence and asynchronous reasoning, M7 storage and retrieval, M8 online MVP. M9–M12 cover the optional ML comparison, Gazebo, CARLA with perception, and the portfolio release. See the [roadmap](ROADMAP.md). |
+| **Implemented** | Approved architecture baseline, M0.1 repository documentation foundation, and v0.1 ROS 2 Foundation: Jazzy environment, colcon workspace, approved `EgoState v1` interface, C++ publisher, Python subscriber, tests, and Ubuntu CI. v0.2 Streaming Vehicle Core, accepted on 2026-12-28 on synthetic data: the ego-state node, M2.3B–E braking detector and M2.4A rolling-history core are verified on macOS and Ubuntu CI. The M2.4B window message and ROS node are verified there too. [M2.4C](docs/engineering-notes/M2_4C_ACCEPTANCE.md) is verified on macOS and Ubuntu CI and independently reviewed. See the [acceptance record](docs/tasks/M2_STREAMING_VEHICLE_CORE.md#v02-acceptance-record) for its limits. v0.3 synthetic environment (M3), accepted on 2027-01-01: a source node plays a cut-in and two control scenes, verified on macOS and Ubuntu CI. Known limitation: odometry samples can be lost at 20 Hz, which M4 revisits first. See the [results](docs/engineering-notes/M3_ACCEPTANCE.md). |
+| **In Progress** | M4. Step M4.1 makes short pauses of a node harmless and lets a scene start only when all listed receivers are there. Tested locally on macOS, not yet on Ubuntu CI. See the [results](docs/engineering-notes/M4_1_ACCEPTANCE.md). |
+| **Planned** | M4.2 launch and replay, M4.3 TF2 and RViz2, M5 physical risk and ranking, M6 evidence and asynchronous reasoning, M7 storage and retrieval, M8 online MVP. M9–M12 cover the optional ML comparison, Gazebo, CARLA with perception, and the portfolio release. See the [roadmap](ROADMAP.md). |
 
 The three implemented M1 ROS packages are `sts_interfaces`,
 `sts_contract_publisher_cpp`, and `sts_contract_subscriber_py`. C++ → Python
