@@ -20,15 +20,16 @@ def start(context):
         return LaunchConfiguration(name).perform(context)
 
     scene, level = argument('scene'), argument('log_level')
-    others, receivers = m2_nodes(level), [*NODE_RECEIVERS]
+    nodes, savers, receivers = m2_nodes(level), [], [*NODE_RECEIVERS]
     if argument('record') == 'true':
-        others.append(recorder(argument('output') or dated(f'recordings/{scene}')))
+        savers.append(recorder(argument('output') or dated(f'recordings/{scene}')))
         receivers += recorded(TOPICS)
     source = node(
         'sts_synthetic_source', 'synthetic_source_node', level,
         config('sts_synthetic_source', scene),
         {'wait_for_subscribers': receivers, 'wait_timeout_s': float(argument('wait_timeout_s'))})
-    return [*end_with(source, others), *others, source]
+    others = [*nodes, *savers]
+    return [*end_with(source, others, savers=savers), *others, source]
 
 
 def generate_launch_description():

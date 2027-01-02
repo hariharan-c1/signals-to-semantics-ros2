@@ -20,13 +20,13 @@ def start(context):
         return LaunchConfiguration(name).perform(context)
 
     recording = argument('recording').rstrip('/')
-    others = [*m2_nodes(argument('log_level')),
-              recorder(argument('output') or dated(f'{recording}-replay'))]
+    save = recorder(argument('output') or dated(f'{recording}-replay'))
+    others = [*m2_nodes(argument('log_level')), save]
     play = player(recording, argument('rate'))
     gate = Node(package='sts_bringup', executable='replay_gate', output='screen', parameters=[{
         'wait_for_subscribers': [*NODE_RECEIVERS, *recorded(TOPICS)],
         'wait_timeout_s': float(argument('wait_timeout_s'))}])
-    return [*end_with(play, others, helpers=[gate]), *others, play, gate]
+    return [*end_with(play, others, helpers=[gate], savers=[save]), *others, play, gate]
 
 
 def generate_launch_description():

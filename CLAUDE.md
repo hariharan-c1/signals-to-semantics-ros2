@@ -69,7 +69,7 @@ V3 replaced V2's release order (V2 section 26):
   target for the agreed drives and 2 s pauses. See the
   [results](docs/engineering-notes/M4_1_ACCEPTANCE.md).
   Step M4.2 (`sts_bringup`: launch, record, replay, compare) is built and tested on macOS and
-  accepted on 2027-01-02. The Ubuntu run is pending. See the
+  accepted on 2027-01-02. The first Ubuntu run failed; corrections follow. See the
   [results](docs/engineering-notes/M4_2_ACCEPTANCE.md).
 - **Planned:** M4.3 (TF2, RViz2) and M5–M12.
 

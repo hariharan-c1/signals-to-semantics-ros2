@@ -2,7 +2,7 @@
 
 **Status:** Built and tested on macOS arm64 on 2027-01-01 by Claude Code, under the approved
 [M4.2 lesson](M4_2_LESSON.md). Accepted by the product owner on 2027-01-02, who also approved
-publishing it on `feat/launch-replay-visualization`. The Ubuntu run is pending. **All agreed limits were met.**
+publishing it on `feat/launch-replay-visualization`. **The first Ubuntu run failed.** See [below](#the-first-ubuntu-run). **All agreed limits were met.**
 
 ## How to use it
 
@@ -70,8 +70,8 @@ Run once, on battery power, at 21:04 to 21:08:
 | --- | ---: | ---: | ---: |
 | Six packages of M1 and M2 | 352 | 0 | 5, the known cppcheck ones |
 | `sts_synthetic_source` | 172 | 0 | 0 |
-| `sts_bringup` | 85 | 0 | 0 |
-| **Total** | **609** | **0** | **5** |
+| `sts_bringup` | 86 | 0 | 0 |
+| **Total** | **610** | **0** | **5** |
 
 All eight packages were run completely. After two more tests and a small correction
 `sts_bringup` was run again completely. The numbers are from its last run.
@@ -102,7 +102,8 @@ After each of these runs no process was left.
 1. **The start rule was moved.** The lesson planned to call the existing function. The waiting
    and the time limit would then have existed twice, so both programs now share them.
 2. **A recorder that fails while closing its file also fails the run.** The lesson did not
-   mention this case.
+   mention this case. A node that only does not stop cleanly after a complete run gives a
+   warning.
 3. **Both launch files have one more argument,** `wait_timeout_s`, with the known 30 s.
 
 ## Limits
@@ -119,6 +120,24 @@ After each of these runs no process was left.
   in Git. The list of scenes ignores such copies. See [the move](#the-move-out-of-icloud).
 - Log files of `ros2 launch` collect in `~/.ros/log`. Recordings are not deleted either.
 - All recordings hold synthetic scenes.
+
+## The first Ubuntu run
+
+[Run 53304704702](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/53304704702)
+for `8c21b4d` on 2027-01-02 failed: 609 test records, 5 failed test cases, three causes.
+
+| Cause | Failed cases | Correction |
+| --- | ---: | --- |
+| The tests look for a process by its command line. Ubuntu very probably cut the long lines. | 3 | Ask `ps` for the full lines |
+| A test of M2.4B sent 101 samples into a paused node with a queue of 100, because it counted both ends of the pause. One was lost. | 1 | Send exactly 100 |
+| After a complete replay the ego node did not stop within 15 s and was killed. The new rule then failed the whole run. | 1 | Only the recorder has to stop cleanly. For a node the launch prints a warning. |
+
+**Why the ego node did not stop is unknown.** On macOS 306 of 306 stops took less than 0.3 s.
+The replay itself was complete. If the warning appears more often, it needs its own
+investigation.
+
+The corrections passed on macOS on 2027-01-02: all tests of `sts_bringup` and
+`sts_window_manager_cpp`, and four deliberate faults in the corrected rule.
 
 ## The move out of iCloud
 

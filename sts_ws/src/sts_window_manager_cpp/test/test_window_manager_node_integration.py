@@ -549,12 +549,13 @@ def test_pause_and_reported_loss(tmp_path):
             probe.accept(ego(ms * MS))
         probe.accept(short_brake(1))
         node.process.send_signal(signal.SIGSTOP)
-        for ms in range(2660, 3661, 10):
+        # Exactly the 100 samples that the queue can hold.
+        for ms in range(2660, 3651, 10):
             probe.ego_pub.publish(ego(ms * MS))
             time.sleep(0.01)
         node.process.send_signal(signal.SIGCONT)
-        probe.until(lambda: f'stamp_ns={3660 * MS}\n' in node.text())
-        for ms in range(3670, 4401, 10):
+        probe.until(lambda: f'stamp_ns={3650 * MS}\n' in node.text())
+        for ms in range(3660, 4401, 10):
             probe.accept(ego(ms * MS))
         probe.wait_windows(1)
         assert probe.windows[0].complete and len(probe.windows[0].ego_states) == 436

@@ -22,8 +22,9 @@ ROS2 = [sys.executable, '-c', 'import sys; from ros2cli.cli import main; sys.exi
 
 def children(parent):
     """List all processes below a process with their commands."""
+    # Linux cuts long commands without "ww".
     rows = [line.split(None, 2) for line in subprocess.check_output(
-        ['ps', '-axo', 'pid=,ppid=,command='], text=True).splitlines()]
+        ['ps', '-axwwo', 'pid=,ppid=,command='], text=True).splitlines()]
     found, parents = {}, {str(parent)}
     while parents:
         level = {pid: command for pid, ppid, command in rows if ppid in parents}

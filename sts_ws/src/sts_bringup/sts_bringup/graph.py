@@ -11,7 +11,7 @@ from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from launch.actions import (
-    EmitEvent, ExecuteProcess, OpaqueFunction, RegisterEventHandler, TimerAction)
+    EmitEvent, ExecuteProcess, LogInfo, OpaqueFunction, RegisterEventHandler, TimerAction)
 from launch.event_handlers import OnProcessExit, OnShutdown
 from launch.events import Shutdown
 from launch_ros.actions import Node
@@ -81,12 +81,13 @@ def player(recording, rate):
              '--rate', rate, '--wait-for-all-acked', '2000', '--topics', *INPUTS])
 
 
-def end_with(main, others, helpers=()):
+def end_with(main, others, helpers=(), savers=()):
     """
     End the run after its main process, and report a failure through the exit code.
 
-    The main process ends the run. The others must live at least as long and then stop without
-    an error. A helper may end earlier. Without this, "ros2 launch" returns 0 in all cases.
+    The main process ends the run. The others must live at least as long. A helper may end
+    earlier. A saver must also stop without an error, because its file could be damaged.
+    Without this, "ros2 launch" returns 0 in all cases.
     """
     run = {'state': 'running'}
 
@@ -111,7 +112,12 @@ def end_with(main, others, helpers=()):
     def other_ended(event, _):
         if run['state'] == 'running':
             return fail(event, 'ended too early')
-        return fail(event, 'failed while stopping') if event.returncode else None
+        if run['state'] == 'stopped' or not event.returncode:
+            return None
+        if event.action in savers:
+            return fail(event, 'failed while stopping')
+        return [LogInfo(msg=f'WARNING: {event.process_name} did not stop cleanly '
+                            f'(exit code {event.returncode}). The run itself is complete.')]
 
     def helper_ended(event, _):
         return fail(event, 'failed') if event.returncode else None

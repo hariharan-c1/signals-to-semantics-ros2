@@ -13,6 +13,7 @@ import signal
 
 from launch_runner import compare, replay, Run, scene
 import pytest
+from run_checks import assert_recording
 from scene_reference import SCENES
 from sts_bringup.compare_recordings import read
 from sts_bringup.graph import scene_names
@@ -66,6 +67,16 @@ def test_recorder_lost_at_the_end(tmp_path):
     assert run.code == 1
     cause, = causes(run)
     assert cause.startswith('recorder') and 'failed while stopping with exit code -9' in cause
+
+
+def test_node_that_does_not_stop_is_only_a_warning(tmp_path):
+    """Keep a complete run valid when an idle node has to be killed afterwards."""
+    run = scene(tmp_path / 'run', 'quiet_road', 'output:=recording', during=kill(
+        'event_detector_node', '[synthetic_source_node-5]: process has finished cleanly',
+        signal.SIGSTOP))
+    assert run.code == 0, run.text
+    assert 'WARNING: event_detector_node-2 did not stop cleanly (exit code -9)' in run.text
+    assert_recording(tmp_path / 'run' / 'recording', 'quiet_road')
 
 
 def test_existing_recording_is_kept(tmp_path):
