@@ -211,13 +211,22 @@ wait, a misspelled name, and a receiver with the wrong message type or QoS. Time
 
 ## M4.2 launch, replay and comparison tests
 
-**Status:** Implemented; run locally on macOS. The Ubuntu run is pending.
+**Status:** Implemented; verified on macOS and Ubuntu 24.04 CI.
 
 `sts_bringup` is tested with its installed commands. Each scene is played, recorded, replayed
 at five times the speed and compared, with every expected stamp checked in all nodes. Further
 tests cover the comparison, the replay gate and failed runs, which must return an error, name
 the first cause and leave no process behind. See the
 [results](engineering-notes/M4_2_ACCEPTANCE.md).
+
+## M4.3 picture tests
+
+**Status:** Implemented; run locally on macOS. The Ubuntu run is pending.
+
+CI has no screen, so the tests check the transform and the markers, not pixels. GoogleTest cases
+cover the drawing rules. The installed nodes are checked with every sample of all scenes. The
+view command is checked with a live scene and with two recordings. What the window looks like is
+judged by eye. See the [results](engineering-notes/M4_3_ACCEPTANCE.md).
 
 ## ROS test start-up and isolation
 

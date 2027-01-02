@@ -9,11 +9,15 @@
 import argparse
 import sys
 
+from nav_msgs.msg import Odometry
 from rclpy.serialization import deserialize_message
 import rosbag2_py
 from rosidl_runtime_py.utilities import get_message
 from sts_bringup.comparison import differing_field, first_difference
 from sts_bringup.graph import INPUTS, TOPICS
+from sts_interfaces.msg import ActorStateArray, BrakeEvent, EgoState, ScenarioWindow
+
+TYPES = dict(zip(TOPICS, (Odometry, ActorStateArray, EgoState, BrakeEvent, ScenarioWindow)))
 
 
 def read(path):

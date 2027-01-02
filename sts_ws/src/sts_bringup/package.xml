@@ -20,13 +20,17 @@
   <exec_depend>rosbag2_py</exec_depend>
   <exec_depend>rosbag2_storage_mcap</exec_depend>
   <exec_depend>rosidl_runtime_py</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>rviz_default_plugins</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>sts_visualization_cpp</exec_depend>
   <exec_depend>sts_ego_state_cpp</exec_depend>
   <exec_depend>sts_event_detector_cpp</exec_depend>
   <exec_depend>sts_interfaces</exec_depend>
   <exec_depend>sts_synthetic_source</exec_depend>
   <exec_depend>sts_window_manager_cpp</exec_depend>
   <test_depend>ament_cmake_pytest</test_depend>
-  <test_depend>nav_msgs</test_depend>
   <test_depend>python3-pytest</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

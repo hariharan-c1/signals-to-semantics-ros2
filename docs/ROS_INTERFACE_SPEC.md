@@ -36,7 +36,7 @@ linked specification.
 | `/lidar/points` | `sensor_msgs/PointCloud2` | LiDAR/depth point data | Planned |
 | `/imu/data` | `sensor_msgs/Imu` | Inertial measurements | Planned |
 | `/vehicle/odometry` | `nav_msgs/Odometry` | Ego odometry | M2.2B subscription implemented; M2.2D node-level integration verified on macOS and Ubuntu 24.04 CI with a synthetic test source; real replay/CARLA sources Planned |
-| `/tf` | Standard TF2 transform messages | Dynamic transforms | Planned |
+| `/tf` | Standard TF2 transform messages | Dynamic transforms | `odom` to `base_link` approved for M4.3, see [TF_TREE](TF_TREE.md#transform-from-odom-to-base_link); others Planned |
 | `/tf_static` | Standard TF2 transform messages | Static transforms | Planned |
 
 `geometry_msgs/Pose`, `geometry_msgs/Twist`, and
@@ -348,7 +348,7 @@ Every provider, synthetic, ground-truth or perception, publishes this same messa
 | `/sts/actors/ranked` | `RankedActorArray` | Planned |
 | `/sts/scenario/evidence` | Evidence payload; exact interface not yet approved | Planned |
 | `/sts/scenario/semantics` | `ScenarioSemantic` | Planned |
-| `/sts/visualization/markers` | `visualization_msgs/MarkerArray` | Planned |
+| `/sts/visualization/markers` | `visualization_msgs/MarkerArray` | Approved for M4.3, see the [lesson](engineering-notes/M4_3_LESSON.md#2-what-is-drawn) |
 
 ## Contract checklist for implementation
 

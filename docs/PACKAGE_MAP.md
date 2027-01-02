@@ -29,7 +29,7 @@ yet have an approved language or executable layout.
 | --- | --- | --- | --- | --- |
 | `sts_interfaces` | Scenario-specific ROS message definitions | ROS interface definitions | v0.1 | Implemented: `EgoState v1`, `BrakeEvent v1`, `ScenarioWindow v1` and the `FinishInput` service; `ActorState v1` and `ActorStateArray v1` (M3); other schemas Planned |
 | `sts_synthetic_source` | Play synthetic scenes as ego odometry and actor states | Python / `rclpy` | M3 | Implemented; [verified](engineering-notes/M3_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI |
-| `sts_bringup` | Launch files for scenes and replays, the start check of a replay, comparison of recordings | Python / `launch`, `rclpy` | M4.2 | In Progress; built and [tested locally](engineering-notes/M4_2_ACCEPTANCE.md) on macOS |
+| `sts_bringup` | Launch files for scenes and replays, the start check of a replay, comparison of recordings | Python / `launch`, `rclpy` | M4.2 | In Progress; [verified](engineering-notes/M4_2_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI |
 | `sts_replay` | Recorded-scenario and rosbag2 replay support | | | Not created; `sts_bringup` covers it since M4.2 |
 | `sts_carla_adapter` | Convert CARLA data, including GT actors, to common ROS interfaces | To be decided | M11 | Planned |
 | `sts_perception` | Detection and spatial perception | Python / `rclpy` | M11 | Planned |
@@ -45,7 +45,7 @@ yet have an approved language or executable layout.
 | `sts_semantic_reasoner` | Asynchronous S5 constrained semantic reasoning | Python / `rclpy` | M6 | Planned |
 | `sts_database` | S6 PostgreSQL/pgvector integration | Python / `rclpy` | M7 | Planned |
 | `sts_retrieval` | S7 semantic retrieval and reranking | Python / `rclpy` | M7 | Planned |
-| `sts_visualization_cpp` | RViz2 engineering and scenario visualization | C++ / `rclcpp` | M4, expanded later | Planned |
+| `sts_visualization_cpp` | The transform from `odom` to `base_link` and the markers for RViz2 | C++ / `rclcpp` | M4.3, expanded later | In Progress; built and [tested locally](engineering-notes/M4_3_ACCEPTANCE.md) on macOS |
 
 ## Dependency direction
 

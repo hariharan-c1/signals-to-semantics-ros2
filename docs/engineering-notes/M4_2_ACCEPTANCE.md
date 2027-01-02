@@ -2,7 +2,8 @@
 
 **Status:** Built and tested on macOS arm64 on 2027-01-01 by Claude Code, under the approved
 [M4.2 lesson](M4_2_LESSON.md). Accepted by the product owner on 2027-01-02, who also approved
-publishing it on `feat/launch-replay-visualization`. **The first Ubuntu run failed.** See [below](#the-first-ubuntu-run). **All agreed limits were met.**
+publishing it on `feat/launch-replay-visualization`. The first Ubuntu run failed, and
+the corrected version passed. See [below](#the-first-ubuntu-run). **All agreed limits were met.**
 
 ## How to use it
 
@@ -112,7 +113,8 @@ After each of these runs no process was left.
   values are checked separately, in the same tests.
 - In one of about 60 starts the replay gate did not see another program for more than 4 s. It
   did not happen again in 50 further starts, half of them under load. The cause is unknown. The
-  normal time limit of 30 s leaves room for it.
+  normal time limit of 30 s leaves room for it. On 2027-01-02 one test start took about 20 s
+  longer than usual and then worked. If a start ever fails at 30 s, look here first.
 - The comparison is exact on one computer and build. A recording from another computer was not
   tried.
 - **Copies from cloud storage.** The generated folders held copies such as `cut_in 2.yaml`, very
@@ -139,13 +141,17 @@ investigation.
 The corrections passed on macOS on 2027-01-02: all tests of `sts_bringup` and
 `sts_window_manager_cpp`, and four deliberate faults in the corrected rule.
 
+[Run 53307569264](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/53307569264)
+passed on Ubuntu 24.04 on 2027-01-02 for `a353fd3`: eight packages built, 610 test records,
+zero errors or failures, 5 earlier tooling skips. No node had to be killed in it.
+
 ## The move out of iCloud
 
 On 2027-01-02 the product owner moved the repository from `Documents` to the home folder. The
 Pixi environment and the build still contained the old path and did not start. `.pixi`,
 `sts_ws/build` and `sts_ws/install` were deleted and created again with the same lockfile. All
-eight packages were built, and a scene and its replay were equal. The full tests have not been
-repeated in the new folder yet.
+eight packages were built, and a scene and its replay were equal. The full tests passed in
+the new folder later that day, with M4.3.
 
 **The M4.1 measurement missed its time limits once that day.** It was run while the sync program
 of iCloud used about one processor core and the load was between 6 and 18:

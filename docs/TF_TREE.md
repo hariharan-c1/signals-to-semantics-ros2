@@ -1,7 +1,8 @@
 # TF Tree
 
-**Status:** Planned conceptual TF model; no transforms are implemented yet. The origin of
-`base_link` is approved since 2026-12-31 (M3).
+**Status:** Conceptual TF model. The origin of `base_link` is approved since 2026-12-31 (M3)
+and the transform from `odom` to `base_link` since 2027-01-02 (M4.3). All other transforms are
+Planned.
 
 ## Approved conceptual tree
 
@@ -41,6 +42,19 @@ convention: x forward, y left, z up. The synthetic ego vehicle reaches 3.75 m fo
 
 Actors in `ActorStateArray` are described in this frame, so `base_link` is the normalized
 frame for distances to other road users.
+
+## Transform from odom to base_link
+
+Approved on 2027-01-02 with the [M4.3 lesson](engineering-notes/M4_3_LESSON.md#1-why-tf2).
+
+- The only owner is the node `odometry_tf` in `sts_visualization_cpp`.
+- It copies position and rotation from `/vehicle/odometry` and keeps **the stamp of the
+  message**. It calculates nothing.
+- It rejects odometry with a frame other than `odom`, a child frame other than `base_link`, a
+  malformed stamp, a value that is not finite, or a rotation that is not normalized.
+- A setting can put a prefix before both names, such as `left/odom`. This is only for showing
+  two recordings in one picture. The frame `world` exists only there too.
+- `map` is not published.
 
 ## Expected frame roles
 

@@ -1,0 +1,11 @@
+# The synthetic ego vehicle, seen from the middle of its rear axle (M3). The wildcard also
+# reaches the two nodes that draw a comparison in their own namespaces.
+/**/scene_markers:
+  ros__parameters:
+    ego_front_m: 3.75
+    ego_rear_m: 0.75
+    ego_width_m: 1.8
+    ego_height_m: 1.5
+    path_s: 30.0
+    # Only a drawing aid. No message contains lanes.
+    lane_lines_m: [-1.75, 1.75, 5.25]

@@ -45,11 +45,11 @@ def alive(pid):
 class Run:
     """Hold the result of one launch command."""
 
-    def __init__(self, directory, launch, *arguments, during=None):
+    def __init__(self, directory, launch, *arguments, during=None, domain=None):
         """Run a launch file to its end and require that no process is left."""
         directory.mkdir(parents=True, exist_ok=True)
         self.directory = directory
-        domain = random.SystemRandom().randrange(1, 100)
+        domain = domain or random.SystemRandom().randrange(1, 100)
         output = directory / 'launch.txt'
         seen = {}
         with output.open('w') as stream:
@@ -89,6 +89,12 @@ def replay(directory, recording, *arguments, **options):
     """Replay one recording."""
     return Run(directory, ['sts_bringup', 'replay.launch.py'], f'recording:={recording}',
                *arguments, **options)
+
+
+def view(directory, *arguments, **options):
+    """Show something without opening a window."""
+    return Run(directory, ['sts_bringup', 'view.launch.py'], 'rviz:=false', *arguments,
+               **options)
 
 
 def compare(first, second):

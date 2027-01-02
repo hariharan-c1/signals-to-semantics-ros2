@@ -24,14 +24,14 @@ selected blindly or copied across every topic.
 | Images, point clouds, high-rate sensor streams | Freshness | Best Effort where appropriate; Keep Last; shallow queue | Exact profile and depth per topic |
 | IMU | Timely state | Select by source and consumer semantics | Reliability, depth, and loss behavior |
 | `/vehicle/odometry` subscription | Timely streaming state; freshness | KEEP_LAST; depth 100 since [M4.1](#approved-m41-queues-and-transport), 5 before; BEST_EFFORT; VOLATILE; remaining policies default | Implemented in M2.2B; M2.2D compatibility tests passed on macOS and Ubuntu 24.04 CI |
-| `/tf` and `/tf_static` | Transform correctness | Follow established TF2 semantics | Validation with chosen ROS 2 deployment |
+| `/tf` and `/tf_static` | Transform correctness | Follow established TF2 semantics | Approved for M4.3 |
 | `/sts/ego/state` | Timely normalized ego state | Reliable; Keep Last; depth 10; Volatile | None for M1: implementation and cross-language compatibility verified on macOS and Ubuntu CI |
 | `/sts/actors/tracked` publication | Timely world model | Reliable; Keep Last; depth 10; Volatile | Approved and verified on macOS and Ubuntu 24.04 CI (M3). Review the depth at M4 with recordings |
 | Actor risk | Timely physical output | To be specified | Reliability, depth, and overload behavior |
 | `/sts/events/braking` | Delivery | Reliable; Keep Last; depth 10; Volatile | M2.3C/D DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
 | Frozen scenario windows | Delivery | Reliable; Keep Last; depth 16; Transient Local | M2.4B DDS and cross-language verification passed on macOS and Ubuntu 24.04 CI |
 | Rankings, evidence, and semantics | Delivery | Reliable and Keep Last direction | Depth, durability, and duplicate handling |
-| Visualization markers | Freshness | To be specified | Profile and behavior when RViz2 is absent |
+| `/sts/visualization/markers` | Freshness | Reliable; Keep Last; depth 10; Volatile | Approved for M4.3. Without RViz2 the markers go nowhere and nothing waits |
 
 “Direction” is not a complete QoS contract. No topic is **Implemented** until the
 exact profile is recorded alongside its interface and verified.
@@ -160,6 +160,18 @@ pauses still lose samples, and the nodes report it.
 **Transport.** `pixi.toml` sets `FASTDDS_BUILTIN_TRANSPORTS=UDPv4` for everything that runs
 through Pixi. With the default shared memory, a paused node lost samples whatever its queue
 size. Review this when large camera messages arrive at M11.
+
+## Approved M4.3 visualization endpoints
+
+Approved on 2027-01-02 with the [M4.3 lesson](engineering-notes/M4_3_LESSON.md#5-what-will-be-built).
+
+| Endpoint | Reliability | History | Depth | Durability |
+| --- | --- | --- | ---: | --- |
+| `odometry_tf` and `scene_markers` subscriptions to `/vehicle/odometry` | Best Effort | Keep Last | 100 | Volatile |
+| `scene_markers` subscriptions to actors and ego states | Reliable | Keep Last | 100 | Volatile |
+| `scene_markers` subscription to braking events | Reliable | Keep Last | 10 | Volatile |
+| `scene_markers` subscription to scenario windows | Reliable | Keep Last | 16 | Volatile |
+| `scene_markers` publication to `/sts/visualization/markers` | Reliable | Keep Last | 10 | Volatile |
 
 ## QoS validation
 

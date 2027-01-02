@@ -120,7 +120,9 @@ def end_with(main, others, helpers=(), savers=()):
                             f'(exit code {event.returncode}). The run itself is complete.')]
 
     def helper_ended(event, _):
-        return fail(event, 'failed') if event.returncode else None
+        # Stopping a helper after the end of the run is no failure.
+        running = run['state'] == 'running'
+        return fail(event, 'failed') if event.returncode and running else None
 
     def shut_down(*_):
         # Somebody stopped the run from outside, for example with Ctrl+C.
