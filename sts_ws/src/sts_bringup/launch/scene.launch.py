@@ -11,7 +11,7 @@ from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from sts_bringup.graph import (
     config, dated, end_with, m2_nodes, node, NODE_RECEIVERS, recorded, recorder, scene_names,
-    TOPICS)
+    TOPICS, view_receivers)
 
 
 def start(context):
@@ -24,6 +24,9 @@ def start(context):
     if argument('record') == 'true':
         savers.append(recorder(argument('output') or dated(f'recordings/{scene}')))
         receivers += recorded(TOPICS)
+    if argument('view') == 'true':
+        # The view runs in its own terminal. It would miss the beginning if it joined late.
+        receivers += [*view_receivers(), '/tf scene_markers']
     source = node(
         'sts_synthetic_source', 'synthetic_source_node', level,
         config('sts_synthetic_source', scene),
@@ -41,6 +44,8 @@ def generate_launch_description():
         DeclareLaunchArgument('output', default_value='',
                               description='Folder of the recording. '
                                           'Default: recordings/<scene>-<date>-<time>'),
+        DeclareLaunchArgument('view', default_value='false', choices=['true', 'false'],
+                              description='Start only when "view.launch.py" is ready too'),
         DeclareLaunchArgument('log_level', default_value='info', choices=['debug', 'info'],
                               description='"debug" shows every sample'),
         DeclareLaunchArgument('wait_timeout_s', default_value='30.0',

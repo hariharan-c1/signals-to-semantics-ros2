@@ -72,7 +72,8 @@ V3 replaced V2's release order (V2 section 26):
   Ubuntu CI and accepted on 2027-01-02. See the
   [results](docs/engineering-notes/M4_2_ACCEPTANCE.md).
   Step M4.3 (`sts_visualization_cpp` and a view command) is built and tested on macOS and
-  accepted on 2027-01-02. The Ubuntu run is pending. See the
+  accepted on 2027-01-02. The first Ubuntu run failed in one test; the correction is
+  tested on macOS and its Ubuntu run is pending. See the
   [results](docs/engineering-notes/M4_3_ACCEPTANCE.md).
 - **Planned:** M5–M12.
 
@@ -148,6 +149,7 @@ Invariants that span many files and must not be changed silently (the full rules
 - `replay_gate` resumes the paused player with the same start rule as the source. That rule
   lives only in `receivers.py` and `endpoints.py` of `sts_synthetic_source`.
 - Recordings go to `recordings/` (ignored by Git). Never commit them.
+- For a live view play the scene with `view:=true`. Otherwise the view can miss the beginning.
 - `view.launch.py` shows the live topics, one recording or two side by side. `play_recordings`
   sends the recorded messages again, under `/left` and `/right` for two.
 

@@ -69,7 +69,7 @@ This describes the target architecture, not the current operational system. Only
 
 ### In Progress
 
-M4. Step M4.1 (longer input queues, UDP, start list) is [verified](engineering-notes/M4_1_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (522 test records, 0 failures, 5 known tooling skips) and accepted by the owner. Step M4.2 (`sts_bringup`: launch, record, replay, compare) is [verified](engineering-notes/M4_2_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (610 test records, 0 failures, 5 known tooling skips) and accepted by the owner. Step M4.3 (`sts_visualization_cpp` and a view command) is built and [tested locally](engineering-notes/M4_3_ACCEPTANCE.md) on macOS (681 test records, 0 failures, 5 known tooling skips) and accepted by the owner. The Ubuntu run is pending.
+M4. Step M4.1 (longer input queues, UDP, start list) is [verified](engineering-notes/M4_1_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (522 test records, 0 failures, 5 known tooling skips) and accepted by the owner. Step M4.2 (`sts_bringup`: launch, record, replay, compare) is [verified](engineering-notes/M4_2_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (610 test records, 0 failures, 5 known tooling skips) and accepted by the owner. Step M4.3 (`sts_visualization_cpp` and a view command) is built and [tested locally](engineering-notes/M4_3_ACCEPTANCE.md) on macOS (682 test records, 0 failures, 5 known tooling skips) and accepted by the owner. The first Ubuntu run failed in one test. The correction is tested on macOS and its Ubuntu run is pending.
 
 ### Planned
 

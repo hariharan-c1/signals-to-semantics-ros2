@@ -221,7 +221,7 @@ the first cause and leave no process behind. See the
 
 ## M4.3 picture tests
 
-**Status:** Implemented; run locally on macOS. The Ubuntu run is pending.
+**Status:** Implemented; run locally on macOS. The first Ubuntu run [failed in one test](engineering-notes/M4_3_ACCEPTANCE.md#the-first-ubuntu-run); the corrected version has not run there yet.
 
 CI has no screen, so the tests check the transform and the markers, not pixels. GoogleTest cases
 cover the drawing rules. The installed nodes are checked with every sample of all scenes. The

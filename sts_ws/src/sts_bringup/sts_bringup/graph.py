@@ -30,6 +30,12 @@ def recorded(topics):
     return [f'{topic} rosbag2_recorder' for topic in topics]
 
 
+def view_receivers(prefix=''):
+    """List the two drawing nodes as receivers of everything that they draw."""
+    return [f'{prefix}{TOPICS[0]} odometry_tf',
+            *(f'{prefix}{topic} scene_markers' for topic in TOPICS)]
+
+
 def config(package, name='development'):
     """Find an installed parameter file."""
     return str(Path(get_package_share_directory(package)) / 'config' / f'{name}.yaml')

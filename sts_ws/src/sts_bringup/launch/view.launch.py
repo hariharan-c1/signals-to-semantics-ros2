@@ -13,7 +13,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from sts_bringup.graph import config, end_with, TOPICS
+from sts_bringup.graph import config, end_with, TOPICS, view_receivers
 
 MARKERS = '/sts/visualization/markers'
 # Far enough apart for the texts beside each road. The cars drive towards the viewer, so
@@ -36,9 +36,7 @@ def painters(side, title):
 def receivers(side, window):
     """List everybody who must be there before a recording is shown."""
     prefix = f'/{side}' if side else ''
-    return [f'{prefix}{TOPICS[0]} odometry_tf',
-            *(f'{prefix}{topic} scene_markers' for topic in TOPICS),
-            *([f'{prefix}{MARKERS} rviz'] if window else [])]
+    return [*view_receivers(prefix), *([f'{prefix}{MARKERS} rviz'] if window else [])]
 
 
 def start(context):

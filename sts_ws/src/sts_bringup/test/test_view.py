@@ -67,6 +67,13 @@ def assert_picture(pictures, prefix, messages, frame):
     odometry, actors = messages[TOPICS[0]], messages[TOPICS[1]]
     start = stamp_ns(odometry[0].header.stamp)
     ego, other = pictures.drawn(prefix, 'ego'), pictures.drawn(prefix, 'actors')
+    # Name the missing samples: the first ones point to a view that joined late.
+    sent = [stamp_ns(o.header.stamp) for o in odometry]
+    missing = {}
+    for name, drawn in (('ego', ego), ('actors', other)):
+        seen = {stamp_ns(m.header.stamp) for m in drawn}
+        missing[name] = [index for index, stamp in enumerate(sent) if stamp not in seen]
+    assert missing == {'ego': [], 'actors': []}, f'not drawn: {missing}'
     assert len(ego) == len(other) == COUNT
     for own, car, source, actor in zip(ego, other, odometry, actors):
         assert own.header.frame_id == car.header.frame_id == frame
@@ -92,10 +99,15 @@ def assert_picture(pictures, prefix, messages, frame):
     assert pictures.drawn(prefix, 'windows')[0].text == 'Window 1: complete\n113 samples'
 
 
-@pytest.fixture(scope='module')
-def recordings(tmp_path_factory):
-    """Record the cut-in while a live view runs, and its control without a view."""
-    directory = tmp_path_factory.mktemp('recordings')
+def only_the_view_is_missing(text):
+    """Report whether the scene waits for nobody but the view."""
+    waiting = [line for line in text.splitlines() if 'Waiting for' in line]
+    others = ('ego_state', 'event_detector', 'window_manager', 'rosbag2_recorder')
+    return bool(waiting) and not any(name in waiting[-1] for name in others)
+
+
+def watch_live(directory, late=False):
+    """Play the cut-in with a live view that starts before the scene or joins late."""
     domain = random.SystemRandom().randrange(1, 100)
     finished, shown = threading.Event(), {}
 
@@ -110,24 +122,45 @@ def recordings(tmp_path_factory):
     with listener(domain) as (node, executor):
         pictures = Pictures(node, [''])
         watcher = threading.Thread(target=watch)
-        watcher.start()
+
+        def during(_, __, text):
+            receive(executor)()
+            if watcher.ident is None and only_the_view_is_missing(text):
+                # Without the view on its list, the scene would start within this time.
+                shown.setdefault('alone', time.monotonic())
+                if time.monotonic() - shown['alone'] > 2.5:
+                    assert 'Started scene' not in text, text
+                    watcher.start()
+
         try:
-            end = time.monotonic() + 20
-            while node.count_publishers(MARKERS) == 0 or node.count_publishers('/tf') == 0:
-                assert time.monotonic() < end
-                time.sleep(.05)
-            time.sleep(1.)
-            live = scene(directory / 'cut_in', 'cut_in', 'output:=first', 'log_level:=debug',
-                         during=receive(executor), domain=domain)
+            if not late:
+                watcher.start()
+                end = time.monotonic() + 20
+                while node.count_publishers(MARKERS) == 0 or node.count_publishers('/tf') == 0:
+                    assert time.monotonic() < end
+                    time.sleep(.05)
+                time.sleep(1.)
+            live = scene(directory / 'cut_in', 'cut_in', 'output:=first', 'view:=true',
+                         'log_level:=debug', during=during, domain=domain)
             receive(executor)()
         finally:
             finished.set()
-            watcher.join(timeout=40)
+            if watcher.ident is not None:
+                watcher.join(timeout=40)
+    assert 'view' in shown, live.text
+    return live, pictures, shown['view']
+
+
+@pytest.fixture(scope='module')
+def recordings(tmp_path_factory):
+    """Record the cut-in while a live view runs, and its control without a view."""
+    directory = tmp_path_factory.mktemp('recordings')
+    live, pictures, shown = watch_live(directory)
     assert live.code == 0, live.text
     control = scene(directory / 'control', 'braking_without_cut_in', 'output:=second')
     assert control.code == 0, control.text
     return (live, directory / 'cut_in' / 'first', directory / 'control' / 'second',
-            pictures, shown['view'])
+            pictures, shown)
 
 
 def test_live_view_draws_and_disturbs_nothing(tmp_path, recordings):
@@ -140,6 +173,16 @@ def test_live_view_draws_and_disturbs_nothing(tmp_path, recordings):
     assert_picture(pictures, '', read(str(recording)), 'odom')
     assert pictures.drawn('', 'actors')[-1].pose.position.y == pytest.approx(0, abs=1e-9)
     assert '[WARN]' not in shown.text, shown.text
+
+
+def test_scene_waits_for_a_late_view(tmp_path):
+    """Start the view last and still draw the scene from its first sample."""
+    live, pictures, shown = watch_live(tmp_path, late=True)
+    assert live.code == 0, live.text
+    assert '[WARN]' not in shown.text, shown.text
+    # The last paths hold all samples that the view got, also if this test missed a picture.
+    for name in ('ego_path', 'actor_paths'):
+        assert len(pictures.drawn('', name)[-1].points) == COUNT
 
 
 def test_two_recordings_side_by_side(tmp_path, recordings):

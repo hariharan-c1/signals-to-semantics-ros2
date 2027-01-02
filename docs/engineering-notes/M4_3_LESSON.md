@@ -96,7 +96,9 @@ ros2 launch sts_bringup view.launch.py
 ```
 
 The command ends when you close the window. `scene.launch.py` and `replay.launch.py` do not
-change, so the picture can never disturb their result or their exit code.
+change, so the picture can never disturb their result or their exit code. (Since the
+[first Ubuntu run](M4_3_ACCEPTANCE.md#the-first-ubuntu-run) `scene.launch.py` can wait for the view
+with `view:=true`. Then a missing view ends the scene with an error.)
 
 ### How two recordings fit into one window
 

@@ -3,7 +3,8 @@
 **Status:** Built and tested on macOS arm64 on 2027-01-02 by Claude Code, under the approved
 [M4.3 lesson](M4_3_LESSON.md). Accepted by the product owner the same day, after [three rounds
 with the picture](#the-picture). Publishing on `feat/launch-replay-visualization` is approved. The
-Ubuntu run is pending.
+**first Ubuntu run failed in one test**. The [correction](#the-first-ubuntu-run) is tested on macOS
+and approved for publishing. Its Ubuntu run is pending.
 
 ## How to use it
 
@@ -22,11 +23,17 @@ One recording, here at half speed:
 ros2 launch sts_bringup view.launch.py recording:=recordings/FOLDER rate:=0.5
 ```
 
-A live scene. Start this first and a scene in a second terminal:
+A live scene. Start the view in one terminal and the scene in a second one:
 
 ```bash
 ros2 launch sts_bringup view.launch.py
 ```
+
+```bash
+ros2 launch sts_bringup scene.launch.py scene:=cut_in view:=true
+```
+
+With `view:=true` the scene waits for the view. Without it the view can miss the beginning.
 
 The command ends when you close the window. To see a recording again, start it again. In the
 window you can turn the view with the left mouse button and zoom with the wheel.
@@ -57,12 +64,12 @@ The M2 and M3 nodes, all messages and their queues are unchanged.
 | Six packages of M1 and M2 | 352 | 0 | 5, the known cppcheck ones |
 | `sts_synthetic_source` | 172 | 0 | 0 |
 | `sts_visualization_cpp` | 58 | 0 | 0 |
-| `sts_bringup` | 99 | 0 | 0 |
-| **Total** | **681** | **0** | **5** |
+| `sts_bringup` | 100 | 0 | 0 |
+| **Total** | **682** | **0** | **5** |
 
 All nine packages were run completely. This was also the first complete run in the new folder
 of the repository. After more tests and the improvements below, `sts_visualization_cpp` and
-`sts_bringup` were run again completely.
+`sts_bringup` were run again completely, and `sts_bringup` once more after the correction below.
 
 | Checked in the messages | Result |
 | --- | --- |
@@ -79,6 +86,27 @@ A new test sends a late actor list while newer transforms are known.
 
 My first fault check was wrong too. It also failed for an unchanged copy. Now the unchanged
 copy has to pass first.
+
+## The first Ubuntu run
+
+[Run 53316797989](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/53316797989)
+for `5f1ce99` failed on 2027-01-02: 681 records, one failed test. The live view had drawn 228 of 241
+samples of both cars. All M2 nodes and the recording had all 241, and the replay was equal.
+
+**Most likely cause: the scene started before the view was connected.** It waited for the M2 nodes
+and the recorder, but not for the view. On macOS a view that joined late missed the first 23 samples
+of our car and the first 24 of the other car. A view that paused for about 0.65 s in the middle
+missed none. This is not proven for Ubuntu, because the log does not say which samples were missing.
+
+Corrected:
+
+1. `scene.launch.py` has the option `view:=true`. The scene then also waits for both drawing nodes.
+   Without the option nothing changes.
+2. The failed test uses the option and still requires all 241 samples.
+3. Its error message now lists the missing samples.
+4. A new test starts the view last. It fails when the option is left out.
+
+If no view appears within `wait_timeout_s`, the scene ends with exit code 1 and names the view.
 
 ## Measured
 
@@ -129,6 +157,8 @@ its straight path on the right one.
 
 ## Limits
 
+- `view:=true` waits for the drawing nodes, not for the window of RViz2. The paths still show the
+  whole past once the window is open.
 - A recording plays once. There is no pause, no repeat and no slider.
 - The picture shows what happens. It does not yet say which car matters. That is M5.
 - Straight, flat road and one other car. Everything is synthetic.
