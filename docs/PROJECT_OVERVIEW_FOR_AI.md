@@ -69,11 +69,11 @@ This describes the target architecture, not the current operational system. Only
 
 ### In Progress
 
-M4. Step M4.1 (longer input queues, UDP, start list) is built and [tested locally](engineering-notes/M4_1_ACCEPTANCE.md) on macOS (522 test records, 0 failures, 5 known tooling skips) and accepted by the owner. The Ubuntu run is pending.
+M4. Step M4.1 (longer input queues, UDP, start list) is [verified](engineering-notes/M4_1_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI (522 test records, 0 failures, 5 known tooling skips) and accepted by the owner. Step M4.2 (`sts_bringup`: launch, record, replay, compare) is built and [tested locally](engineering-notes/M4_2_ACCEPTANCE.md) on macOS (609 test records, 0 failures, 5 known tooling skips) and accepted by the owner. The Ubuntu run is pending.
 
 ### Planned
 
-M4.2 launch and rosbag2 · M4.3 TF2 and RViz2 · M5 physical risk and ranking · M6 evidence and asynchronous reasoning · M7 storage and retrieval · M8 online MVP acceptance · M9 optional ML and thesis comparison · M10 Gazebo · M11 CARLA, perception and tracking on Linux/NVIDIA · M12 advanced AI, evaluation and portfolio release.
+M4.3 TF2 and RViz2 · M5 physical risk and ranking · M6 evidence and asynchronous reasoning · M7 storage and retrieval · M8 online MVP acceptance · M9 optional ML and thesis comparison · M10 Gazebo · M11 CARLA, perception and tracking on Linux/NVIDIA · M12 advanced AI, evaluation and portfolio release.
 
 Do not describe the target pipeline, planned interfaces, or roadmap items as operational. See [`MILESTONES.md`](MILESTONES.md) for current status.
 

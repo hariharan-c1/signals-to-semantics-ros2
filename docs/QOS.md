@@ -144,7 +144,7 @@ recordings.
 ## Approved M4.1 queues and transport
 
 Approved on 2027-01-01 with the [M4 lesson](engineering-notes/M4_LESSON.md) and
-[tested locally](engineering-notes/M4_1_ACCEPTANCE.md) on macOS. These values
+[verified](engineering-notes/M4_1_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI. These values
 replace the earlier depths of the two subscriptions. Nothing else in their profiles changes.
 
 | Endpoint | Reliability | History | Depth | Before | Durability |

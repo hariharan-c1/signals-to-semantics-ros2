@@ -8,7 +8,9 @@ node, with build, pure estimator unit, and M2.2D node-level ROS integration
 evidence on macOS and Ubuntu 24.04 CI. `event_detector` is implemented and its
 two-node path is verified on macOS and Ubuntu 24.04 CI (M2.3C/D). `window_manager` publishes
 `/sts/scenario/window` from ego states and braking events and is verified on macOS and Ubuntu 24.04 CI (M2.4B). `synthetic_source` publishes
-`/vehicle/odometry` and `/sts/actors/tracked`, verified on macOS and Ubuntu 24.04 CI (M3). Other
+`/vehicle/odometry` and `/sts/actors/tracked`, verified on macOS and Ubuntu 24.04 CI (M3).
+`sts_bringup` launches this graph with a recorder, or with a rosbag2 player in place of the
+source ([M4.2](engineering-notes/M4_2_ACCEPTANCE.md), tested locally on macOS). Other
 production nodes remain Planned. See the
 [M2 task](tasks/M2_STREAMING_VEHICLE_CORE.md).
 

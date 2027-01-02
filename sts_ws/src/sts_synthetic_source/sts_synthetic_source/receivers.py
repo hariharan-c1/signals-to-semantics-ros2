@@ -43,3 +43,26 @@ def receiver_problem(node, senders, receivers, qos_matches):
                for receiver in typed):
         return 'incompatible QoS'
     return None
+
+
+class StartRule:
+    """Require that all receivers stay ready for a settling time, within a time limit."""
+
+    def __init__(self, settle_s, timeout_s):
+        """Start with nothing known."""
+        self._settle_s, self._timeout_s = settle_s, timeout_s
+        self._problems = None
+        self._since_s = None
+        self.changed = False
+
+    def update(self, now_s, problems):
+        """Return True to start, False to give up, and None to keep waiting."""
+        self.changed = problems != self._problems
+        # Both times start again when everyone becomes ready and when somebody leaves.
+        if self.changed and not (problems and self._problems):
+            self._since_s = now_s
+        self._problems = problems
+        waited_s = now_s - self._since_s
+        if problems:
+            return False if waited_s > self._timeout_s else None
+        return True if waited_s >= self._settle_s else None

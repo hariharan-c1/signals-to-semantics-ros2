@@ -3,7 +3,7 @@
 **Status:** Built and tested on macOS arm64 on 2027-01-01 by Claude Code, under the approved
 [M4 lesson](M4_LESSON.md). Reviewed by Codex the same day, corrected, and measured again on
 the final version. Accepted by the product owner on 2027-01-01, who also approved publishing
-it on `feat/launch-replay-visualization`. The Ubuntu run is pending. **All agreed limits were met in both measurements.**
+it on `feat/launch-replay-visualization`. Published as `01a936a` and [verified on Ubuntu](#ubuntu). **All agreed limits were met in both measurements.**
 
 ## What changed
 
@@ -104,6 +104,14 @@ The measurement was then repeated once on the final version. Again all 12 runs m
 | Recovery after a pause | 9.1 ms |
 | Oldest data used in a normal drive | 57 ms |
 | Gap between two samples in a normal drive | 97 ms |
+
+## Ubuntu
+
+[Run 53168001081](https://github.com/hariharan-c1/signals-to-semantics-ros2/actions/runs/53168001081)
+passed on Ubuntu 24.04 on 2027-01-01 for `01a936a`: seven packages built, 522 test records,
+zero errors or failures, 5 earlier tooling skips. This includes the three pause tests, which
+record with rosbag2 and require all 241 stamps everywhere. The time limits and the nine normal
+drives are measured on macOS only.
 
 ## The start list in use
 

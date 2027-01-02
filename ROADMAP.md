@@ -61,8 +61,8 @@ See the [lesson](docs/engineering-notes/M3_LESSON.md) and the
 
 ### M4 — Launch, recording, replay, TF2 and RViz2 — In Progress
 
-- M4.1 [no silent loss and a clear start](docs/engineering-notes/M4_1_ACCEPTANCE.md) — built and tested locally on macOS
-- M4.2 one launch command, recording and replay — planned
+- M4.1 [no silent loss and a clear start](docs/engineering-notes/M4_1_ACCEPTANCE.md) — verified on macOS and Ubuntu 24.04 CI
+- M4.2 [one launch command, recording and replay](docs/engineering-notes/M4_2_ACCEPTANCE.md) — built and tested locally on macOS
 - M4.3 TF2 and RViz2 — planned
 
 ## Planned milestones

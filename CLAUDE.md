@@ -65,10 +65,13 @@ V3 replaced V2's release order (V2 section 26):
   the owner accepted this temporarily, and M4 revisits it first. See the
   [results](docs/engineering-notes/M3_ACCEPTANCE.md).
 - **In Progress:** M4. Step M4.1 (longer input queues, UDP, start list) is built and tested
-  on macOS and accepted on 2027-01-01. The Ubuntu run is pending. Its measurement met the zero-loss
+  on macOS and Ubuntu CI and accepted on 2027-01-01. Its measurement met the zero-loss
   target for the agreed drives and 2 s pauses. See the
   [results](docs/engineering-notes/M4_1_ACCEPTANCE.md).
-- **Planned:** M4.2 (launch, record, replay), M4.3 (TF2, RViz2) and M5–M12.
+  Step M4.2 (`sts_bringup`: launch, record, replay, compare) is built and tested on macOS and
+  accepted on 2027-01-02. The Ubuntu run is pending. See the
+  [results](docs/engineering-notes/M4_2_ACCEPTANCE.md).
+- **Planned:** M4.3 (TF2, RViz2) and M5–M12.
 
 ## Architecture
 
@@ -133,6 +136,16 @@ Invariants that span many files and must not be changed silently (the full rules
   `wait_timeout_s` (30 s).
 - Contracts and results: `docs/engineering-notes/M3_LESSON.md` and `M3_ACCEPTANCE.md`.
 
+`sts_bringup` (M4.2, Python) starts whole runs:
+
+- `scene.launch.py` plays and records a scene, `replay.launch.py` replays the **inputs** of a
+  recording into fresh nodes, and `compare_recordings` compares every message of two runs.
+- `graph.py` describes the processes. `end_with()` makes a failed run return exit code 1 and
+  name the first cause; plain `ros2 launch` returns 0 then.
+- `replay_gate` resumes the paused player with the same start rule as the source. That rule
+  lives only in `receivers.py` and `endpoints.py` of `sts_synthetic_source`.
+- Recordings go to `recordings/` (ignored by Git). Never commit them.
+
 In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 
 - `src/ego_state_node.cpp` (`EgoStateNode`): validates `child_frame_id == "base_link"`
@@ -194,20 +207,20 @@ In `sts_ego_state_cpp`, the ROS boundary and the math are deliberately separate:
 - `pytest` is pinned `<9` because Jazzy's `launch_testing` plugin breaks on pytest 9.
 - No Docker, CARLA, GPU, datasets, or database yet; all are Planned. CARLA/GPU work is
   reserved for a future Linux/NVIDIA environment (ADR-006).
-- CI (`.github/workflows/ros2-ci.yml`, Ubuntu 24.04) builds and tests all seven packages.
+- CI (`.github/workflows/ros2-ci.yml`, Ubuntu 24.04) builds and tests all eight packages.
 
 ## Commands
 
 Run from `sts_ws/` unless noted. The build, the full test run and the detector commands
-were run on macOS arm64 on 2026-12-31; the other subset commands on 2026-11-01.
+were run on macOS arm64 on 2027-01-01; the other subset commands on 2026-11-01.
 
 ```bash
 pixi install --locked          # documented in docs/TESTING.md
-pixi run --locked colcon build --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp sts_event_detector_cpp sts_window_manager_cpp sts_synthetic_source
+pixi run --locked colcon build --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp sts_event_detector_cpp sts_window_manager_cpp sts_synthetic_source sts_bringup
 
 # Full test run (the same two steps as CI, one after the other); tests need the overlay sourced
 pixi run --locked bash -c 'source install/setup.bash; colcon test --executor sequential --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py sts_ego_state_cpp --return-code-on-test-failure --pytest-args -v'
-pixi run --locked bash -c 'source install/setup.bash; AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --executor sequential --packages-select sts_event_detector_cpp sts_window_manager_cpp sts_synthetic_source --return-code-on-test-failure --pytest-args -v'
+pixi run --locked bash -c 'source install/setup.bash; AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --executor sequential --packages-select sts_event_detector_cpp sts_window_manager_cpp sts_synthetic_source sts_bringup --return-code-on-test-failure --pytest-args -v'
 pixi run --locked colcon test-result --test-result-base build/sts_event_detector_cpp --verbose --all   # per-package counts
 ```
 
@@ -234,8 +247,20 @@ python3 -B tools/m2_3e_standstill.py
 python3 -B tools/m2_4a_verify.py
 ```
 
+Playing a scene (after `source install/setup.bash`):
+
+```bash
+ros2 launch sts_bringup scene.launch.py scene:=cut_in
+ros2 launch sts_bringup replay.launch.py recording:=recordings/<folder> rate:=5.0
+ros2 run sts_bringup compare_recordings recordings/<folder> recordings/<replay folder>
+```
+
 Testing gotchas:
 
+- **A sleeping Mac ruins a test run.** Keep the lid open. The full run takes about 10 minutes.
+- **Keep the repository out of folders that iCloud syncs,** such as `Documents`. After moving it,
+  delete and recreate `.pixi`, `sts_ws/build` and `sts_ws/install`, because they contain full
+  paths. Measure times only on a calm computer.
 - **ROS/DDS integration tests require local networking.** If the execution environment
   restricts networking or child processes, run those tests outside that restricted
   environment.
@@ -298,7 +323,7 @@ Testing gotchas:
 
 - No local Linux development has been exercised; Linux evidence comes only from GitHub
   Actions.
-- rosbag2, RViz2, TF2, and visualization are not used anywhere yet (they enter at M4), and
-  no commands for them are established.
+- RViz2, TF2, and visualization are not used anywhere yet (they enter at M4.3), and no
+  commands for them are established.
 - All detector results come from synthetic data. Nothing has been calibrated on real
   vehicle signals.

@@ -29,8 +29,8 @@ yet have an approved language or executable layout.
 | --- | --- | --- | --- | --- |
 | `sts_interfaces` | Scenario-specific ROS message definitions | ROS interface definitions | v0.1 | Implemented: `EgoState v1`, `BrakeEvent v1`, `ScenarioWindow v1` and the `FinishInput` service; `ActorState v1` and `ActorStateArray v1` (M3); other schemas Planned |
 | `sts_synthetic_source` | Play synthetic scenes as ego odometry and actor states | Python / `rclpy` | M3 | Implemented; [verified](engineering-notes/M3_ACCEPTANCE.md) on macOS and Ubuntu 24.04 CI |
-| `sts_bringup` | System launch and integration entry points | To be decided | v0.1 foundation, expanded later | Planned |
-| `sts_replay` | Recorded-scenario and rosbag2 replay support | To be decided | M4 | Planned |
+| `sts_bringup` | Launch files for scenes and replays, the start check of a replay, comparison of recordings | Python / `launch`, `rclpy` | M4.2 | In Progress; built and [tested locally](engineering-notes/M4_2_ACCEPTANCE.md) on macOS |
+| `sts_replay` | Recorded-scenario and rosbag2 replay support | | | Not created; `sts_bringup` covers it since M4.2 |
 | `sts_carla_adapter` | Convert CARLA data, including GT actors, to common ROS interfaces | To be decided | M11 | Planned |
 | `sts_perception` | Detection and spatial perception | Python / `rclpy` | M11 | Planned |
 | `sts_tracking` | Initial actor tracking and velocity estimation | Python / `rclpy` initially | M11 | Planned |

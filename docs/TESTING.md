@@ -201,13 +201,23 @@ limit is measured separately on macOS with `measure_scenes.py`. See the
 
 ## M4.1 pause and start tests
 
-**Status:** Implemented; run locally on macOS. The Ubuntu run is pending.
+**Status:** Implemented; verified on macOS and Ubuntu 24.04 CI.
 
 `test_pause.py` stops each M2 node for 2 s across the end of a brake while rosbag2 records, and
 requires exactly the 241 expected stamps everywhere and the approved event and window. The
 start tests cover a recorder that comes first, a late node, a node that leaves during the 1 s
 wait, a misspelled name, and a receiver with the wrong message type or QoS. Time limits are measured on macOS only. See the
 [results](engineering-notes/M4_1_ACCEPTANCE.md).
+
+## M4.2 launch, replay and comparison tests
+
+**Status:** Implemented; run locally on macOS. The Ubuntu run is pending.
+
+`sts_bringup` is tested with its installed commands. Each scene is played, recorded, replayed
+at five times the speed and compared, with every expected stamp checked in all nodes. Further
+tests cover the comparison, the replay gate and failed runs, which must return an error, name
+the first cause and leave no process behind. See the
+[results](engineering-notes/M4_2_ACCEPTANCE.md).
 
 ## ROS test start-up and isolation
 

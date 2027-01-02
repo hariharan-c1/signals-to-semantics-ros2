@@ -19,13 +19,12 @@ from rclpy.exceptions import ParameterException, ParameterUninitializedException
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
-from rclpy.qos import (
-    DurabilityPolicy, HistoryPolicy, qos_check_compatible, QoSCompatibility, QoSProfile,
-    ReliabilityPolicy)
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.task import Future
 from rclpy.time import Time
 from sts_interfaces.msg import ActorState, ActorStateArray
-from sts_synthetic_source.receivers import parse_receivers, receiver_problem
+from sts_synthetic_source.endpoints import find_problems
+from sts_synthetic_source.receivers import parse_receivers, StartRule
 from sts_synthetic_source.scene import ACTOR_SIZE_M, PERIOD_NS, Scene, SECOND_NS
 
 # Seeing a receiver does not mean that the receiver already sees us.
@@ -55,8 +54,7 @@ class SyntheticSource(Node):
         self._start_ns = 0
         # Pacing must not jump when the system time is corrected.
         self._steady = Clock(clock_type=ClockType.STEADY_TIME)
-        self._waiting_since = self._steady.now()
-        self._reported = None
+        self._rule = StartRule(SETTLE_S, self._timeout_s)
         if self._wanted:
             self._timer = self.create_timer(0.05, self._wait_for_receivers, clock=self._steady)
         else:
@@ -89,40 +87,20 @@ class SyntheticSource(Node):
         if self._odometry.get_subscription_count() > 0:
             self._next_timer(SETTLE_S, self._start)
 
-    def _not_ready(self):
-        """List each wanted receiver that cannot get its data yet, with the reason."""
-        def qos_matches(sender, receiver):
-            # A warning only means that ROS cannot see a policy, such as the queue size.
-            return qos_check_compatible(sender, receiver)[0] != QoSCompatibility.ERROR
-
-        problems = []
-        for topic, node in self._wanted:
-            problem = receiver_problem(node, self.get_publishers_info_by_topic(topic),
-                                       self.get_subscriptions_info_by_topic(topic), qos_matches)
-            if problem:
-                problems.append(f'{topic} {node} ({problem})')
-        return problems
-
     def _wait_for_receivers(self):
         """Start once all wanted receivers have been ready for the whole settling time."""
-        problems = self._not_ready()
-        now = self._steady.now()
-        if problems:
-            if self._reported == []:
-                self._waiting_since = now  # A receiver has left again.
-            if problems != self._reported:
-                self.get_logger().info(f'Waiting for {", ".join(problems)}')
-            if now - self._waiting_since > Duration(seconds=self._timeout_s):
-                self.get_logger().error(
-                    f'Synthetic source failed: not ready after {self._timeout_s} s: '
-                    f'{", ".join(problems)}')
-                self.destroy_timer(self._timer)
-                self.finished.set_result(False)
-        elif self._reported != []:
-            self._complete_since = now
-        elif now - self._complete_since >= Duration(seconds=SETTLE_S):
+        problems = find_problems(self, self._wanted)
+        start = self._rule.update(self._steady.now().nanoseconds / SECOND_NS, problems)
+        names = ', '.join(problems)
+        if problems and self._rule.changed:
+            self.get_logger().info(f'Waiting for {names}')
+        if start:
             self._start()
-        self._reported = problems
+        elif start is False:
+            self.get_logger().error(
+                f'Synthetic source failed: not ready after {self._timeout_s} s: {names}')
+            self.destroy_timer(self._timer)
+            self.finished.set_result(False)
 
     def _start(self):
         """Fix the source time of the whole scene once."""

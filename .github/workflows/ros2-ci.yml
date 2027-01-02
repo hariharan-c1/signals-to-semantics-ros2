@@ -23,13 +23,14 @@ jobs:
           pixi-version: v0.81.0
           locked: true
           cache: true
-      - name: Build M1 to M3 workspace
+      - name: Build M1 to M4 workspace
         run: >-
           pixi run --locked colcon build
           --packages-select sts_interfaces sts_contract_publisher_cpp sts_contract_subscriber_py
           sts_ego_state_cpp sts_event_detector_cpp sts_window_manager_cpp sts_synthetic_source
+          sts_bringup
           --event-handlers console_direct+
-      - name: Run all M1 to M3 tests including ROS integration
+      - name: Run all M1 to M4 tests including ROS integration
         env:
           ROS_LOG_DIR: ${{ runner.temp }}/sts_ros_logs
           # Fast DDS shared memory can silently disconnect two nodes. See docs/TESTING.md.
@@ -47,6 +48,7 @@ jobs:
               --pytest-args -v
             AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS=1 colcon test --executor sequential \
               --packages-select sts_event_detector_cpp sts_window_manager_cpp sts_synthetic_source \
+                sts_bringup \
               --event-handlers console_direct+ \
               --return-code-on-test-failure \
               --pytest-args -v
